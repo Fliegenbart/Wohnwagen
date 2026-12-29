@@ -9,11 +9,11 @@ enum AttachmentStoreError: LocalizedError, Equatable {
     var errorDescription: String? {
         switch self {
         case .invalidPath:
-            "Der Dateipfad ist leider ungültig."
+            L("Der Dateipfad ist leider ungültig.")
         case .couldNotReadImportedFile:
-            "Die Datei konnte leider nicht gelesen werden."
+            L("Die Datei konnte leider nicht gelesen werden.")
         case .unsupportedType:
-            "Bitte wähl ein Bild oder ein PDF aus."
+            L("Bitte wähl ein Bild oder ein PDF aus.")
         }
     }
 }
@@ -83,7 +83,7 @@ final class AttachmentStore {
     }
 
     func url(for storedPath: String?) -> URL? {
-        guard let storedPath, storedPath.isEmpty == false else { return nil }
+        guard let storedPath, !storedPath.isEmpty, !storedPath.contains("/"), storedPath != ".", storedPath != ".." else { return nil }
         return rootDirectory.appendingPathComponent(storedPath)
     }
 

@@ -1,3 +1,5 @@
+> Archiv · Aktuelle Angaben stehen im [Release-Status](CamperReady-Release-Status.md).
+
 # CamperReady App Store Launch Checklist
 
 Diese Checkliste ist auf den aktuellen Stand von `CamperReady` zugeschnitten:
@@ -62,7 +64,7 @@ Empfohlene Werte:
 - Bundle ID: `com.<deine-marke>.camperready`
 - Anbieter: `David Wegener Marketing Consulting GmbH`
 - Anschrift: `Stockmeyerstraße 43, 20457 Hamburg`
-- Datenschutz: `https://www.wegener-gmbh.com/datenschutz-camperready`
+- Datenschutz: `https://fliegenbart.github.io/Wohnwagen/privacy-de.html`
 
 ### 3. Xcode-Release-Setup
 
@@ -282,7 +284,7 @@ Diese Punkte sind aus dem aktuellen Workspace direkt ableitbar.
 
 Datei:
 
-- `/Users/davidwegener/Desktop/WohnWagenApp/CamperReady/Services/SampleDataSeeder.swift`
+- `CamperReady/Services/SampleDataSeeder.swift`
 
 Frage:
 
@@ -292,7 +294,7 @@ Frage:
 
 Datei:
 
-- `/Users/davidwegener/Desktop/WohnWagenApp/CamperReady/App/RootTabView.swift`
+- `CamperReady/App/RootTabView.swift`
 
 Pruefen:
 
@@ -303,7 +305,7 @@ Pruefen:
 
 Datei:
 
-- `/Users/davidwegener/Desktop/WohnWagenApp/CamperReady/Services/ExportService.swift`
+- `CamperReady/Services/ExportService.swift`
 
 Pruefen:
 

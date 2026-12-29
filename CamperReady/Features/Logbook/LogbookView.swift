@@ -11,9 +11,9 @@ private enum LogbookSection: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .maintenance: "Wartung"
-        case .documents: "Dokumente"
-        case .places: "Orte"
+        case .maintenance: L("Wartung")
+        case .documents: L("Dokumente")
+        case .places: L("Orte")
         }
     }
 }
@@ -66,23 +66,23 @@ struct LogbookView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 FeatureHeader(
-                    eyebrow: "Dein Reiseverlauf",
-                    title: "Dein Logbuch.",
-                    subtitle: "Wartung, Dokumente und gemerkte Orte für deinen aktiven Camper."
+                    eyebrow: L("Dein Reiseverlauf"),
+                    title: L("Dein Logbuch."),
+                    subtitle: L("Wartung, Dokumente und gemerkte Orte für deinen aktiven Camper.")
                 )
                 .opacity(hasAppeared ? 1 : 0.01)
                 .offset(y: hasAppeared ? 0 : 10)
 
                 summaryBlock(
                     stats: presentation.stats,
-                    title: "Überblick",
+                    title: L("Überblick"),
                     subtitle: vehicle == nil
-                        ? "Sobald du einen Camper auswählst, siehst du hier den Stand deines Bordbuchs."
-                        : "Alles Wichtige für \(vehicle?.name ?? "deinen Camper") auf einen Blick."
+                        ? L("Sobald du einen Camper auswählst, siehst du hier den Stand deines Bordbuchs.")
+                        : L("Alles Wichtige für %@ auf einen Blick.", vehicle?.name ?? L("Dein Camper"))
                 )
 
                 AlpineSurface(role: .section) {
-                    Picker("Bereich", selection: $selectedSection) {
+                    Picker(L("Bereich"), selection: $selectedSection) {
                         ForEach(LogbookSection.allCases) { section in
                             Text(section.title).tag(section)
                         }
@@ -92,17 +92,17 @@ struct LogbookView: View {
 
                 switch selectedSection {
                 case .maintenance:
-                    logbookSection(title: "Wartung", subtitle: "Einträge, Kosten und was als Nächstes ansteht.") {
+                    logbookSection(title: L("Wartung"), subtitle: L("Einträge, Kosten und was als Nächstes ansteht.")) {
                         VStack(alignment: .leading, spacing: 12) {
                             if vehicle != nil {
-                                Button("Wartung eintragen") {
+                                Button(L("Wartung eintragen")) {
                                     maintenanceFormContext = MaintenanceFormContext(entry: nil)
                                 }
                                 .buttonStyle(.borderedProminent)
                             }
 
                             if vehicleMaintenance.isEmpty {
-                                Text("Noch keine Wartung eingetragen — sobald du den ersten Service festhaltst, baut sich die Historie von selbst auf.")
+                                Text(L("Noch keine Wartung eingetragen — sobald du den ersten Service festhaltst, baut sich die Historie von selbst auf."))
                                     .foregroundStyle(AppTheme.mutedInk)
                             } else {
                                 ForEach(vehicleMaintenance) { entry in
@@ -122,21 +122,21 @@ struct LogbookView: View {
                     }
 
                 case .documents:
-                    logbookSection(title: "Dokumente & Fristen", subtitle: "Nachweise und Fristen für deinen Camper — mit Erinnerung, wenn’s soweit ist.") {
+                    logbookSection(title: L("Dokumente & Fristen"), subtitle: L("Nachweise und Fristen für deinen Camper — mit Erinnerung, wenn’s soweit ist.")) {
                         VStack(alignment: .leading, spacing: 12) {
                             if vehicle != nil {
-                                Button("Neues Dokument") {
+                                Button(L("Neues Dokument")) {
                                     documentFormContext = DocumentFormContext(document: nil)
                                 }
                                 .buttonStyle(.borderedProminent)
                             }
 
-                            Text("Die Fristen sind deine persönlichen Erinnerungen. Im Zweifel gelten natürlich immer die offiziellen Vorgaben.")
+                            Text(L("Die Fristen sind deine persönlichen Erinnerungen. Im Zweifel gelten natürlich immer die offiziellen Vorgaben."))
                                 .font(.footnote)
                                 .foregroundStyle(AppTheme.mutedInk)
 
                             if vehicleDocuments.isEmpty {
-                                Text("Noch keine Dokumente oder Fristen hinterlegt.")
+                                Text(L("Noch keine Dokumente oder Fristen hinterlegt."))
                                     .foregroundStyle(AppTheme.mutedInk)
                             } else {
                                 ForEach(vehicleDocuments) { document in
@@ -156,10 +156,10 @@ struct LogbookView: View {
                     }
 
                 case .places:
-                    logbookSection(title: "Deine Lieblingsplätze", subtitle: "Stellplätze, Wasserstellen und andere Entdeckungen.") {
+                    logbookSection(title: L("Deine Lieblingsplätze"), subtitle: L("Stellplätze, Wasserstellen und andere Entdeckungen.")) {
                         VStack(alignment: .leading, spacing: 12) {
                             if vehicle != nil {
-                                Button("Ort merken") {
+                                Button(L("Ort merken")) {
                                     placeFormContext = PlaceFormContext(place: nil)
                                 }
                                 .buttonStyle(.borderedProminent)
@@ -167,9 +167,9 @@ struct LogbookView: View {
 
                             if vehiclePlaces.isEmpty {
                                 ContentUnavailableView(
-                                    "Noch keine Orte gespeichert",
+                                    L("Noch keine Orte gespeichert"),
                                     systemImage: "map",
-                                    description: Text("Halt hier fest, was du entdeckt hast — für das nächste Mal.")
+                                    description: Text(L("Halt hier fest, was du entdeckt hast — für das nächste Mal."))
                                 )
                             } else {
                                 Map(initialPosition: .region(region(for: vehiclePlaces))) {
@@ -201,7 +201,7 @@ struct LogbookView: View {
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
-        .toolbar(.hidden, for: .navigationBar)
+
         .sheet(item: $maintenanceFormContext) { context in
             if let vehicle {
                 MaintenanceEntryFormView(vehicle: vehicle, existingEntry: context.entry)
@@ -222,7 +222,7 @@ struct LogbookView: View {
             if reduceMotion {
                 hasAppeared = true
             } else {
-                withAnimation(.easeOut(duration: 0.7)) {
+                withAnimation(.easeOut(duration: 0.22)) {
                     hasAppeared = true
                 }
             }
@@ -381,7 +381,7 @@ private struct MaintenanceRow: View {
             }
 
             if let dueDate = entry.nextDueDate {
-                Label("Wann steht’s wieder an?: \(dueDate.shortDateString())", systemImage: "calendar.badge.clock")
+                Label(L("Wann steht’s wieder an?: %@", dueDate.shortDateString()), systemImage: "calendar.badge.clock")
                     .font(.footnote.weight(.medium))
                     .foregroundStyle(AppTheme.mutedInk)
             }
@@ -392,7 +392,7 @@ private struct MaintenanceRow: View {
                     .foregroundStyle(AppTheme.ink)
             }
 
-            Label("Bearbeiten", systemImage: "square.and.pencil")
+            Label(L("Bearbeiten"), systemImage: "square.and.pencil")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(AppTheme.mutedInk)
         }
@@ -430,7 +430,7 @@ private struct DocumentRow: View {
                     .foregroundStyle(AppTheme.ink)
             }
 
-            Label("Bearbeiten", systemImage: "square.and.pencil")
+            Label(L("Bearbeiten"), systemImage: "square.and.pencil")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(AppTheme.mutedInk)
         }
@@ -439,7 +439,7 @@ private struct DocumentRow: View {
 
     private var statusColor: Color {
         guard let validUntil = document.validUntil else { return AppTheme.mutedInk }
-        if validUntil < .now {
+        if Calendar.current.compare(validUntil, to: .now, toGranularity: .day) == .orderedAscending {
             return AppTheme.red
         }
         if let thirtyDaysOut = Calendar.current.date(byAdding: .day, value: 30, to: .now), validUntil < thirtyDaysOut {
@@ -465,7 +465,7 @@ private struct PlaceRow: View {
                 }
                 Spacer()
                 if let rating = place.personalRating {
-                    Text("\(rating) von 5")
+                    Text("\(rating) / 5")
                         .font(.caption.weight(.bold))
                         .foregroundStyle(AppTheme.ink)
                         .padding(.horizontal, 10)
@@ -481,12 +481,12 @@ private struct PlaceRow: View {
             }
 
             if let lastUsed = place.dateLastUsed {
-                Text("Zuletzt dort: \(lastUsed.shortDateString())")
+                Text(L("Zuletzt dort: %@", lastUsed.shortDateString()))
                     .font(.caption)
                     .foregroundStyle(AppTheme.mutedInk)
             }
 
-            Label("Bearbeiten", systemImage: "square.and.pencil")
+            Label(L("Bearbeiten"), systemImage: "square.and.pencil")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(AppTheme.mutedInk)
         }
@@ -529,19 +529,22 @@ private struct MaintenanceDraft {
         category = entry?.category ?? .inspection
         title = entry?.title ?? ""
         hasOdometer = entry?.odometerKm != nil
-        odometerKm = entry?.odometerKm ?? 42000
+        odometerKm = entry?.odometerKm ?? 0
         hasCost = entry?.costEUR != nil
         costEUR = entry?.costEUR ?? 0
         notes = entry?.notes ?? ""
         hasNextDueDate = entry?.nextDueDate != nil
         nextDueDate = entry?.nextDueDate ?? .now
         hasNextDueKm = entry?.nextDueOdometerKm != nil
-        nextDueOdometerKm = entry?.nextDueOdometerKm ?? 50000
+        nextDueOdometerKm = entry?.nextDueOdometerKm ?? 0
         attachmentPath = entry?.attachmentPath
     }
 
     var canSave: Bool {
-        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        (!hasOdometer || (0...10000000).contains(odometerKm)) &&
+        (!hasNextDueKm || (1...10000000).contains(nextDueOdometerKm)) &&
+        (!hasCost || costEUR >= 0)
     }
 }
 
@@ -583,8 +586,8 @@ private struct DocumentDraft {
 
 struct PlaceDraft {
     var title: String
-    var latitude: Double
-    var longitude: Double
+    var latitude: Double?
+    var longitude: Double?
     var type: PlaceType
     var personalRating: Int?
     var notes: String
@@ -594,8 +597,8 @@ struct PlaceDraft {
 
     init(place: PlaceNote?) {
         title = place?.title ?? ""
-        latitude = place?.latitude ?? 47.8
-        longitude = place?.longitude ?? 10.2
+        latitude = place?.latitude
+        longitude = place?.longitude
         type = place?.type ?? .stopover
         personalRating = place?.personalRating
         notes = place?.notes ?? ""
@@ -606,6 +609,7 @@ struct PlaceDraft {
 
     var canSave: Bool {
         let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let latitude, let longitude else { return false }
         return !trimmedTitle.isEmpty
             && (-90...90).contains(latitude)
             && (-180...180).contains(longitude)
@@ -624,73 +628,86 @@ private struct MaintenanceEntryFormView: View {
 
     let vehicle: VehicleProfile
     let existingEntry: MaintenanceEntry?
+    @State private var attachmentCommitted = false
+    @State private var initialPath: String?
     private let attachmentStore = AttachmentStore()
 
     @State private var draft: MaintenanceDraft
+    @State private var saveFailed = false
     @State private var showDeleteConfirmation = false
 
     init(vehicle: VehicleProfile, existingEntry: MaintenanceEntry?) {
         self.vehicle = vehicle
         self.existingEntry = existingEntry
+        _initialPath = State(initialValue: existingEntry?.attachmentPath)
         _draft = State(initialValue: MaintenanceDraft(entry: existingEntry))
     }
 
     var body: some View {
         NavigationStack {
             RoadSheetScaffold(
-                eyebrow: "Logbuch",
-                title: existingEntry == nil ? "Wartung eintragen" : "Wartung anpassen",
+                eyebrow: L("Logbuch"),
+                title: existingEntry == nil ? L("Wartung eintragen") : L("Wartung anpassen"),
                 subtitle: SheetCopy.maintenanceEntrySubtitle,
                 systemImage: "wrench.adjustable.fill"
             ) {
                 Form {
                     Section {
-                        DatePicker("Datum", selection: $draft.date, displayedComponents: .date)
-                        Picker("Kategorie", selection: $draft.category) {
+                        DatePicker(L("Datum"), selection: $draft.date, displayedComponents: .date)
+                        Picker(L("Kategorie"), selection: $draft.category) {
                             ForEach(MaintenanceCategory.allCases) { category in
                                 Text(category.title).tag(category)
                             }
                         }
-                        TextField("Titel", text: $draft.title)
+                        TextField(L("Titel"), text: $draft.title)
                     } header: {
-                        Text("Eintrag")
+                        Text(L("Eintrag"))
                     }
 
-                    Section("Noch ein paar Details") {
-                        Toggle("Kilometerstand speichern", isOn: $draft.hasOdometer.animation())
+                    Section(L("Noch ein paar Details")) {
+                        Toggle(L("Kilometerstand speichern"), isOn: $draft.hasOdometer.animation())
                         if draft.hasOdometer {
-                            TextField("Kilometerstand", value: $draft.odometerKm, format: .number)
-                                .keyboardType(.decimalPad)
+                            MeasurementRow(L("Kilometerstand")) {
+                                TextField("—", value: $draft.odometerKm, format: .number.grouping(.never))
+                                    .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                    .accessibilityLabel(L("Kilometerstand")).frame(minWidth: 76)
+                            }
                         }
 
-                        Toggle("Kosten speichern", isOn: $draft.hasCost.animation())
+                        Toggle(L("Kosten speichern"), isOn: $draft.hasCost.animation())
                         if draft.hasCost {
-                            TextField("Kosten in €", value: $draft.costEUR, format: .number)
-                                .keyboardType(.decimalPad)
+                            MeasurementRow(L("Kosten in €")) {
+                                TextField("—", value: $draft.costEUR, format: .number.grouping(.never))
+                                    .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                    .accessibilityLabel(L("Kosten in €")).frame(minWidth: 76)
+                            }
                         }
                     }
 
-                    Section("Wann steht’s wieder an?") {
-                        Toggle("Nächstes Datum speichern", isOn: $draft.hasNextDueDate.animation())
+                    Section(L("Wann steht’s wieder an?")) {
+                        Toggle(L("Nächstes Datum speichern"), isOn: $draft.hasNextDueDate.animation())
                         if draft.hasNextDueDate {
-                            DatePicker("Nächstes Datum", selection: $draft.nextDueDate, displayedComponents: .date)
+                            DatePicker(L("Nächstes Datum"), selection: $draft.nextDueDate, displayedComponents: .date)
                         }
 
-                        Toggle("Nächsten Kilometerstand speichern", isOn: $draft.hasNextDueKm.animation())
+                        Toggle(L("Nächsten Kilometerstand speichern"), isOn: $draft.hasNextDueKm.animation())
                         if draft.hasNextDueKm {
-                            TextField("Nächster Kilometerstand", value: $draft.nextDueOdometerKm, format: .number)
-                                .keyboardType(.decimalPad)
+                            MeasurementRow(L("Nächster Kilometerstand")) {
+                                TextField("—", value: $draft.nextDueOdometerKm, format: .number.grouping(.never))
+                                    .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                    .accessibilityLabel(L("Nächster Kilometerstand")).frame(minWidth: 76)
+                            }
                         }
                     }
 
-                    Section("Notizen") {
+                    Section(L("Notizen")) {
                         TextEditor(text: $draft.notes)
                             .frame(minHeight: 120)
                     }
 
                     AttachmentSection(
                         storedPath: $draft.attachmentPath,
-                        helperText: "Hier kannst du Fotos oder Belege zu diesem Eintrag lokal auf dem iPhone ablegen."
+                        helperText: L("Hier kannst du Fotos oder Belege zu diesem Eintrag lokal auf dem iPhone ablegen.")
                     )
 
                     if existingEntry != nil {
@@ -698,30 +715,36 @@ private struct MaintenanceEntryFormView: View {
                             Button(role: .destructive) {
                                 showDeleteConfirmation = true
                             } label: {
-                                Label("Wartung löschen", systemImage: "trash")
+                                Label(L("Wartung löschen"), systemImage: "trash")
                             }
                         } footer: {
-                            Text("Nur löschen, wenn der Eintrag wirklich weg soll.")
+                            Text(L("Nur löschen, wenn der Eintrag wirklich weg soll."))
                         }
                     }
                 }
             }
-            .navigationTitle(existingEntry == nil ? "Wartung eintragen" : "Wartung bearbeiten")
+            .navigationTitle(existingEntry == nil ? L("Wartung eintragen") : L("Wartung bearbeiten"))
             .navigationBarTitleDisplayMode(.inline)
-            .alert("Wartung wirklich entfernen?", isPresented: $showDeleteConfirmation) {
-                Button("Entfernen", role: .destructive) {
+            .onDisappear {
+                if !attachmentCommitted && draft.attachmentPath != initialPath {
+                    try? attachmentStore.deleteAttachment(at: draft.attachmentPath)
+                }
+            }
+            .alert(L("Speichern fehlgeschlagen"), isPresented: $saveFailed) { Button("OK") {} }
+            .alert(L("Wartung wirklich entfernen?"), isPresented: $showDeleteConfirmation) {
+                Button(L("Entfernen"), role: .destructive) {
                     deleteEntry()
                 }
-                Button("Abbrechen", role: .cancel) {}
+                Button(L("Abbrechen"), role: .cancel) {}
             } message: {
-                Text("Der Eintrag verschwindet aus deinem Logbuch.")
+                Text(L("Der Eintrag verschwindet aus deinem Logbuch."))
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
+                    Button(L("Abbrechen")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(existingEntry == nil ? "Speichern" : "Fertig") {
+                    Button(existingEntry == nil ? L("Speichern") : L("Fertig")) {
                         saveEntry()
                     }
                     .disabled(!draft.canSave)
@@ -731,6 +754,7 @@ private struct MaintenanceEntryFormView: View {
     }
 
     private func saveEntry() {
+        let oldPath = existingEntry?.attachmentPath
         guard draft.canSave else { return }
 
         if let existingEntry {
@@ -761,17 +785,28 @@ private struct MaintenanceEntryFormView: View {
         }
 
         vehicle.updatedAt = .now
-        try? modelContext.save()
+        do { try modelContext.save() } catch {
+            modelContext.rollback()
+            saveFailed = true
+            return
+        }
+        attachmentCommitted = true
+        if oldPath != draft.attachmentPath { try? attachmentStore.deleteAttachment(at: oldPath) }
         dismiss()
     }
 
     private func deleteEntry() {
         guard let existingEntry else { return }
-        try? attachmentStore.deleteAttachment(at: existingEntry.attachmentPath)
+        let oldPath = existingEntry.attachmentPath
         vehicle.maintenanceEntries.removeAll { $0.id == existingEntry.id }
         vehicle.updatedAt = .now
         modelContext.delete(existingEntry)
-        try? modelContext.save()
+        do { try modelContext.save() } catch {
+            modelContext.rollback()
+            saveFailed = true
+            return
+        }
+        try? attachmentStore.deleteAttachment(at: oldPath)
         dismiss()
     }
 }
@@ -782,67 +817,73 @@ private struct DocumentRecordFormView: View {
 
     let vehicle: VehicleProfile
     let existingDocument: DocumentRecord?
+    @State private var attachmentCommitted = false
+    @State private var initialPath: String?
     private let attachmentStore = AttachmentStore()
 
     @State private var draft: DocumentDraft
+    @State private var saveFailed = false
     @State private var showDeleteConfirmation = false
 
     init(vehicle: VehicleProfile, existingDocument: DocumentRecord?) {
         self.vehicle = vehicle
         self.existingDocument = existingDocument
-        _draft = State(initialValue: DocumentDraft(document: existingDocument))
+        _initialPath = State(initialValue: existingDocument?.attachmentPath)
+        var draft = DocumentDraft(document: existingDocument)
+        if existingDocument == nil { draft.country = vehicle.country }
+        _draft = State(initialValue: draft)
     }
 
     var body: some View {
         NavigationStack {
             RoadSheetScaffold(
-                eyebrow: "Logbuch",
-                title: existingDocument == nil ? "Neues Dokument" : "Dokument anpassen",
+                eyebrow: L("Logbuch"),
+                title: existingDocument == nil ? L("Neues Dokument") : L("Dokument anpassen"),
                 subtitle: SheetCopy.documentSubtitle,
                 systemImage: "doc.text.fill"
             ) {
                 Form {
                     Section {
-                        TextField("Titel", text: $draft.title)
-                        Picker("Kategorie", selection: $draft.category) {
+                        TextField(L("Titel"), text: $draft.title)
+                        Picker(L("Kategorie"), selection: $draft.category) {
                             ForEach(DocumentCategory.allCases) { category in
                                 Text(category.title).tag(category)
                             }
                         }
-                        Picker("Zulassungsland", selection: $draft.country) {
+                        Picker(L("Zulassungsland"), selection: $draft.country) {
                             ForEach(CountryPreset.allCases) { country in
                                 Text(country.title).tag(country)
                             }
                         }
                     } header: {
-                        Text("Dokument")
+                        Text(L("Dokument"))
                     }
 
-                    Section("Gültig bis") {
-                        Toggle("Gültig-bis-Datum speichern", isOn: $draft.hasValidUntil.animation())
+                    Section(L("Gültig bis")) {
+                        Toggle(L("Gültig-bis-Datum speichern"), isOn: $draft.hasValidUntil.animation())
                         if draft.hasValidUntil {
-                            DatePicker("Gültig bis", selection: $draft.validUntil, displayedComponents: .date)
+                            DatePicker(L("Gültig bis"), selection: $draft.validUntil, displayedComponents: .date)
                         }
 
-                        Toggle("Im Status berücksichtigen", isOn: $draft.isStatusRelevant)
-                        Toggle("Bei Ablauf als kritisch markieren", isOn: $draft.isBlockingWhenExpired)
+                        Toggle(L("Im Status berücksichtigen"), isOn: $draft.isStatusRelevant)
+                        Toggle(L("Bei Ablauf als kritisch markieren"), isOn: $draft.isBlockingWhenExpired)
                     }
 
-                    Section("Erinnerungen") {
-                        Toggle("90 Tage vorher", isOn: $draft.remind90Days)
-                        Toggle("30 Tage vorher", isOn: $draft.remind30Days)
-                        Toggle("7 Tage vorher", isOn: $draft.remind7Days)
+                    Section(L("Erinnerungen")) {
+                        Toggle(L("90 Tage vorher"), isOn: $draft.remind90Days)
+                        Toggle(L("30 Tage vorher"), isOn: $draft.remind30Days)
+                        Toggle(L("7 Tage vorher"), isOn: $draft.remind7Days)
                     }
 
-                    Section("Quelle & Notizen") {
-                        TextField("Quelle oder Hinweis", text: $draft.sourceLabel)
+                    Section(L("Quelle & Notizen")) {
+                        TextField(L("Quelle oder Hinweis"), text: $draft.sourceLabel)
                         TextEditor(text: $draft.notes)
                             .frame(minHeight: 120)
                     }
 
                     AttachmentSection(
                         storedPath: $draft.attachmentPath,
-                        helperText: "Hier kannst du einen Nachweis, ein PDF oder ein Foto lokal hinterlegen."
+                        helperText: L("Hier kannst du einen Nachweis, ein PDF oder ein Foto lokal hinterlegen.")
                     )
 
                     if existingDocument != nil {
@@ -850,30 +891,36 @@ private struct DocumentRecordFormView: View {
                             Button(role: .destructive) {
                                 showDeleteConfirmation = true
                             } label: {
-                                Label("Dokument löschen", systemImage: "trash")
+                                Label(L("Dokument löschen"), systemImage: "trash")
                             }
                         } footer: {
-                            Text("Frist und Nachweis werden entfernt.")
+                            Text(L("Frist und Nachweis werden entfernt."))
                         }
                     }
                 }
             }
-            .navigationTitle(existingDocument == nil ? "Neues Dokument" : "Dokument bearbeiten")
+            .navigationTitle(existingDocument == nil ? L("Neues Dokument") : L("Dokument bearbeiten"))
             .navigationBarTitleDisplayMode(.inline)
-            .alert("Dokument wirklich entfernen?", isPresented: $showDeleteConfirmation) {
-                Button("Entfernen", role: .destructive) {
+            .onDisappear {
+                if !attachmentCommitted && draft.attachmentPath != initialPath {
+                    try? attachmentStore.deleteAttachment(at: draft.attachmentPath)
+                }
+            }
+            .alert(L("Speichern fehlgeschlagen"), isPresented: $saveFailed) { Button("OK") {} }
+            .alert(L("Dokument wirklich entfernen?"), isPresented: $showDeleteConfirmation) {
+                Button(L("Entfernen"), role: .destructive) {
                     deleteDocument()
                 }
-                Button("Abbrechen", role: .cancel) {}
+                Button(L("Abbrechen"), role: .cancel) {}
             } message: {
-                Text("Das Dokument verschwindet aus deinem Status und den Erinnerungen.")
+                Text(L("Das Dokument verschwindet aus deinem Status und den Erinnerungen."))
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
+                    Button(L("Abbrechen")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(existingDocument == nil ? "Speichern" : "Fertig") {
+                    Button(existingDocument == nil ? L("Speichern") : L("Fertig")) {
                         saveDocument()
                     }
                     .disabled(!draft.canSave)
@@ -883,6 +930,7 @@ private struct DocumentRecordFormView: View {
     }
 
     private func saveDocument() {
+        let oldPath = existingDocument?.attachmentPath
         guard draft.canSave else { return }
 
         if let existingDocument {
@@ -919,28 +967,31 @@ private struct DocumentRecordFormView: View {
         }
 
         vehicle.updatedAt = .now
-        try? modelContext.save()
-
-        let allDocuments = (try? modelContext.fetch(FetchDescriptor<DocumentRecord>())) ?? []
-        Task {
-            await NotificationManager.shared.rescheduleDocumentRemindersIfAuthorized(documents: allDocuments)
+        do { try modelContext.save() } catch {
+            modelContext.rollback()
+            saveFailed = true
+            return
         }
+        attachmentCommitted = true
+        if oldPath != draft.attachmentPath { try? attachmentStore.deleteAttachment(at: oldPath) }
+
 
         dismiss()
     }
 
     private func deleteDocument() {
         guard let existingDocument else { return }
-        try? attachmentStore.deleteAttachment(at: existingDocument.attachmentPath)
+        let oldPath = existingDocument.attachmentPath
         vehicle.documents.removeAll { $0.id == existingDocument.id }
         vehicle.updatedAt = .now
         modelContext.delete(existingDocument)
-        try? modelContext.save()
-
-        let allDocuments = (try? modelContext.fetch(FetchDescriptor<DocumentRecord>())) ?? []
-        Task {
-            await NotificationManager.shared.rescheduleDocumentRemindersIfAuthorized(documents: allDocuments)
+        do { try modelContext.save() } catch {
+            modelContext.rollback()
+            saveFailed = true
+            return
         }
+        try? attachmentStore.deleteAttachment(at: oldPath)
+
 
         dismiss()
     }
@@ -952,74 +1003,87 @@ private struct PlaceNoteFormView: View {
 
     let vehicle: VehicleProfile
     let existingPlace: PlaceNote?
+    @State private var attachmentCommitted = false
+    @State private var initialPath: String?
     private let attachmentStore = AttachmentStore()
 
     @State private var draft: PlaceDraft
+    @State private var saveFailed = false
     @State private var showDeleteConfirmation = false
 
     init(vehicle: VehicleProfile, existingPlace: PlaceNote?) {
         self.vehicle = vehicle
         self.existingPlace = existingPlace
+        _initialPath = State(initialValue: existingPlace?.attachmentPath)
         _draft = State(initialValue: PlaceDraft(place: existingPlace))
     }
 
     var body: some View {
         NavigationStack {
             RoadSheetScaffold(
-                eyebrow: "Logbuch",
-                title: existingPlace == nil ? "Ort merken" : "Ort anpassen",
+                eyebrow: L("Logbuch"),
+                title: existingPlace == nil ? L("Ort merken") : L("Ort anpassen"),
                 subtitle: SheetCopy.placeSubtitle,
                 systemImage: "mappin.and.ellipse"
             ) {
                 Form {
                     Section {
-                        TextField("Wie heißt der Ort?", text: $draft.title)
-                        Picker("Art", selection: $draft.type) {
+                        TextField(L("Wie heißt der Ort?"), text: $draft.title)
+                        Picker(L("Art"), selection: $draft.type) {
                             ForEach(PlaceType.allCases) { type in
                                 Text(type.title).tag(type)
                             }
                         }
                     } header: {
-                        Text("Ort")
+                        Text(L("Ort"))
                     } footer: {
-                        Text("Stellplatz, Entsorgung, Wasserstelle — oder einfach ein schöner Fleck.")
+                        Text(L("Stellplatz, Entsorgung, Wasserstelle — oder einfach ein schöner Fleck."))
                     }
 
-                    Section("Koordinaten") {
-                        TextField("Breitengrad", value: $draft.latitude, format: .number.precision(.fractionLength(4)))
-                            .keyboardType(.decimalPad)
-                        TextField("Längengrad", value: $draft.longitude, format: .number.precision(.fractionLength(4)))
-                            .keyboardType(.decimalPad)
-                        Text("Einfach aus Apple Maps oder Google Maps kopieren — das reicht.")
+                    Section(L("Koordinaten")) {
+                        MeasurementRow(L("Breitengrad")) {
+                            TextField("—", value: $draft.latitude, format: .number.grouping(.never).precision(.fractionLength(0...7)))
+                                .keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing)
+                                .accessibilityLabel(L("Breitengrad")).frame(minWidth: 76)
+                        }
+                        MeasurementRow(L("Längengrad")) {
+                            TextField("—", value: $draft.longitude, format: .number.grouping(.never).precision(.fractionLength(0...7)))
+                                .keyboardType(.numbersAndPunctuation).multilineTextAlignment(.trailing)
+                                .accessibilityLabel(L("Längengrad")).frame(minWidth: 76)
+                        }
+                        Text(L("Einfach aus Apple Maps oder Google Maps kopieren — das reicht."))
                             .font(.footnote)
                             .foregroundStyle(AppTheme.mutedInk)
                     }
 
-                    Section("Deine Notizen") {
+                    Section(L("Deine Notizen")) {
                         TextEditor(text: $draft.notes)
                             .frame(minHeight: 120)
                     }
 
                     AttachmentSection(
                         storedPath: $draft.attachmentPath,
-                        helperText: "Hier kannst du Fotos oder einen Beleg für diesen Ort hinterlegen."
+                        helperText: L("Hier kannst du Fotos oder einen Beleg für diesen Ort hinterlegen.")
                     )
 
-                    Section("Noch ein paar Details") {
-                        Toggle("Bewertung speichern", isOn: hasRatingBinding)
+                    Section(L("Noch ein paar Details")) {
+                        Toggle(L("Bewertung speichern"), isOn: hasRatingBinding)
                         if draft.personalRating != nil {
-                            Stepper("Deine Bewertung: \(draft.normalizedRating ?? 4) von 5", value: ratingBinding, in: 1...5)
+                            Stepper(L("Deine Bewertung: %@ von 5", draft.normalizedRating ?? 4), value: ratingBinding, in: 1...5)
                         }
 
-                        Toggle("Kosten speichern", isOn: hasCostBinding)
+                        Toggle(L("Kosten speichern"), isOn: hasCostBinding)
                         if draft.costEUR != nil {
-                            TextField("Kosten in €", value: costBinding, format: .number)
-                                .keyboardType(.decimalPad)
+                            MeasurementRow(L("Kosten in €")) {
+                                TextField("—", value: costBinding, format: .number.grouping(.never))
+                                    .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                    .accessibilityLabel(L("Kosten in €")).frame(minWidth: 76)
+                            }
                         }
 
-                        Toggle("Zuletzt genutzt speichern", isOn: hasLastUsedBinding)
+                        Toggle(L("Zuletzt genutzt speichern"), isOn: hasLastUsedBinding)
                         if draft.dateLastUsed != nil {
-                            DatePicker("Zuletzt genutzt", selection: lastUsedBinding, displayedComponents: .date)
+                            DatePicker(L("Zuletzt genutzt"), selection: lastUsedBinding, displayedComponents: .date)
                         }
                     }
 
@@ -1028,30 +1092,36 @@ private struct PlaceNoteFormView: View {
                             Button(role: .destructive) {
                                 showDeleteConfirmation = true
                             } label: {
-                                Label("Ort löschen", systemImage: "trash")
+                                Label(L("Ort löschen"), systemImage: "trash")
                             }
                         } footer: {
-                            Text("Notiz und Kartenpin werden entfernt.")
+                            Text(L("Notiz und Kartenpin werden entfernt."))
                         }
                     }
                 }
             }
-            .navigationTitle(existingPlace == nil ? "Ort merken" : "Ort bearbeiten")
+            .navigationTitle(existingPlace == nil ? L("Ort merken") : L("Ort bearbeiten"))
             .navigationBarTitleDisplayMode(.inline)
-            .alert("Ort wirklich entfernen?", isPresented: $showDeleteConfirmation) {
-                Button("Entfernen", role: .destructive) {
+            .onDisappear {
+                if !attachmentCommitted && draft.attachmentPath != initialPath {
+                    try? attachmentStore.deleteAttachment(at: draft.attachmentPath)
+                }
+            }
+            .alert(L("Speichern fehlgeschlagen"), isPresented: $saveFailed) { Button("OK") {} }
+            .alert(L("Ort wirklich entfernen?"), isPresented: $showDeleteConfirmation) {
+                Button(L("Entfernen"), role: .destructive) {
                     deletePlace()
                 }
-                Button("Abbrechen", role: .cancel) {}
+                Button(L("Abbrechen"), role: .cancel) {}
             } message: {
-                Text("Der Ort verschwindet aus deinem Logbuch und von der Karte.")
+                Text(L("Der Ort verschwindet aus deinem Logbuch und von der Karte."))
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
+                    Button(L("Abbrechen")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(existingPlace == nil ? "Speichern" : "Fertig") {
+                    Button(existingPlace == nil ? L("Speichern") : L("Fertig")) {
                         savePlace()
                     }
                     .disabled(!draft.canSave)
@@ -1109,12 +1179,14 @@ private struct PlaceNoteFormView: View {
     }
 
     private func savePlace() {
+        guard let latitude = draft.latitude, let longitude = draft.longitude else { return }
+        let oldPath = existingPlace?.attachmentPath
         guard draft.canSave else { return }
 
         if let existingPlace {
             existingPlace.title = draft.title.trimmingCharacters(in: .whitespacesAndNewlines)
-            existingPlace.latitude = draft.latitude
-            existingPlace.longitude = draft.longitude
+            existingPlace.latitude = latitude
+            existingPlace.longitude = longitude
             existingPlace.type = draft.type
             existingPlace.personalRating = draft.normalizedRating
             existingPlace.notes = draft.notes
@@ -1125,8 +1197,8 @@ private struct PlaceNoteFormView: View {
             let place = PlaceNote(
                 vehicleID: vehicle.id,
                 title: draft.title.trimmingCharacters(in: .whitespacesAndNewlines),
-                latitude: draft.latitude,
-                longitude: draft.longitude,
+                latitude: latitude,
+                longitude: longitude,
                 type: draft.type,
                 personalRating: draft.normalizedRating,
                 notes: draft.notes,
@@ -1139,17 +1211,28 @@ private struct PlaceNoteFormView: View {
         }
 
         vehicle.updatedAt = .now
-        try? modelContext.save()
+        do { try modelContext.save() } catch {
+            modelContext.rollback()
+            saveFailed = true
+            return
+        }
+        attachmentCommitted = true
+        if oldPath != draft.attachmentPath { try? attachmentStore.deleteAttachment(at: oldPath) }
         dismiss()
     }
 
     private func deletePlace() {
         guard let existingPlace else { return }
-        try? attachmentStore.deleteAttachment(at: existingPlace.attachmentPath)
+        let oldPath = existingPlace.attachmentPath
         vehicle.places.removeAll { $0.id == existingPlace.id }
         vehicle.updatedAt = .now
         modelContext.delete(existingPlace)
-        try? modelContext.save()
+        do { try modelContext.save() } catch {
+            modelContext.rollback()
+            saveFailed = true
+            return
+        }
+        try? attachmentStore.deleteAttachment(at: oldPath)
         dismiss()
     }
 }

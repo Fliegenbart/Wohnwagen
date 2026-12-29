@@ -9,6 +9,7 @@ struct CostsView: View {
     @Query(sort: \Trip.startDate) private var trips: [Trip]
     @Query(sort: \CostEntry.date, order: .reverse) private var costs: [CostEntry]
 
+    @State private var exportFailed = false
     @State private var exportFile: ExportFile?
     @State private var tripFormContext: TripFormContext?
     @State private var costFormContext: CostFormContext?
@@ -24,7 +25,7 @@ struct CostsView: View {
         let tripCosts = vehicleCosts.filter { $0.tripID == trip?.id && !$0.isRecurringFixedCost }
         let fixedCosts = vehicleCosts.filter(\.isRecurringFixedCost)
         let tripTotal = tripCosts.reduce(0) { $0 + $1.amountEUR }
-        let tripNights = max(tripCosts.compactMap(\.nights).reduce(0, +), 1)
+        let tripNights = tripCosts.compactMap(\.nights).reduce(0, +)
         let distance = trip?.plannedDistanceKm ?? 0
         let annualFixed = fixedCosts.reduce(0) { $0 + ReadinessEngine.annualizedAmount(for: $1) }
         let annualVariable = vehicleCosts
@@ -33,7 +34,7 @@ struct CostsView: View {
         let annualTotal = annualFixed + annualVariable
         let presentation = CostsPresentation.make(
             tripTotal: tripTotal,
-            perNight: tripTotal / Double(tripNights),
+            perNight: tripNights > 0 ? tripTotal / Double(tripNights) : nil,
             perHundredKm: distance > 0 ? (tripTotal / distance * 100) : nil,
             annualTotal: annualTotal
         )
@@ -43,21 +44,21 @@ struct CostsView: View {
                 if let vehicle {
                     FeatureHeader(
                         eyebrow: vehicle.name,
-                        title: "Kosten",
-                        subtitle: "Reisekosten und feste Ausgaben für deinen aktiven Camper."
+                        title: L("Kosten"),
+                        subtitle: L("Reisekosten und feste Ausgaben für deinen aktiven Camper.")
                     )
                     .opacity(hasAppeared ? 1 : 0.01)
                     .offset(y: hasAppeared ? 0 : 10)
 
                     summaryBlock(
-                        stats: presentation.stats,
-                        title: "Überblick",
+                        stats: presentation.stats, costs: tripCosts,
+                        title: trip?.title ?? L("Reisekosten"),
                         subtitle: trip == nil
-                            ? "Ohne aktive Reise siehst du hier Fixkosten und noch nicht zugeordnete Ausgaben."
-                            : "Die wichtigsten Werte für \(trip?.title ?? "deine Reise") auf einen Blick."
+                            ? L("Ohne aktive Reise siehst du hier Fixkosten und noch nicht zugeordnete Ausgaben.")
+                            : ""
                     )
 
-                    costSection(title: "Aktive Reise", subtitle: trip == nil ? "Leg eine Reise an, damit neue Kosten sauber zugeordnet werden." : "Neue variable Kosten landen automatisch bei der aktiven Reise.") {
+                    costSection(title: L("Aktive Reise"), subtitle: trip == nil ? L("Leg eine Reise an, damit neue Kosten sauber zugeordnet werden.") : L("Neue variable Kosten landen automatisch bei der aktiven Reise.")) {
                         if let trip {
                             VStack(alignment: .leading, spacing: 12) {
                                 Button {
@@ -79,7 +80,7 @@ struct CostsView: View {
                                                     .font(.subheadline)
                                                     .foregroundStyle(AppTheme.mutedInk)
                                             }
-                                            Text("Seit dem \(trip.startDate.shortDateString())")
+                                            Text(L("Start: %@", trip.startDate.shortDateString()))
                                                 .font(.footnote)
                                                 .foregroundStyle(AppTheme.mutedInk)
                                         }
@@ -94,16 +95,16 @@ struct CostsView: View {
                                 }
                                 .buttonStyle(.plain)
 
-                                Button("Neue Reise starten") {
+                                Button(L("Neue Reise starten")) {
                                     tripFormContext = TripFormContext(trip: nil)
                                 }
                                 .buttonStyle(.bordered)
                             }
                         } else {
                             VStack(alignment: .leading, spacing: 12) {
-                                Text("Gerade keine Reise aktiv.")
+                                Text(L("Gerade keine Reise aktiv."))
                                     .foregroundStyle(AppTheme.mutedInk)
-                                Button("Neue Reise") {
+                                Button(L("Neue Reise")) {
                                     tripFormContext = TripFormContext(trip: nil)
                                 }
                                 .buttonStyle(.borderedProminent)
@@ -112,19 +113,19 @@ struct CostsView: View {
                     }
 
                     costSection(
-                        title: trip == nil ? "Reisekosten" : "Kosten dieser Reise",
+                        title: trip == nil ? L("Reisekosten") : L("Kosten dieser Reise"),
                         subtitle: trip == nil
-                            ? "Diese Einträge sind noch keiner aktiven Reise zugeordnet."
-                            : "Alle Einträge der aktiven Reise."
+                            ? L("Diese Einträge sind noch keiner aktiven Reise zugeordnet.")
+                            : L("Alle Einträge der aktiven Reise.")
                     ) {
                         VStack(alignment: .leading, spacing: 12) {
-                            Button(trip == nil ? "Kosten eintragen" : "Kosten für diese Reise eintragen") {
+                            Button(trip == nil ? L("Kosten eintragen") : L("Kosten für diese Reise eintragen")) {
                                 costFormContext = CostFormContext(cost: nil)
                             }
                             .buttonStyle(.borderedProminent)
 
                             if tripCosts.isEmpty {
-                                Text(trip == nil ? "Sobald du etwas einträgst, taucht es hier auf." : "Noch keine Kosten für diese Reise.")
+                                Text(trip == nil ? L("Sobald du etwas einträgst, taucht es hier auf.") : L("Noch keine Kosten für diese Reise."))
                                     .foregroundStyle(AppTheme.mutedInk)
                             } else {
                                 ForEach(tripCosts) { cost in
@@ -143,15 +144,15 @@ struct CostsView: View {
                         }
                     }
 
-                    costSection(title: "Fixkosten", subtitle: "Versicherung, Stellplatzmiete und andere wiederkehrende Ausgaben.") {
+                    costSection(title: L("Fixkosten"), subtitle: L("Versicherung, Stellplatzmiete und andere wiederkehrende Ausgaben.")) {
                         VStack(alignment: .leading, spacing: 12) {
-                            Button("Laufende Kosten hinzufügen") {
+                            Button(L("Laufende Kosten hinzufügen")) {
                                 costFormContext = CostFormContext(cost: nil, startsAsFixedCost: true)
                             }
                             .buttonStyle(.bordered)
 
                             if fixedCosts.isEmpty {
-                                Text("Noch keine laufenden Kosten hinterlegt.")
+                                Text(L("Noch keine laufenden Kosten hinterlegt."))
                                     .foregroundStyle(AppTheme.mutedInk)
                             } else {
                                 ForEach(fixedCosts) { cost in
@@ -171,9 +172,9 @@ struct CostsView: View {
                     }
                 } else {
                     ContentUnavailableView(
-                        "Noch kein Camper",
+                        L("Noch kein Camper"),
                         systemImage: "eurosign.circle",
-                        description: Text("Leg zuerst deinen Camper an — dann behältst du alle Kosten im Blick.")
+                        description: Text(L("Leg zuerst deinen Camper an — dann behältst du alle Kosten im Blick."))
                     )
                 }
             }
@@ -187,37 +188,34 @@ struct CostsView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     if vehicle != nil {
-                        Button(trip == nil ? "Neue Reise" : "Reise bearbeiten") {
+                        Button(trip == nil ? L("Neue Reise") : L("Reise bearbeiten")) {
                             tripFormContext = TripFormContext(trip: trip)
                         }
 
-                        Button("Kosten eintragen") {
+                        Button(L("Kosten eintragen")) {
                             costFormContext = CostFormContext(cost: nil)
                         }
 
-                        Button("Laufende Kosten hinzufügen") {
+                        Button(L("Laufende Kosten hinzufügen")) {
                             costFormContext = CostFormContext(cost: nil, startsAsFixedCost: true)
                         }
 
                         if !vehicleCosts.isEmpty {
                             Divider()
-                            Button("Kosten als CSV exportieren") {
-                                exportFile = try? ExportService.exportCostsCSV(costs: vehicleCosts)
+                            Button(L("Kosten als CSV exportieren")) {
+                                do { exportFile = try ExportService.exportCostsCSV(costs: vehicleCosts) } catch { exportFailed = true }
                             }
                         }
                     }
 
-                    if let exportFile {
-                        ShareLink(item: exportFile.url) {
-                            Label("Letzte Datei teilen", systemImage: "square.and.arrow.up")
-                        }
-                    }
                 } label: {
-                    Label("Mehr", systemImage: "ellipsis.circle")
+                    Label(L("Mehr"), systemImage: "ellipsis.circle")
                 }
             }
         }
-        .toolbar(.hidden, for: .navigationBar)
+
+        .sheet(item: $exportFile) { ShareFileSheet(url: $0.url) }
+        .alert(L("Export fehlgeschlagen"), isPresented: $exportFailed) { Button("OK") {} }
         .sheet(item: $tripFormContext) { context in
             if let vehicle {
                 TripFormView(vehicle: vehicle, existingTrip: context.trip, allTrips: vehicleTrips)
@@ -233,7 +231,7 @@ struct CostsView: View {
             if reduceMotion {
                 hasAppeared = true
             } else {
-                withAnimation(.easeOut(duration: 0.7)) {
+                withAnimation(.easeOut(duration: 0.22)) {
                     hasAppeared = true
                 }
             }
@@ -258,69 +256,43 @@ struct CostsView: View {
         .offset(y: hasAppeared ? 0 : 18)
     }
 
-    private func summaryBlock(stats: [SummaryStat], title: String, subtitle: String) -> some View {
-        AlpineSurface(role: .section) {
+    private func summaryBlock(stats: [SummaryStat], costs: [CostEntry], title: String, subtitle: String) -> some View {
+        let totals = Dictionary(grouping: costs, by: \.category)
+            .map { (category: $0.key, amount: $0.value.reduce(0.0) { $0 + $1.amountEUR }) }
+            .sorted { $0.amount > $1.amount }
+        let total = totals.reduce(0.0) { $0 + $1.amount }
+        let colors = [AppTheme.mint, AppTheme.sun, AppTheme.sky, AppTheme.coral, AppTheme.lavender]
+        return AlpineSurface(role: .focus) {
             VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(title)
-                        .font(.system(size: 22, weight: .semibold, design: .default))
-                        .tracking(-0.3)
-                        .foregroundStyle(AppTheme.ink)
-                    Text(subtitle)
-                        .font(.subheadline)
-                        .foregroundStyle(AppTheme.mutedInk)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                ForEach(Array(stats.enumerated()), id: \.element.id) { index, stat in
-                    summaryStatRow(stat)
-
-                    if index < stats.count - 1 {
-                        Divider()
+                Text(title).font(.headline)
+                Text(total.euroString).font(.system(.largeTitle, design: .rounded, weight: .bold)).monospacedDigit()
+                if !subtitle.isEmpty { Text(subtitle).font(.subheadline) }
+                if total > 0 {
+                    GeometryReader { proxy in
+                        HStack(spacing: 0) {
+                            ForEach(totals.indices, id: \.self) { i in
+                                colors[i % colors.count].frame(width: proxy.size.width * max(0, totals[i].amount / total))
+                            }
+                        }.clipShape(Capsule())
+                    }.frame(height: 12).accessibilityHidden(true)
+                    ForEach(totals.indices, id: \.self) { i in
+                        HStack {
+                            Circle().fill(colors[i % colors.count]).frame(width: 10, height: 10)
+                            Text(totals[i].category.title)
+                            Spacer()
+                            Text(totals[i].amount.euroString).monospacedDigit()
+                        }.font(.subheadline).accessibilityElement(children: .combine)
                     }
                 }
-            }
-        }
-        .opacity(hasAppeared ? 1 : 0.01)
-        .offset(y: hasAppeared ? 0 : 14)
-    }
-
-    @ViewBuilder
-    private func summaryStatRow(_ stat: SummaryStat) -> some View {
-        if CalmSummaryRowLayout.prefersVertical(for: dynamicTypeSize) {
-            summaryStatRowVertical(stat)
-        } else {
-            ViewThatFits(in: .horizontal) {
-                summaryStatRowHorizontal(stat)
-                summaryStatRowVertical(stat)
-            }
-        }
-    }
-
-    private func summaryStatRowHorizontal(_ stat: SummaryStat) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(stat.title)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(AppTheme.mutedInk)
-
-            Spacer(minLength: 12)
-
-            Text(stat.value)
-                .font(.headline.weight(.semibold))
-                .foregroundStyle(AppTheme.ink)
-                .multilineTextAlignment(.trailing)
-        }
-    }
-
-    private func summaryStatRowVertical(_ stat: SummaryStat) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(stat.title)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(AppTheme.mutedInk)
-            Text(stat.value)
-                .font(.headline.weight(.semibold))
-                .foregroundStyle(AppTheme.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                Divider().overlay(.white.opacity(0.3))
+                ForEach(stats.dropFirst()) { stat in
+                    HStack {
+                        Text(stat.title)
+                        Spacer()
+                        Text(stat.value).monospacedDigit()
+                    }.font(.subheadline.bold()).accessibilityElement(children: .combine)
+                }
+            }.foregroundStyle(.white)
         }
     }
 }
@@ -404,15 +376,15 @@ private struct FixedCostRow: View {
 
     private var recurrenceLabel: String {
         switch cost.recurrence {
-        case .monthly: "Monatlich"
-        case .quarterly: "Vierteljährlich"
-        case .yearly: "Jährlich"
-        case nil: "Einmalig"
+        case .monthly: L("Monatlich")
+        case .quarterly: L("Vierteljährlich")
+        case .yearly: L("Jährlich")
+        case nil: L("Einmalig")
         }
     }
 }
 
-private struct TripFormContext: Identifiable {
+struct TripFormContext: Identifiable {
     let id = UUID()
     let trip: Trip?
 }
@@ -446,13 +418,15 @@ private struct TripDraft {
         endDate = trip?.endDate ?? .now
         destinationSummary = trip?.destinationSummary ?? ""
         hasPlannedDistance = trip?.plannedDistanceKm != nil
-        plannedDistanceKm = trip?.plannedDistanceKm ?? 350
+        plannedDistanceKm = trip?.plannedDistanceKm ?? 0
         isActive = trip?.isActive ?? true
         notes = trip?.notes ?? ""
     }
 
     var canSave: Bool {
-        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        (!hasEndDate || Calendar.current.startOfDay(for: endDate) >= Calendar.current.startOfDay(for: startDate)) &&
+        (!hasPlannedDistance || plannedDistanceKm > 0)
     }
 }
 
@@ -478,17 +452,17 @@ private struct CostDraft {
         isRecurringFixedCost = cost?.isRecurringFixedCost ?? startsAsFixedCost
         recurrence = cost?.recurrence ?? .yearly
         hasOdometer = cost?.odometerKm != nil
-        odometerKm = cost?.odometerKm ?? 42000
+        odometerKm = cost?.odometerKm ?? 0
         hasNights = cost?.nights != nil
         nights = cost?.nights ?? 1
         hasLiters = cost?.liters != nil
-        liters = cost?.liters ?? 40
+        liters = cost?.liters ?? 0
     }
 
-    var canSave: Bool { amountEUR > 0 }
+    var canSave: Bool { amountEUR > 0 && amountEUR.isFinite && (!hasOdometer || (0...10000000).contains(odometerKm)) && (!hasLiters || liters > 0) }
 }
 
-private struct TripFormView: View {
+struct TripFormView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
 
@@ -497,6 +471,7 @@ private struct TripFormView: View {
     let allTrips: [Trip]
 
     @State private var draft: TripDraft
+    @State private var saveFailed = false
     @State private var showDeleteConfirmation = false
 
     init(vehicle: VehicleProfile, existingTrip: Trip?, allTrips: [Trip]) {
@@ -509,42 +484,48 @@ private struct TripFormView: View {
     var body: some View {
         NavigationStack {
             RoadSheetScaffold(
-                eyebrow: "Kosten",
-                title: existingTrip == nil ? "Neue Reise" : "Reise anpassen",
+                eyebrow: L("Kosten"),
+                title: existingTrip == nil ? L("Neue Reise") : L("Reise anpassen"),
                 subtitle: SheetCopy.tripSubtitle,
                 systemImage: "road.lanes"
             ) {
                 Form {
                     Section {
-                        TextField("z. B. Osterwochenende am Chiemsee", text: $draft.title)
-                        TextField("Ziel oder Route", text: $draft.destinationSummary)
-                        DatePicker("Start", selection: $draft.startDate, displayedComponents: .date)
+                        TextField(L("z. B. Osterwochenende am Chiemsee"), text: $draft.title)
+                        TextField(L("Ziel oder Route"), text: $draft.destinationSummary)
+                        DatePicker(L("Start"), selection: $draft.startDate, displayedComponents: .date)
                     } header: {
-                        Text("Reise")
+                        Text(L("Reise"))
                     } footer: {
-                        Text("Gib der Reise einen Namen, den du später sofort wiedererkennst.")
+                        Text(L("Gib der Reise einen Namen, den du später sofort wiedererkennst."))
                     }
 
                     Section {
-                        Toggle("Enddatum eintragen", isOn: $draft.hasEndDate.animation())
+                        Toggle(L("Enddatum eintragen"), isOn: $draft.hasEndDate.animation())
+                            .onChange(of: draft.startDate, initial: true) { _, start in
+                                draft.endDate = max(draft.endDate, start)
+                            }
                         if draft.hasEndDate {
-                            DatePicker("Ende", selection: $draft.endDate, displayedComponents: .date)
+                            DatePicker(L("Ende"), selection: $draft.endDate, in: Calendar.current.startOfDay(for: draft.startDate)..., displayedComponents: .date)
                         }
 
-                        Toggle("Geplante Strecke eintragen", isOn: $draft.hasPlannedDistance.animation())
+                        Toggle(L("Geplante Strecke eintragen"), isOn: $draft.hasPlannedDistance.animation())
                         if draft.hasPlannedDistance {
-                            TextField("Kilometer", value: $draft.plannedDistanceKm, format: .number)
-                                .keyboardType(.decimalPad)
+                            MeasurementRow(L("Kilometer")) {
+                                TextField("—", value: $draft.plannedDistanceKm, format: .number.grouping(.never))
+                                    .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                    .accessibilityLabel(L("Kilometer")).frame(minWidth: 76)
+                            }
                         }
 
-                        Toggle("Als aktive Reise verwenden", isOn: $draft.isActive)
+                        Toggle(L("Als aktive Reise verwenden"), isOn: $draft.isActive)
                     } header: {
-                        Text("Planung")
+                        Text(L("Planung"))
                     } footer: {
-                        Text("Es kann immer nur eine Reise gleichzeitig aktiv sein. Wenn du diese aktivierst, wird die andere beendet.")
+                        Text(L("Es kann immer nur eine Reise gleichzeitig aktiv sein. Wenn du diese aktivierst, wird die andere beendet."))
                     }
 
-                    Section("Notizen") {
+                    Section(L("Notizen")) {
                         TextEditor(text: $draft.notes)
                             .frame(minHeight: 120)
                     }
@@ -554,30 +535,31 @@ private struct TripFormView: View {
                             Button(role: .destructive) {
                                 showDeleteConfirmation = true
                             } label: {
-                                Label("Reise löschen", systemImage: "trash")
+                                Label(L("Reise löschen"), systemImage: "trash")
                             }
                         } footer: {
-                            Text("Bisherige Kosten bleiben erhalten — sie werden nur keiner Reise mehr zugeordnet.")
+                            Text(L("Bisherige Kosten bleiben erhalten — sie werden nur keiner Reise mehr zugeordnet."))
                         }
                     }
                 }
             }
-            .navigationTitle(existingTrip == nil ? "Neue Reise starten" : "Reise anpassen")
+            .navigationTitle(existingTrip == nil ? L("Neue Reise starten") : L("Reise anpassen"))
             .navigationBarTitleDisplayMode(.inline)
-            .alert("Reise wirklich entfernen?", isPresented: $showDeleteConfirmation) {
-                Button("Entfernen", role: .destructive) {
+            .alert(L("Speichern fehlgeschlagen"), isPresented: $saveFailed) { Button("OK") {} }
+            .alert(L("Reise wirklich entfernen?"), isPresented: $showDeleteConfirmation) {
+                Button(L("Entfernen"), role: .destructive) {
                     deleteTrip()
                 }
-                Button("Abbrechen", role: .cancel) {}
+                Button(L("Abbrechen"), role: .cancel) {}
             } message: {
-                Text("Die Reise wird entfernt. Deine Kosten bleiben aber erhalten.")
+                Text(L("Personen und Beladungswerte dieser Reise werden gelöscht. Kosten und Listen bleiben ohne Reise erhalten. Packstücke werden deaktiviert."))
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
+                    Button(L("Abbrechen")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(existingTrip == nil ? "Speichern" : "Fertig") {
+                    Button(existingTrip == nil ? L("Speichern") : L("Fertig")) {
                         saveTrip()
                     }
                     .disabled(!draft.canSave)
@@ -619,7 +601,11 @@ private struct TripFormView: View {
         }
 
         vehicle.updatedAt = .now
-        try? modelContext.save()
+        do { try modelContext.save() } catch {
+            modelContext.rollback()
+            saveFailed = true
+            return
+        }
         dismiss()
     }
 
@@ -630,10 +616,25 @@ private struct TripFormView: View {
             cost.tripID = nil
         }
 
+        for item in vehicle.packingItems where item.tripID == existingTrip.id {
+            item.tripID = nil
+            if !item.isPersistent { item.includeInCurrentLoad = false }
+        }
+        for passenger in vehicle.passengers where passenger.tripID == existingTrip.id {
+            modelContext.delete(passenger)
+        }
+        for settings in vehicle.loadSettings where settings.tripID == existingTrip.id {
+            modelContext.delete(settings)
+        }
+        for run in vehicle.checklists where run.tripID == existingTrip.id { run.tripID = nil }
         vehicle.trips.removeAll { $0.id == existingTrip.id }
         vehicle.updatedAt = .now
         modelContext.delete(existingTrip)
-        try? modelContext.save()
+        do { try modelContext.save() } catch {
+            modelContext.rollback()
+            saveFailed = true
+            return
+        }
         dismiss()
     }
 }
@@ -648,6 +649,7 @@ private struct CostEntryFormView: View {
     let startsAsFixedCost: Bool
 
     @State private var draft: CostDraft
+    @State private var saveFailed = false
     @State private var showDeleteConfirmation = false
 
     init(vehicle: VehicleProfile, activeTrip: Trip?, existingCost: CostEntry?, startsAsFixedCost: Bool) {
@@ -661,64 +663,73 @@ private struct CostEntryFormView: View {
     var body: some View {
         NavigationStack {
             RoadSheetScaffold(
-                eyebrow: "Kosten",
-                title: existingCost == nil ? "Kosten eintragen" : "Kosten anpassen",
+                eyebrow: L("Kosten"),
+                title: existingCost == nil ? L("Kosten eintragen") : L("Kosten anpassen"),
                 subtitle: SheetCopy.costEntrySubtitle,
                 systemImage: "eurosign.circle.fill"
             ) {
                 Form {
                     Section {
-                        DatePicker("Datum", selection: $draft.date, displayedComponents: .date)
-                        Picker("Kategorie", selection: $draft.category) {
+                        DatePicker(L("Datum"), selection: $draft.date, displayedComponents: .date)
+                        Picker(L("Kategorie"), selection: $draft.category) {
                             ForEach(CostCategory.allCases) { category in
                                 Text(category.title).tag(category)
                             }
                         }
-                        TextField("Betrag in €", value: $draft.amountEUR, format: .number)
-                            .keyboardType(.decimalPad)
-                        TextField("Notiz", text: $draft.notes)
+                        MeasurementRow(L("Betrag in €")) {
+                            TextField("—", value: $draft.amountEUR, format: .number.grouping(.never))
+                                .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                .accessibilityLabel(L("Betrag in €")).frame(minWidth: 76)
+                        }
+                        TextField(L("Notiz"), text: $draft.notes)
                     } header: {
-                        Text("Wofür?")
+                        Text(L("Wofür?"))
                     } footer: {
-                        Text("Tanken, Maut, Stellplatz, Werkstatt …")
+                        Text(L("Tanken, Maut, Stellplatz, Werkstatt …"))
                     }
 
                     Section {
-                        Toggle("Als regelmäßige Kosten speichern", isOn: $draft.isRecurringFixedCost.animation())
+                        Toggle(L("Als regelmäßige Kosten speichern"), isOn: $draft.isRecurringFixedCost.animation())
 
                         if draft.isRecurringFixedCost {
-                            Picker("Intervall", selection: $draft.recurrence) {
-                                Text("Monatlich").tag(FixedCostInterval.monthly)
-                                Text("Vierteljährlich").tag(FixedCostInterval.quarterly)
-                                Text("Jährlich").tag(FixedCostInterval.yearly)
+                            Picker(L("Intervall"), selection: $draft.recurrence) {
+                                Text(L("Monatlich")).tag(FixedCostInterval.monthly)
+                                Text(L("Vierteljährlich")).tag(FixedCostInterval.quarterly)
+                                Text(L("Jährlich")).tag(FixedCostInterval.yearly)
                             }
                         } else if let activeTrip {
-                            LabeledContent("Gehört zu", value: activeTrip.title)
+                            LabeledContent(L("Gehört zu"), value: activeTrip.title)
                         } else {
-                            Text("Wird ohne Reise gespeichert. Sobald eine Reise aktiv ist, ordnest du neue Kosten direkt zu.")
+                            Text(L("Wird ohne Reise gespeichert. Sobald eine Reise aktiv ist, ordnest du neue Kosten direkt zu."))
                                 .font(.footnote)
                                 .foregroundStyle(AppTheme.mutedInk)
                         }
                     } header: {
-                        Text("Zuordnung")
+                        Text(L("Zuordnung"))
                     }
 
-                    Section("Noch ein paar Details") {
-                        Toggle("Kilometerstand speichern", isOn: $draft.hasOdometer.animation())
+                    Section(L("Noch ein paar Details")) {
+                        Toggle(L("Kilometerstand speichern"), isOn: $draft.hasOdometer.animation())
                         if draft.hasOdometer {
-                            TextField("Kilometerstand", value: $draft.odometerKm, format: .number)
-                                .keyboardType(.decimalPad)
+                            MeasurementRow(L("Kilometerstand")) {
+                                TextField("—", value: $draft.odometerKm, format: .number.grouping(.never))
+                                    .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                    .accessibilityLabel(L("Kilometerstand")).frame(minWidth: 76)
+                            }
                         }
 
-                        Toggle("Nächte speichern", isOn: $draft.hasNights.animation())
+                        Toggle(L("Nächte speichern"), isOn: $draft.hasNights.animation())
                         if draft.hasNights {
-                            Stepper("Nächte: \(draft.nights)", value: $draft.nights, in: 1...90)
+                            Stepper(L("Nächte: %@", draft.nights), value: $draft.nights, in: 1...90)
                         }
 
-                        Toggle("Liter speichern", isOn: $draft.hasLiters.animation())
+                        Toggle(L("Liter speichern"), isOn: $draft.hasLiters.animation())
                         if draft.hasLiters {
-                            TextField("Liter", value: $draft.liters, format: .number)
-                                .keyboardType(.decimalPad)
+                            MeasurementRow(L("Liter")) {
+                                TextField("—", value: $draft.liters, format: .number.grouping(.never))
+                                    .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                    .accessibilityLabel(L("Liter")).frame(minWidth: 76)
+                            }
                         }
                     }
 
@@ -727,30 +738,31 @@ private struct CostEntryFormView: View {
                             Button(role: .destructive) {
                                 showDeleteConfirmation = true
                             } label: {
-                                Label("Kosten löschen", systemImage: "trash")
+                                Label(L("Kosten löschen"), systemImage: "trash")
                             }
                         } footer: {
-                            Text("Der Eintrag verschwindet aus deiner Übersicht.")
+                            Text(L("Der Eintrag verschwindet aus deiner Übersicht."))
                         }
                     }
                 }
             }
-            .navigationTitle(existingCost == nil ? "Kosten eintragen" : "Kosten bearbeiten")
+            .navigationTitle(existingCost == nil ? L("Kosten eintragen") : L("Kosten bearbeiten"))
             .navigationBarTitleDisplayMode(.inline)
-            .alert("Kosten wirklich entfernen?", isPresented: $showDeleteConfirmation) {
-                Button("Entfernen", role: .destructive) {
+            .alert(L("Speichern fehlgeschlagen"), isPresented: $saveFailed) { Button("OK") {} }
+            .alert(L("Kosten wirklich entfernen?"), isPresented: $showDeleteConfirmation) {
+                Button(L("Entfernen"), role: .destructive) {
                     deleteCost()
                 }
-                Button("Abbrechen", role: .cancel) {}
+                Button(L("Abbrechen"), role: .cancel) {}
             } message: {
-                Text("Dieser Eintrag wird dauerhaft entfernt.")
+                Text(L("Dieser Eintrag wird dauerhaft entfernt."))
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
+                    Button(L("Abbrechen")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(existingCost == nil ? "Speichern" : "Fertig") {
+                    Button(existingCost == nil ? L("Speichern") : L("Fertig")) {
                         saveCost()
                     }
                     .disabled(!draft.canSave)
@@ -794,7 +806,11 @@ private struct CostEntryFormView: View {
         }
 
         vehicle.updatedAt = .now
-        try? modelContext.save()
+        do { try modelContext.save() } catch {
+            modelContext.rollback()
+            saveFailed = true
+            return
+        }
         dismiss()
     }
 
@@ -803,7 +819,11 @@ private struct CostEntryFormView: View {
         vehicle.costs.removeAll { $0.id == existingCost.id }
         vehicle.updatedAt = .now
         modelContext.delete(existingCost)
-        try? modelContext.save()
+        do { try modelContext.save() } catch {
+            modelContext.rollback()
+            saveFailed = true
+            return
+        }
         dismiss()
     }
 }

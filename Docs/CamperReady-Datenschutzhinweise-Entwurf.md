@@ -1,3 +1,5 @@
+> Archiv · Aktuelle Angaben stehen im [Release-Status](CamperReady-Release-Status.md).
+
 # CamperReady Datenschutzhinweise - Entwurf
 
 Stand: 7. April 2026
@@ -17,7 +19,7 @@ Verantwortlich für die Verarbeitung personenbezogener Daten im Zusammenhang mit
 **David Wegener Marketing Consulting GmbH**  
 Stockmeyerstraße 43  
 20457 Hamburg  
-E-Mail: `mail@wegener-gmbh.com`
+E-Mail: `mail@davidwegener.de`
 
 ### 2. Worum es in dieser App geht
 
@@ -105,7 +107,7 @@ Soweit die gesetzlichen Voraussetzungen vorliegen, hast du insbesondere folgende
 
 Wenn du uns zu deinen Datenschutzrechten kontaktieren möchtest, schreibe bitte an:
 
-`mail@wegener-gmbh.com`
+`mail@davidwegener.de`
 
 ### 12. Beschwerderecht
 

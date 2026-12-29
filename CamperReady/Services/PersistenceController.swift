@@ -44,7 +44,7 @@ enum PersistenceController {
         if let fallback = try? makeContainer(isStoredInMemoryOnly: true) {
             return PersistenceBootstrap(
                 container: fallback,
-                warningMessage: "CamperReady konnte deine Daten gerade nicht wie gewohnt öffnen und läuft vorübergehend ohne Speicherung. Starte die App am besten neu und sichere wichtige Daten."
+                warningMessage: L("CamperReady konnte deine Daten gerade nicht wie gewohnt öffnen und läuft vorübergehend ohne Speicherung. Starte die App am besten neu und sichere wichtige Daten.")
             )
         }
 
@@ -122,4 +122,24 @@ enum PersistenceController {
 
 private extension Logger {
     static let persistence = Logger(subsystem: "CamperReady", category: "Persistence")
+}
+
+@MainActor
+enum VehicleDeletion {
+    /// Relationships cascade in SwiftData. External files must survive a failed save.
+    static func remove(_ vehicle: VehicleProfile, in context: ModelContext,
+                       attachments: AttachmentStore = AttachmentStore()) throws {
+        let paths = vehicle.documents.compactMap(\.attachmentPath)
+            + vehicle.maintenanceEntries.compactMap(\.attachmentPath)
+            + vehicle.places.compactMap(\.attachmentPath)
+            + [vehicle.attachmentPath].compactMap { $0 }
+        context.delete(vehicle)
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
+        for path in Set(paths) { try? attachments.deleteAttachment(at: path) }
+    }
 }

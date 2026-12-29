@@ -5,6 +5,16 @@ import XCTest
 
 @MainActor
 final class WorldClassUpgradeTests: XCTestCase {
+    func testStoreDocumentationAndSupport() {
+        XCTAssertEqual(AppReleaseConfiguration.supportEmail, "mail@davidwegener.de")
+        for (locale, page) in [("de", "de"), ("fr", "fr"), ("nl", "nl"), ("en", "index"), ("es", "index")] {
+            let base = "https://fliegenbart.github.io/Wohnwagen/"
+            let resolved = locale == "es" ? "en" : locale
+            XCTAssertEqual(AppReleaseConfiguration.documentationURL(language: locale).absoluteString, base + page + ".html")
+            XCTAssertEqual(AppReleaseConfiguration.documentationURL(privacy: true, language: locale).absoluteString, base + "privacy-" + resolved + ".html")
+        }
+    }
+
     func testWeightEditorCreatesPersistentAndTripSpecificItems() throws {
         let container = try makeContainer()
         let context = container.mainContext
@@ -308,5 +318,24 @@ final class WorldClassUpgradeTests: XCTestCase {
     private func makeContainer() throws -> ModelContainer {
         let configuration = ModelConfiguration(schema: PersistenceController.schema, isStoredInMemoryOnly: true)
         return try ModelContainer(for: PersistenceController.schema, configurations: [configuration])
+    }
+}
+
+extension WorldClassUpgradeTests {
+    @MainActor
+    func testVehicleDeletionCascadesOnlyItsOwnData() throws {
+        let container = try makeContainer()
+        let context = container.mainContext
+        let first = VehicleProfile(name: "First", vehicleKind: .caravan, brand: "", model: "")
+        let second = VehicleProfile(name: "Second", vehicleKind: .campervan, brand: "", model: "")
+        context.insert(first)
+        context.insert(second)
+        _ = try ChecklistEditorService.startChecklist(mode: .departure, vehicle: first, trip: nil, context: context)
+        _ = try ChecklistEditorService.startChecklist(mode: .arrival, vehicle: second, trip: nil, context: context)
+        let expected = second.checklists.first?.items.count
+        try VehicleDeletion.remove(first, in: context)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<VehicleProfile>()).map(\.id), [second.id])
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<ChecklistRun>()), 1)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<ChecklistItemRecord>()), expected)
     }
 }

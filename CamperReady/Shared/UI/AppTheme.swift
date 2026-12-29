@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum AppTheme {
-    static let canvas = Color(red: 0.965, green: 0.968, blue: 0.963)
+    static let canvas = Color(red: 0.973, green: 0.972, blue: 0.951)
     static let canvasSoft = Color(red: 0.954, green: 0.959, blue: 0.954)
     static let canvasWarm = Color(red: 0.973, green: 0.969, blue: 0.960)
     static let surface = Color(red: 0.984, green: 0.985, blue: 0.982)
@@ -9,7 +9,7 @@ enum AppTheme {
     static let surfaceRaised = Color(red: 0.992, green: 0.993, blue: 0.991)
     static let surfaceHigh = Color(red: 0.934, green: 0.940, blue: 0.936)
     static let surfaceHighest = Color(red: 0.905, green: 0.913, blue: 0.910)
-    static let petrol = Color(red: 0.055, green: 0.275, blue: 0.319)
+    static let petrol = Color(red: 0.025, green: 0.285, blue: 0.280)
     static let petrolBright = Color(red: 0.141, green: 0.360, blue: 0.402)
     static let petrolSoft = Color(red: 0.302, green: 0.476, blue: 0.505)
     static let sky = Color(red: 0.778, green: 0.858, blue: 0.879)
@@ -37,7 +37,7 @@ enum AppTheme {
     static let sand = Color(red: 0.950, green: 0.922, blue: 0.857)
     static let sandSoft = Color(red: 0.973, green: 0.952, blue: 0.906)
     static let ink = Color(red: 0.122, green: 0.141, blue: 0.149)
-    static let mutedInk = Color(red: 0.395, green: 0.424, blue: 0.435)
+    static let mutedInk = Color(red: 0.30, green: 0.355, blue: 0.365)
     static let outline = Color(red: 0.565, green: 0.596, blue: 0.608)
     static let outlineVariant = Color(red: 0.824, green: 0.842, blue: 0.840)
     static let green = Color(red: 0.275, green: 0.602, blue: 0.414)

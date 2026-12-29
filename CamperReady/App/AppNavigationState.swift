@@ -27,6 +27,15 @@ enum ReadinessActionKind: Equatable {
 @MainActor
 final class AppNavigationState: ObservableObject {
     @Published var selectedTab: AppTab = .home
+    #if DEBUG
+    init() {
+        let arguments = ProcessInfo.processInfo.arguments
+        if arguments.contains("-previewTrips"), let tab = arguments.compactMap(AppTab.init(rawValue:)).first {
+            selectedTab = tab
+        }
+    }
+    #endif
+
     @Published var pendingRoute: AppPendingRoute?
 
     func navigate(for action: ReadinessActionKind) {
@@ -50,7 +59,6 @@ final class AppNavigationState: ObservableObject {
             selectedTab = .logbook
             pendingRoute = .logbook(.places)
         case .vehicleProfile:
-            selectedTab = .home
             pendingRoute = .vehicleProfile
         }
     }

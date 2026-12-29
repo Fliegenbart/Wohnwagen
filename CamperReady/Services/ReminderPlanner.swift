@@ -37,8 +37,8 @@ enum ReminderPlanner {
                 guard let fireDate = Calendar.current.date(byAdding: .day, value: -days, to: validUntil), fireDate > now else { return nil }
                 return ReminderPlan(
                     identifier: "document.\(document.id.uuidString).\(days)",
-                    title: "Frist rückt näher",
-                    body: "\(document.title) läuft bald ab — am besten jetzt kurz prüfen.",
+                    title: L("Frist rückt näher"),
+                    body: L("%@ läuft bald ab — am besten jetzt kurz prüfen.", document.title),
                     fireDate: fireDate
                 )
             }
@@ -50,14 +50,13 @@ enum ReminderPlanner {
 
         for entry in entries {
             if let nextDueDate = entry.nextDueDate, nextDueDate > now {
-                let daysUntil = Calendar.current.dateComponents([.day], from: now, to: nextDueDate).day ?? .max
-                if daysUntil <= 45 {
+                if let weekBefore = Calendar.current.date(byAdding: .day, value: -7, to: nextDueDate) {
                     plans.append(
                         ReminderPlan(
                             identifier: "maintenance.date.\(entry.id.uuidString)",
-                            title: "Wartung steht bald an",
-                            body: "\(entry.title) steht bald an. Vielleicht schon mal einen Termin einplanen?",
-                            fireDate: nextDueDate.addingTimeInterval(-7 * 24 * 60 * 60)
+                            title: L("Wartung steht bald an"),
+                            body: L("%@ steht bald an. Vielleicht schon mal einen Termin einplanen?", entry.title),
+                            fireDate: max(weekBefore, min(nextDueDate, now.addingTimeInterval(60)))
                         )
                     )
                 }
@@ -67,8 +66,8 @@ enum ReminderPlanner {
                 plans.append(
                     ReminderPlan(
                         identifier: "maintenance.km.\(entry.id.uuidString)",
-                        title: "Kilometerstand checken",
-                        body: "\(entry.title) rückt näher — wirf mal einen Blick auf deinen Kilometerstand.",
+                        title: L("Kilometerstand checken"),
+                        body: L("%@ rückt näher — wirf mal einen Blick auf deinen Kilometerstand.", entry.title),
                         fireDate: now.addingTimeInterval(60)
                     )
                 )
@@ -86,20 +85,20 @@ enum ReminderPlanner {
     ) -> [ReminderPlan] {
         let activeTrips = trips.filter(\.isActive)
         return activeTrips.compactMap { trip in
-            guard let departureChecklist = checklists.first(where: { $0.tripID == trip.id && $0.mode == .departure }) else { return nil }
+            guard let departureChecklist = checklists.sorted(by: { $0.updatedAt > $1.updatedAt }).first(where: { $0.tripID == trip.id && $0.mode == .departure }) else { return nil }
             let openRequired = items
-                .filter { $0.checklistID == departureChecklist.id && $0.isRequired && !$0.isCompleted }
+                .filter { $0.checklistID == departureChecklist.id && ($0.isRequired || $0.contributesToReadiness) && !$0.isCompleted }
             guard openRequired.isEmpty == false else { return nil }
 
             let startOfDay = Calendar.current.startOfDay(for: trip.startDate)
             let daysUntilTrip = Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: now), to: startOfDay).day ?? .max
-            guard daysUntilTrip <= 3 else { return nil }
+            guard daysUntilTrip >= 0 else { return nil }
 
             let reminderDate = max(now.addingTimeInterval(60), Calendar.current.date(byAdding: .hour, value: -18, to: trip.startDate) ?? trip.startDate)
             return ReminderPlan(
                 identifier: "departure.\(trip.id.uuidString)",
-                title: "Vor der Abfahrt noch offen",
-                body: "Deine Abfahrts-Checkliste ist noch nicht ganz durch. Kurz reinschauen, bevor’s losgeht?",
+                title: L("Vor der Abfahrt noch offen"),
+                body: L("Deine Abfahrts-Checkliste ist noch nicht ganz durch. Kurz reinschauen, bevor’s losgeht?"),
                 fireDate: reminderDate
             )
         }
@@ -109,11 +108,11 @@ enum ReminderPlanner {
         let month = Calendar.current.component(.month, from: now)
 
         if [10, 11, 12].contains(month) {
-            return seasonalPlan(for: .winterize, title: "Zeit für den Winterschlaf?", body: "Prüf Wasser, Gas und Lagerzustand, bevor es richtig kalt wird.", checklists: checklists, items: items, now: now)
+            return seasonalPlan(for: .winterize, title: L("Zeit für den Winterschlaf?"), body: L("Prüf Wasser, Gas und Lagerzustand, bevor es richtig kalt wird."), checklists: checklists, items: items, now: now)
         }
 
         if [3, 4].contains(month) {
-            return seasonalPlan(for: .deWinterize, title: "Frühjahrsstart steht an", body: "Wasseranlage und Gas checken — die Saison ruft!", checklists: checklists, items: items, now: now)
+            return seasonalPlan(for: .deWinterize, title: L("Frühjahrsstart steht an"), body: L("Wasseranlage und Gas checken — die Saison ruft!"), checklists: checklists, items: items, now: now)
         }
 
         return []
@@ -132,14 +131,7 @@ enum ReminderPlanner {
             .sorted(by: { $0.updatedAt > $1.updatedAt })
             .first
         else {
-            return [
-                ReminderPlan(
-                    identifier: "seasonal.\(mode.rawValue).missing",
-                    title: title,
-                    body: body,
-                    fireDate: now.addingTimeInterval(60)
-                )
-            ]
+            return []
         }
 
         let openRequired = items.filter { $0.checklistID == latest.id && $0.isRequired && !$0.isCompleted }

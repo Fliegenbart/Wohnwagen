@@ -9,7 +9,7 @@ final class WeightPresentationTests: XCTestCase {
             remainingMarginKg: 450,
             summary: "+450 kg Reserve",
             warnings: [],
-            nextAction: "Aktuelle Beladung speichern",
+            nextAction: L("Aktuelle Beladung speichern"),
             contributors: [],
             axleRisk: .low,
             waterComparisonDeltaKg: 80
@@ -19,8 +19,8 @@ final class WeightPresentationTests: XCTestCase {
 
         XCTAssertEqual(presentation.headline, "+450 kg Reserve")
         XCTAssertEqual(presentation.support, "Bodensee")
-        XCTAssertEqual(presentation.axleRiskLabel, "Niedrig")
-        XCTAssertEqual(presentation.confidenceNote, "Schätzung wirkt aktuell plausibel.")
+        XCTAssertEqual(presentation.axleRiskLabel, L("Niedrig"))
+        XCTAssertEqual(presentation.confidenceNote, L("Schätzung wirkt aktuell plausibel."))
     }
 
     func testWeightPresentationFallsBackToCurrentTripSupport() {
@@ -38,31 +38,31 @@ final class WeightPresentationTests: XCTestCase {
 
         let presentation = WeightPresentation.make(assessment: output, tripTitle: nil)
 
-        XCTAssertEqual(presentation.support, "Aktuelle Fahrt")
-        XCTAssertEqual(presentation.axleRiskLabel, "Niedrig")
+        XCTAssertEqual(presentation.support, L("Aktuelle Fahrt"))
+        XCTAssertEqual(presentation.axleRiskLabel, L("Niedrig"))
         XCTAssertEqual(
             presentation.confidenceNote,
-            "Schätzung bleibt vorsichtig, bis zGG und Leergewicht vollständig sind."
+            L("Schätzung bleibt vorsichtig, bis zGG und Leergewicht vollständig sind.")
         )
     }
 
     func testWeightPresentationMapsAxleRiskStatesWithoutLosingInformation() {
-        XCTAssertEqual(makePresentation(axleRisk: .low).axleRiskLabel, "Niedrig")
-        XCTAssertEqual(makePresentation(axleRisk: .elevated).axleRiskLabel, "Erhöht")
-        XCTAssertEqual(makePresentation(axleRisk: .measured).axleRiskLabel, "Gemessen")
+        XCTAssertEqual(makePresentation(axleRisk: .low).axleRiskLabel, L("Niedrig"))
+        XCTAssertEqual(makePresentation(axleRisk: .elevated).axleRiskLabel, L("Erhöht"))
+        XCTAssertEqual(makePresentation(axleRisk: .measured).axleRiskLabel, L("Gemessen"))
     }
 
     func testWeightPresentationHighlightsMeasuredAxleConfidence() {
         XCTAssertEqual(
             makePresentation(axleRisk: .measured).confidenceNote,
-            "Achslast basiert auf echten Messwerten."
+            L("Achslast basiert auf echten Messwerten.")
         )
     }
 
     func testWeightPresentationUsesCautiousConfidenceForElevatedAxleRisk() {
         XCTAssertEqual(
             makePresentation(axleRisk: .elevated).confidenceNote,
-            "Schätzung ist vorsichtig. Achslast besser prüfen."
+            L("Schätzung ist vorsichtig. Achslast besser prüfen.")
         )
     }
 
@@ -73,7 +73,7 @@ final class WeightPresentationTests: XCTestCase {
             remainingMarginKg: 450,
             summary: "+450 kg Reserve",
             warnings: [],
-            nextAction: "Aktuelle Beladung speichern",
+            nextAction: L("Aktuelle Beladung speichern"),
             contributors: [],
             axleRisk: axleRisk,
             waterComparisonDeltaKg: 80

@@ -1,14 +1,15 @@
 import Foundation
 import UIKit
 
-struct ExportFile {
+struct ExportFile: Identifiable {
+    let id = UUID()
     let title: String
     let url: URL
 }
 
 enum ExportService {
     static func exportCostsCSV(costs: [CostEntry]) throws -> ExportFile {
-        let header = csvRow(["Datum", "Kategorie", "Betrag EUR", "Notiz"])
+        let header = csvRow([L("Datum"), L("Kategorie"), L("Betrag EUR"), L("Notiz")])
         let rows = costs
             .sorted(by: { $0.date > $1.date })
             .map {
@@ -22,11 +23,11 @@ enum ExportService {
             .joined(separator: "\n")
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("CamperReady-Kosten.csv")
         try (header + "\n" + rows).write(to: url, atomically: true, encoding: .utf8)
-        return ExportFile(title: "Kosten CSV", url: url)
+        return ExportFile(title: L("Kosten CSV"), url: url)
     }
 
     static func exportMaintenanceCSV(entries: [MaintenanceEntry]) throws -> ExportFile {
-        let header = csvRow(["Datum", "Kategorie", "Titel", "Kosten EUR", "Notiz"])
+        let header = csvRow([L("Datum"), L("Kategorie"), L("Titel"), L("Kosten EUR"), L("Notiz")])
         let rows = entries
             .sorted(by: { $0.date > $1.date })
             .map {
@@ -41,7 +42,7 @@ enum ExportService {
             .joined(separator: "\n")
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("CamperReady-Wartung.csv")
         try (header + "\n" + rows).write(to: url, atomically: true, encoding: .utf8)
-        return ExportFile(title: "Wartung CSV", url: url)
+        return ExportFile(title: L("Wartung CSV"), url: url)
     }
 
     static func exportDashboardPDF(snapshot: DashboardSnapshot) throws -> ExportFile {
@@ -50,7 +51,7 @@ enum ExportService {
         try renderer.writePDF(to: url) { context in
             context.beginPage()
             let headline = [
-                "CamperReady Bereitschaftsbericht",
+                L("CamperReady Bereitschaftsbericht"),
                 snapshot.vehicleName,
                 snapshot.nextTripTitle,
                 snapshot.overallHeadline
@@ -65,14 +66,14 @@ enum ExportService {
             headline.draw(in: CGRect(x: 40, y: 40, width: 515, height: 120), withAttributes: attributes)
 
             let body = snapshot.dimensions.map { result in
-                "\(result.title): \(result.summary)\n\(result.reasons.joined(separator: " "))\nNächster Schritt: \(result.nextAction ?? "Kein weiterer Schritt nötig.")"
+                "\(result.title): \(result.summary)\n\(result.reasons.joined(separator: " "))\n\(result.nextAction ?? "")"
             }.joined(separator: "\n\n")
             body.draw(in: CGRect(x: 40, y: 180, width: 515, height: 600), withAttributes: [
                 .font: UIFont.systemFont(ofSize: 14),
                 .paragraphStyle: paragraph
             ])
         }
-        return ExportFile(title: "Dashboard PDF", url: url)
+        return ExportFile(title: L("Dashboard PDF"), url: url)
     }
 
     static func exportVehicleArchive(
@@ -133,7 +134,7 @@ enum ExportService {
         let fileName = "CamperReady-\(sanitizedFileName(vehicle.name))-Archiv.json"
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
         try data.write(to: url, options: .atomic)
-        return ExportFile(title: "Datenarchiv", url: url)
+        return ExportFile(title: L("Datenarchiv"), url: url)
     }
 
     static func csvRow(_ fields: [String]) -> String {

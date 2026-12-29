@@ -22,3 +22,24 @@ fastlane/test_output/
 
 # Simulator and local tooling noise
 *.log
+
+# Local signing, release archives, credentials and test results
+*.xcarchive/
+*.xcarchive.zip
+*.xcresult/
+*.ipa
+*.dSYM/
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.p8
+*.pem
+*.cer
+*.key
+*.keychain*
+.env
+.env.*
+*.sqlite*
+*.store
+*.store-shm
+*.store-wal

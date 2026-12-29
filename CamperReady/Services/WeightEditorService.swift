@@ -36,8 +36,8 @@ struct PackingItemDraftData {
 
     var canSave: Bool {
         !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        quantity > 0 &&
-        unitWeightKg >= 0
+        (1...10000).contains(quantity) &&
+        (0...100000).contains(unitWeightKg)
     }
 }
 
@@ -47,7 +47,7 @@ struct PassengerDraftData {
     var isDriver: Bool
     var isPersistent: Bool
 
-    init(name: String = "", weightKg: Double = 75, isDriver: Bool = false, isPersistent: Bool = false) {
+    init(name: String = "", weightKg: Double = 0, isDriver: Bool = false, isPersistent: Bool = false) {
         self.name = name
         self.weightKg = weightKg
         self.isDriver = isDriver
@@ -56,13 +56,13 @@ struct PassengerDraftData {
 
     init(passenger: PassengerLoad?) {
         self.name = passenger?.name ?? ""
-        self.weightKg = passenger?.weightKg ?? 75
+        self.weightKg = passenger?.weightKg ?? 0
         self.isDriver = passenger?.isDriver ?? false
         self.isPersistent = passenger?.tripID == nil
     }
 
     var canSave: Bool {
-        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && weightKg > 0
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && weightKg > 0 && weightKg < 10000
     }
 }
 
@@ -77,7 +77,7 @@ struct LoadSettingsDraftData {
     var notes: String
 
     init(settings: TripLoadSettings?) {
-        self.freshWaterLiters = settings?.freshWaterLiters ?? 20
+        self.freshWaterLiters = settings?.freshWaterLiters ?? 0
         self.greyWaterLiters = settings?.greyWaterLiters ?? 0
         self.gasBottleFillPercent = settings?.gasBottleFillPercent ?? 100
         self.rearCarrierLoadKg = settings?.rearCarrierLoadKg ?? 0

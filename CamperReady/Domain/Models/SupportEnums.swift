@@ -11,11 +11,11 @@ enum AppTab: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .home: "Cockpit"
-        case .weight: "Gewicht"
-        case .checklists: "Checklisten"
-        case .logbook: "Logbuch"
-        case .costs: "Kosten"
+        case .home: L("Cockpit")
+        case .weight: L("Gewicht")
+        case .checklists: L("Checklisten")
+        case .logbook: L("Logbuch")
+        case .costs: L("Kosten")
         }
     }
 
@@ -34,14 +34,20 @@ enum CountryPreset: String, CaseIterable, Codable, Identifiable {
     case de
     case at
     case ch
+    case fr, nl, be, gb, other
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .de: "Deutschland"
-        case .at: "Österreich"
-        case .ch: "Schweiz"
+        case .de: L("Deutschland")
+        case .at: L("Österreich")
+        case .ch: L("Schweiz")
+        case .fr: L("Frankreich")
+        case .nl: L("Niederlande")
+        case .be: L("Belgien")
+        case .gb: L("Vereinigtes Königreich")
+        case .other: L("Anderes Land")
         }
     }
 
@@ -51,13 +57,15 @@ enum CountryPreset: String, CaseIterable, Codable, Identifiable {
 enum VehicleKind: String, CaseIterable, Codable, Identifiable {
     case campervan
     case motorhome
+    case caravan
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
-        case .campervan: "Campervan"
-        case .motorhome: "Wohnmobil"
+        case .campervan: L("Campervan")
+        case .motorhome: L("Wohnmobil")
+        case .caravan: L("Wohnwagen")
         }
     }
 }
@@ -71,9 +79,9 @@ enum GasBottleType: String, CaseIterable, Codable, Identifiable {
 
     var title: String {
         switch self {
-        case .steel: "Stahl"
-        case .aluminum: "Aluminium"
-        case .composite: "Komposit"
+        case .steel: L("Stahl")
+        case .aluminum: L("Aluminium")
+        case .composite: L("Komposit")
         }
     }
 }
@@ -93,15 +101,15 @@ enum WeightCategory: String, CaseIterable, Codable, Identifiable {
 
     var title: String {
         switch self {
-        case .kitchen: "Küche"
-        case .clothing: "Kleidung"
-        case .outdoor: "Outdoor & Freizeit"
-        case .tech: "Technik & Kabel"
-        case .tools: "Werkzeug"
-        case .kidsPets: "Kinder & Vierbeiner"
-        case .bikes: "Fahrräder"
-        case .campingFurniture: "Tisch, Stuhl & Co."
-        case .other: "Sonstiges"
+        case .kitchen: L("Küche")
+        case .clothing: L("Kleidung")
+        case .outdoor: L("Outdoor & Freizeit")
+        case .tech: L("Technik & Kabel")
+        case .tools: L("Werkzeug")
+        case .kidsPets: L("Kinder & Vierbeiner")
+        case .bikes: L("Fahrräder")
+        case .campingFurniture: L("Tisch, Stuhl & Co.")
+        case .other: L("Sonstiges")
         }
     }
 }
@@ -118,12 +126,12 @@ enum ChecklistMode: String, CaseIterable, Codable, Identifiable {
 
     var title: String {
         switch self {
-        case .departure: "Vor der Abfahrt"
-        case .arrival: "Ankunft"
-        case .shortStop: "Kurzer Halt"
-        case .storage: "Einlagern"
-        case .winterize: "Winterschlaf"
-        case .deWinterize: "Frühjahrsstart"
+        case .departure: L("Vor der Abfahrt")
+        case .arrival: L("Ankunft")
+        case .shortStop: L("Kurzer Halt")
+        case .storage: L("Einlagern")
+        case .winterize: L("Winterschlaf")
+        case .deWinterize: L("Frühjahrsstart")
         }
     }
 }
@@ -150,14 +158,14 @@ enum MaintenanceCategory: String, CaseIterable, Codable, Identifiable {
 
     var title: String {
         switch self {
-        case .oilChange: "Ölwechsel"
-        case .inspection: "Inspektion"
-        case .tireChange: "Reifenwechsel"
-        case .brakes: "Bremsen"
-        case .leakTest: "Dichtigkeitsprüfung"
-        case .battery: "Batterie"
-        case .gasInspection: "Gasprüfung"
-        case .custom: "Eigener Eintrag"
+        case .oilChange: L("Ölwechsel")
+        case .inspection: L("Inspektion")
+        case .tireChange: L("Reifenwechsel")
+        case .brakes: L("Bremsen")
+        case .leakTest: L("Dichtigkeitsprüfung")
+        case .battery: L("Batterie")
+        case .gasInspection: L("Gasprüfung")
+        case .custom: L("Eigener Eintrag")
         }
     }
 }
@@ -174,12 +182,12 @@ enum DocumentCategory: String, CaseIterable, Codable, Identifiable {
 
     var title: String {
         switch self {
-        case .registration: "Fahrzeugschein"
-        case .insurance: "Versicherung"
-        case .roadworthiness: "HU / TÜV"
-        case .gasInspection: "Gasprüfung"
-        case .toll: "Vignette & Maut"
-        case .custom: "Eigenes Dokument"
+        case .registration: L("Fahrzeugschein")
+        case .insurance: L("Versicherung")
+        case .roadworthiness: L("HU / TÜV")
+        case .gasInspection: L("Gasprüfung")
+        case .toll: L("Vignette & Maut")
+        case .custom: L("Eigenes Dokument")
         }
     }
 }
@@ -195,11 +203,11 @@ enum PlaceType: String, CaseIterable, Codable, Identifiable {
 
     var title: String {
         switch self {
-        case .stopover: "Stellplatz"
-        case .campsite: "Campingplatz"
-        case .serviceStation: "Ver- & Entsorgung"
-        case .dump: "Entsorgung"
-        case .water: "Frischwasser"
+        case .stopover: L("Stellplatz")
+        case .campsite: L("Campingplatz")
+        case .serviceStation: L("Ver- & Entsorgung")
+        case .dump: L("Entsorgung")
+        case .water: L("Frischwasser")
         }
     }
 }
@@ -219,15 +227,15 @@ enum CostCategory: String, CaseIterable, Codable, Identifiable {
 
     var title: String {
         switch self {
-        case .fuel: "Tanken"
-        case .toll: "Maut & Vignette"
-        case .ferry: "Fähre"
-        case .campsite: "Stell- & Campingplatz"
-        case .gas: "Gas"
-        case .electricity: "Strom"
-        case .waterDisposal: "Wasser & Entsorgung"
-        case .workshop: "Werkstatt & Teile"
-        case .other: "Sonstiges"
+        case .fuel: L("Tanken")
+        case .toll: L("Maut & Vignette")
+        case .ferry: L("Fähre")
+        case .campsite: L("Stell- & Campingplatz")
+        case .gas: L("Gas")
+        case .electricity: L("Strom")
+        case .waterDisposal: L("Wasser & Entsorgung")
+        case .workshop: L("Werkstatt & Teile")
+        case .other: L("Sonstiges")
         }
     }
 }
@@ -254,21 +262,21 @@ extension Double {
     var euroString: String {
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
+        formatter.locale = .current
         formatter.currencyCode = "EUR"
-        formatter.locale = Locale(identifier: "de_DE")
-        return formatter.string(from: NSNumber(value: self)) ?? "\(self) EUR"
+        return formatter.string(from: NSNumber(value: self)) ?? L("%@ EUR", self)
     }
 }
 
 extension Date {
-    func monthYearString(locale: Locale = Locale(identifier: "de_DE")) -> String {
+    func monthYearString(locale: Locale = .current) -> String {
         let formatter = DateFormatter()
         formatter.locale = locale
         formatter.dateFormat = "MM/yyyy"
         return formatter.string(from: self)
     }
 
-    func shortDateString(locale: Locale = Locale(identifier: "de_DE")) -> String {
+    func shortDateString(locale: Locale = .current) -> String {
         let formatter = DateFormatter()
         formatter.locale = locale
         formatter.dateStyle = .medium

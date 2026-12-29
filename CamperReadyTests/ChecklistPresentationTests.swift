@@ -12,36 +12,36 @@ final class ChecklistPresentationTests: XCTestCase {
         )
 
         XCTAssertEqual(presentation.title, "Abfahrt")
-        XCTAssertEqual(presentation.progressText, "8 von 12 Pflichtpunkten erledigt")
-        XCTAssertEqual(presentation.stateText, "In Arbeit")
-        XCTAssertEqual(presentation.focusText, "Als Nächstes: Gas abdrehen")
+        XCTAssertEqual(presentation.progressText, L("%@ von %@ Pflichtpunkten erledigt", 8, 12))
+        XCTAssertEqual(presentation.stateText, L("In Arbeit"))
+        XCTAssertEqual(presentation.focusText, L("Als Nächstes: %@", "Gas abdrehen"))
     }
 
-    func testChecklistPresentationMapsAllStatesToGermanLabels() {
+    func testChecklistPresentationMapsAllStatesToLocalizedLabels() {
         let cases: [(ChecklistState, String)] = [
-            (.notStarted, "Nicht begonnen"),
-            (.inProgress, "In Arbeit"),
-            (.complete, "Fertig")
+            (.notStarted, L("Nicht begonnen")),
+            (.inProgress, L("In Arbeit")),
+            (.complete, L("Fertig"))
         ]
 
         for (state, expectedStateText) in cases {
             let presentation = ChecklistPresentation.make(
-                title: "Ankunft",
+                title: L("Ankunft"),
                 state: state,
                 completedRequired: 0,
                 requiredCount: 3
             )
 
-            XCTAssertEqual(presentation.title, "Ankunft")
+            XCTAssertEqual(presentation.title, L("Ankunft"))
             XCTAssertEqual(presentation.stateText, expectedStateText)
         }
     }
 
     func testChecklistPresentationUsesTruthfulCopyWhenNoRequiredItemsExist() {
         let cases: [(ChecklistState, String)] = [
-            (.notStarted, "Keine Pflichtpunkte hinterlegt"),
-            (.inProgress, "Keine Pflichtpunkte hinterlegt, Checkliste in Arbeit"),
-            (.complete, "Keine Pflichtpunkte hinterlegt, Checkliste als fertig markiert")
+            (.notStarted, L("Keine Pflichtpunkte hinterlegt")),
+            (.inProgress, L("Keine Pflichtpunkte hinterlegt, Checkliste in Arbeit")),
+            (.complete, L("Keine Pflichtpunkte hinterlegt, Checkliste als fertig markiert"))
         ]
 
         for (state, expectedProgressText) in cases {
@@ -67,7 +67,7 @@ final class ChecklistPresentationTests: XCTestCase {
             nextRequiredTitle: nil
         )
 
-        XCTAssertEqual(presentation.focusText, "Alle Pflichtpunkte sind erledigt.")
+        XCTAssertEqual(presentation.focusText, L("Alle Pflichtpunkte sind erledigt."))
     }
 
     func testChecklistWorkflowSectionsKeepOpenItemsFocusedAndCompletedAccessible() {

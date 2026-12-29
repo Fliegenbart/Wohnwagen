@@ -9,7 +9,7 @@ struct WeightPresentation: Equatable {
     static func make(assessment: WeightAssessmentOutput, tripTitle: String?) -> Self {
         WeightPresentation(
             headline: assessment.summary,
-            support: tripTitle ?? "Aktuelle Fahrt",
+            support: tripTitle ?? L("Aktuelle Fahrt"),
             axleRiskLabel: axleLabel(for: assessment.axleRisk),
             confidenceNote: confidenceNote(for: assessment)
         )
@@ -18,26 +18,26 @@ struct WeightPresentation: Equatable {
     private static func axleLabel(for risk: LoadRiskLevel) -> String {
         switch risk {
         case .low:
-            "Niedrig"
+            L("Niedrig")
         case .elevated:
-            "Erhöht"
+            L("Erhöht")
         case .measured:
-            "Gemessen"
+            L("Gemessen")
         }
     }
 
     private static func confidenceNote(for assessment: WeightAssessmentOutput) -> String {
         guard assessment.estimatedGrossWeightKg != nil else {
-            return "Schätzung bleibt vorsichtig, bis zGG und Leergewicht vollständig sind."
+            return L("Schätzung bleibt vorsichtig, bis zGG und Leergewicht vollständig sind.")
         }
 
         switch assessment.axleRisk {
         case .measured:
-            return "Achslast basiert auf echten Messwerten."
+            return L("Achslast basiert auf echten Messwerten.")
         case .elevated:
-            return "Schätzung ist vorsichtig. Achslast besser prüfen."
+            return L("Schätzung ist vorsichtig. Achslast besser prüfen.")
         case .low:
-            return "Schätzung wirkt aktuell plausibel."
+            return L("Schätzung wirkt aktuell plausibel.")
         }
     }
 }

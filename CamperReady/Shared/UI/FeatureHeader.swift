@@ -32,7 +32,7 @@ struct FeatureHeader: View {
                 .foregroundStyle(eyebrowColor)
 
             Text(title)
-                .font(.system(size: 34, weight: .semibold, design: .default))
+                .font(.system(.title, design: .rounded, weight: .bold))
                 .tracking(-0.6)
                 .foregroundStyle(titleColor)
                 .lineLimit(3)

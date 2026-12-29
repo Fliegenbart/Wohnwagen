@@ -14,13 +14,14 @@ struct WeightView: View {
     @State private var packingItemFormContext: PackingItemFormContext?
     @State private var passengerFormContext: PassengerFormContext?
     @State private var loadSettingsFormContext: LoadSettingsFormContext?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var hasAppeared = false
 
     var body: some View {
         let vehicle = activeVehicleStore.activeVehicle(in: vehicles)
         let trip = AppDataLocator.activeTrip(for: vehicle, trips: trips)
         let activeSettings = AppDataLocator.loadSettings(for: vehicle, trip: trip, settings: loadSettings)
-        let vehicleItems = AppDataLocator.packingItems(for: vehicle, trip: trip, items: packingItems)
+        let vehicleItems = AppDataLocator.packingItems(for: vehicle, trip: trip, items: packingItems, includeExcluded: true)
         let vehiclePassengers = AppDataLocator.passengers(for: vehicle, trip: trip, passengers: passengers)
         let assessment = AppDataLocator.weightAssessment(
             vehicle: vehicle,
@@ -35,9 +36,9 @@ struct WeightView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 FeatureHeader(
-                    eyebrow: "Gewicht & Reserve",
-                    title: "Beladung",
-                    subtitle: "Gesamtgewicht, Reserve und die wichtigsten Lasten für diese Fahrt."
+                    eyebrow: L("Gewicht & Reserve"),
+                    title: L("Beladung"),
+                    subtitle: L("Gesamtgewicht, Reserve und die wichtigsten Lasten für diese Fahrt.")
                 )
 
                 if let vehicle {
@@ -47,7 +48,10 @@ struct WeightView: View {
                         presentation: presentation
                     )
 
-                    weightSection(title: "Beladung", subtitle: "Wasser, Gas und Zusatzlasten für diese Fahrt anpassen.") {
+                    if let margin = assessment.remainingMarginKg, let capacity = vehicle.freshWaterCapacityL, capacity > 0 {
+                        WaterPreview(current: activeSettings?.freshWaterLiters ?? 0, capacity: capacity, margin: margin)
+                    }
+                    weightSection(title: L("Beladung"), subtitle: L("Wasser, Gas und Zusatzlasten für diese Fahrt anpassen.")) {
                         VStack(alignment: .leading, spacing: 14) {
                             if let activeSettings {
                                 LoadSettingsSummaryCard(loadSettings: activeSettings) {
@@ -55,9 +59,9 @@ struct WeightView: View {
                                 }
                             } else {
                                 VStack(alignment: .leading, spacing: 12) {
-                                    Text("Für diese Fahrt ist noch keine Beladung eingetragen. Kein Stress — das geht schnell.")
+                                    Text(L("Für diese Fahrt ist noch keine Beladung eingetragen. Kein Stress — das geht schnell."))
                                         .foregroundStyle(AppTheme.mutedInk)
-                                    Button("Beladung eintragen") {
+                                    Button(L("Beladung eintragen")) {
                                         loadSettingsFormContext = LoadSettingsFormContext(settings: nil, trip: trip)
                                     }
                                     .buttonStyle(.borderedProminent)
@@ -68,7 +72,7 @@ struct WeightView: View {
                                 Divider()
 
                                 VStack(alignment: .leading, spacing: 10) {
-                                    Text("Größte Lasten")
+                                    Text(L("Größte Lasten"))
                                         .font(.footnote.weight(.semibold))
                                         .foregroundStyle(AppTheme.mutedInk)
 
@@ -86,21 +90,26 @@ struct WeightView: View {
                         }
                     }
 
-                    weightSection(title: "Packliste", subtitle: "Deine Packstücke und ihr Gewicht für diese Fahrt.") {
-                        Button("Neues Packstück") {
+                    weightSection(title: L("Packliste"), subtitle: L("Deine Packstücke und ihr Gewicht für diese Fahrt.")) {
+                        Button(L("Neues Packstück")) {
                             packingItemFormContext = PackingItemFormContext(item: nil, trip: trip)
                         }
                         .buttonStyle(.borderedProminent)
 
                         if vehicleItems.isEmpty {
-                            Text("Noch keine Packstücke eingetragen.")
+                            Text(L("Noch keine Packstücke eingetragen."))
                                 .foregroundStyle(AppTheme.mutedInk)
                         } else {
                             ForEach(vehicleItems) { item in
                                 Button {
                                     packingItemFormContext = PackingItemFormContext(item: item, trip: trip)
                                 } label: {
-                                    PackingItemRow(item: item)
+                                    VStack(alignment: .leading) {
+                                        PackingItemRow(item: item)
+                                        if !item.includeInCurrentLoad {
+                                            Label(L("Nicht eingerechnet"), systemImage: "minus.circle").font(.caption)
+                                        }
+                                    }
                                 }
                                 .buttonStyle(.plain)
 
@@ -111,14 +120,15 @@ struct WeightView: View {
                         }
                     }
 
-                    weightSection(title: "Mitfahrende", subtitle: "Wer fährt mit? Personen und Gewicht für diese Fahrt.") {
-                        Button("Person hinzufügen") {
+                    if vehicle.vehicleKind != .caravan {
+                    weightSection(title: L("Mitfahrende"), subtitle: L("Wer fährt mit? Personen und Gewicht für diese Fahrt.")) {
+                        Button(L("Person hinzufügen")) {
                             passengerFormContext = PassengerFormContext(passenger: nil, trip: trip)
                         }
                         .buttonStyle(.borderedProminent)
 
                         if vehiclePassengers.isEmpty {
-                            Text("Noch niemand eingetragen.")
+                            Text(L("Noch niemand eingetragen."))
                                 .foregroundStyle(AppTheme.mutedInk)
                         } else {
                             ForEach(vehiclePassengers) { person in
@@ -132,9 +142,13 @@ struct WeightView: View {
                         }
                     }
 
-                    weightSection(title: "Hinweise", subtitle: "Was uns bei deinen Daten auffällt.") {
+                    } else {
+                        Text(L("Beim Wohnwagen zählt nur die Anhängerlast. Personen im Zugfahrzeug sind ausgeschlossen. Stützlast und Zugfahrzeug separat prüfen."))
+                            .font(.footnote)
+                    }
+                    weightSection(title: L("Hinweise"), subtitle: L("Was uns bei deinen Daten auffällt.")) {
                         VStack(alignment: .leading, spacing: 12) {
-                            Text("Wir rechnen absichtlich vorsichtig. Achslasten bewerten wir nur mit echten Messwerten oder bei klaren Auffälligkeiten.")
+                            Text(L("Nur erfasste Lasten zählen. Gas wird ohne Flaschengewicht berechnet. Bereits mitgewogene Lasten nicht doppelt eintragen. Achslasten separat wiegen."))
                                 .font(.footnote)
                                 .foregroundStyle(AppTheme.mutedInk)
 
@@ -142,7 +156,7 @@ struct WeightView: View {
                                 HStack(spacing: 10) {
                                     Image(systemName: "checkmark.seal.fill")
                                         .foregroundStyle(AppTheme.green)
-                                    Text("Aktuell sieht alles unproblematisch aus.")
+                                    Text(L("Aktuell sieht alles unproblematisch aus."))
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(AppTheme.ink)
                                 }
@@ -164,9 +178,9 @@ struct WeightView: View {
                     }
                 } else {
                     ContentUnavailableView(
-                        "Noch kein Camper",
+                        L("Noch kein Camper"),
                         systemImage: "scalemass",
-                        description: Text("Leg deinen Camper an — dann kannst du Reserve und Beladung prüfen.")
+                        description: Text(L("Leg deinen Camper an — dann kannst du Reserve und Beladung prüfen."))
                     )
                 }
             }
@@ -174,7 +188,7 @@ struct WeightView: View {
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
-        .toolbar(.hidden, for: .navigationBar)
+
         .sheet(item: $packingItemFormContext) { context in
             if let vehicle {
                 PackingItemFormView(vehicle: vehicle, trip: context.trip, existingItem: context.item)
@@ -201,7 +215,7 @@ struct WeightView: View {
             if reduceMotion {
                 hasAppeared = true
             } else {
-                withAnimation(.easeOut(duration: 0.7)) {
+                withAnimation(.easeOut(duration: 0.22)) {
                     hasAppeared = true
                 }
             }
@@ -213,14 +227,15 @@ struct WeightView: View {
         assessment: WeightAssessmentOutput,
         presentation: WeightPresentation
     ) -> some View {
-        let compactSignals = UIScreen.main.bounds.width < 402
+        let compactSignals = dynamicTypeSize >= .xLarge
+        let capacityLabel = assessment.remainingMarginKg.map { "\(Int($0.rounded(.down))) kg" } ?? "—"
 
         return VStack(alignment: .leading, spacing: 12) {
             AlpineSurface(role: .focus) {
                 VStack(alignment: .leading, spacing: 18) {
                     HStack(alignment: .top, spacing: 12) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("Beladungsanalyse")
+                            Text(L("Beladungsanalyse"))
                                 .font(.caption.weight(.bold))
                                 .textCase(.uppercase)
                                 .tracking(0.8)
@@ -238,7 +253,7 @@ struct WeightView: View {
 
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(weightSummaryValue(for: assessment))
-                            .font(.system(size: 46, weight: .semibold, design: .default))
+                            .font(.system(.largeTitle, design: .rounded, weight: .bold)).monospacedDigit()
                             .foregroundStyle(.white)
                         Text("kg")
                             .font(.headline.weight(.semibold))
@@ -246,20 +261,20 @@ struct WeightView: View {
                         Spacer()
                     }
 
-                    Text("Aktuelles Gesamtgewicht")
+                    Text(L("Geschätztes Gesamtgewicht"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.80))
 
                     if compactSignals {
                         VStack(spacing: 10) {
                             weightHeroSignalCard(
-                                title: "Reserve",
-                                value: presentation.headline,
+                                title: L("Reserve"),
+                                value: capacityLabel,
                                 systemImage: "scalemass.fill",
                                 accent: .white.opacity(0.92)
                             )
                             weightHeroSignalCard(
-                                title: "Achslast",
+                                title: L("Achslast"),
                                 value: presentation.axleRiskLabel,
                                 systemImage: "gauge.with.dots.needle.50percent",
                                 accent: axleRiskAccent(for: assessment.axleRisk)
@@ -268,13 +283,13 @@ struct WeightView: View {
                     } else {
                         HStack(spacing: 10) {
                             weightHeroSignalCard(
-                                title: "Reserve",
-                                value: presentation.headline,
+                                title: L("Reserve"),
+                                value: capacityLabel,
                                 systemImage: "scalemass.fill",
                                 accent: .white.opacity(0.92)
                             )
                             weightHeroSignalCard(
-                                title: "Achslast",
+                                title: L("Achslast"),
                                 value: presentation.axleRiskLabel,
                                 systemImage: "gauge.with.dots.needle.50percent",
                                 accent: axleRiskAccent(for: assessment.axleRisk)
@@ -282,12 +297,15 @@ struct WeightView: View {
                         }
                     }
 
-                    Text(presentation.confidenceNote)
+                    Text(assessment.warnings.first ?? presentation.confidenceNote)
                         .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white.opacity(0.82))
                         .fixedSize(horizontal: false, vertical: true)
 
-                    if let nextAction = assessment.nextAction {
+                    if assessment.estimatedGrossWeightKg == nil {
+                        Button(L("Fahrzeugdaten ergänzen")) { navigation.navigate(for: .vehicleProfile) }
+                            .buttonStyle(.borderedProminent).tint(.white).foregroundStyle(AppTheme.petrol)
+                    } else if let nextAction = assessment.nextAction, assessment.status == .red || assessment.axleRisk != .elevated && assessment.status == .yellow {
                         Text(nextAction)
                             .font(.footnote.weight(.semibold))
                             .foregroundStyle(.white.opacity(0.70))
@@ -306,7 +324,7 @@ struct WeightView: View {
                     .frame(height: 10)
 
                     HStack(spacing: 12) {
-                        Text("zGG \(vehicle.gvwrKg?.kgString ?? "—")")
+                        Text(L("zGG %@", vehicle.gvwrKg?.kgString ?? "—"))
                         Spacer()
                         Text(vehicle.vehicleKind.title)
                     }
@@ -335,7 +353,8 @@ struct WeightView: View {
                     .foregroundStyle(.white.opacity(0.68))
 
                 Text(value)
-                    .font(.title3.weight(.semibold))
+                    .font(.headline)
+                    .minimumScaleFactor(0.82)
                     .foregroundStyle(.white)
             }
 
@@ -349,7 +368,7 @@ struct WeightView: View {
 
     private func weightSummaryValue(for assessment: WeightAssessmentOutput) -> String {
         guard let value = assessment.estimatedGrossWeightKg else { return "—" }
-        return "\(Int(value.rounded()))"
+        return "\(Int(value.rounded(.up)))"
     }
 
     private func weightProgress(for assessment: WeightAssessmentOutput, gvwr: Double?) -> Double {
@@ -408,18 +427,18 @@ private struct LoadSettingsSummaryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            summaryRow("Frischwasser", "\(Int(loadSettings.freshWaterLiters.rounded())) l")
-            summaryRow("Grauwasser", "\(Int(loadSettings.greyWaterLiters.rounded())) l")
-            summaryRow("Gasflaschen", "\(Int(loadSettings.gasBottleFillPercent.rounded())) %")
-            summaryRow("Heckträger", "\(Int(loadSettings.rearCarrierLoadKg.rounded())) kg")
-            summaryRow("Dachlast", "\(Int(loadSettings.roofLoadKg.rounded())) kg")
-            summaryRow("Zusatzlast", "\(Int(loadSettings.extraLoadKg.rounded())) kg")
+            summaryRow(L("Frischwasser"), "\(Int(loadSettings.freshWaterLiters.rounded())) l")
+            summaryRow(L("Grauwasser"), "\(Int(loadSettings.greyWaterLiters.rounded())) l")
+            summaryRow(L("Gasflaschen"), "\(Int(loadSettings.gasBottleFillPercent.rounded())) %")
+            summaryRow(L("Heckträger"), "\(Int(loadSettings.rearCarrierLoadKg.rounded())) kg")
+            summaryRow(L("Dachlast"), "\(Int(loadSettings.roofLoadKg.rounded())) kg")
+            summaryRow(L("Zusatzlast"), "\(Int(loadSettings.extraLoadKg.rounded())) kg")
             if loadSettings.bikesOnRearCarrier {
-                Text("Fahrräder am Heckträger sind mit eingerechnet.")
+                Text(L("Fahrräder am Heck markiert. Ihr Gewicht separat eintragen."))
                     .font(.footnote)
                     .foregroundStyle(AppTheme.mutedInk)
             }
-            Button("Beladung anpassen", action: onEdit)
+            Button(L("Beladung anpassen"), action: onEdit)
                 .buttonStyle(.borderedProminent)
         }
     }
@@ -482,7 +501,7 @@ private struct PackingItemRow: View {
             Spacer()
 
             if item.isPersistent {
-                Text("Dauerhaft dabei")
+                Text(L("Dauerhaft dabei"))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(AppTheme.accent)
             }
@@ -503,7 +522,7 @@ private struct PassengerRow: View {
                 Text(person.name)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(AppTheme.ink)
-                Text(person.isDriver ? "Fahrer:in" : "Mitfahrend")
+                Text(person.isDriver ? L("Fahrer:in") : L("Mitfahrend"))
                     .font(.caption.weight(.medium))
                     .foregroundStyle(AppTheme.mutedInk)
             }
@@ -533,34 +552,42 @@ private struct PackingItemFormView: View {
         self.vehicle = vehicle
         self.trip = trip
         self.existingItem = existingItem
-        _draft = State(initialValue: PackingItemDraftData(item: existingItem))
+        var draft = PackingItemDraftData(item: existingItem)
+        if trip == nil { draft.isPersistent = true }
+        _draft = State(initialValue: draft)
     }
 
     var body: some View {
         NavigationStack {
             RoadSheetScaffold(
-                eyebrow: "Gewicht",
-                title: existingItem == nil ? "Neues Packstück" : "Packstück anpassen",
+                eyebrow: L("Gewicht"),
+                title: existingItem == nil ? L("Neues Packstück") : L("Packstück anpassen"),
                 subtitle: SheetCopy.packingItemSubtitle,
                 systemImage: "shippingbox.fill"
             ) {
                 Form {
-                    Section("Packstück") {
-                        TextField("Name", text: $draft.name)
-                        Picker("Kategorie", selection: $draft.category) {
+                    Section(L("Packstück")) {
+                        TextField(L("Name"), text: $draft.name)
+                        Picker(L("Kategorie"), selection: $draft.category) {
                             ForEach(WeightCategory.allCases) { category in
                                 Text(category.title).tag(category)
                             }
                         }
-                        TextField("Menge", value: $draft.quantity, format: .number)
-                            .keyboardType(.numberPad)
-                        TextField("Gewicht pro Stück in kg", value: $draft.unitWeightKg, format: .number)
-                            .keyboardType(.decimalPad)
+                        MeasurementRow(L("Menge")) {
+                            TextField("—", value: $draft.quantity, format: .number.grouping(.never))
+                                .keyboardType(.numberPad).multilineTextAlignment(.trailing)
+                                .accessibilityLabel(L("Menge")).frame(minWidth: 76)
+                        }
+                        MeasurementRow(L("Gewicht pro Stück in kg")) {
+                            TextField("—", value: $draft.unitWeightKg, format: .number.grouping(.never))
+                                .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                .accessibilityLabel(L("Gewicht pro Stück in kg")).frame(minWidth: 76)
+                        }
                     }
 
-                    Section("Mitfahrt-Typ") {
-                        Toggle("Für alle Reisen merken", isOn: $draft.isPersistent)
-                        Toggle("Bei dieser Beladung berücksichtigen", isOn: $draft.includeInCurrentLoad)
+                    Section(L("Mitfahrt-Typ")) {
+                        Toggle(L("Für alle Reisen merken"), isOn: $draft.isPersistent).disabled(trip == nil)
+                        Toggle(L("Bei dieser Beladung berücksichtigen"), isOn: $draft.includeInCurrentLoad)
                     }
 
                     if existingItem != nil {
@@ -568,33 +595,33 @@ private struct PackingItemFormView: View {
                             Button(role: .destructive) {
                                 showDeleteConfirmation = true
                             } label: {
-                                Label("Packstück entfernen", systemImage: "trash")
+                                Label(L("Packstück entfernen"), systemImage: "trash")
                             }
                         }
                     }
                 }
             }
-            .navigationTitle(existingItem == nil ? "Neues Packstück" : "Packstück bearbeiten")
+            .navigationTitle(existingItem == nil ? L("Neues Packstück") : L("Packstück bearbeiten"))
             .navigationBarTitleDisplayMode(.inline)
-            .alert("Packstück wirklich entfernen?", isPresented: $showDeleteConfirmation) {
-                Button("Entfernen", role: .destructive) {
+            .alert(L("Packstück wirklich entfernen?"), isPresented: $showDeleteConfirmation) {
+                Button(L("Entfernen"), role: .destructive) {
                     deleteItem()
                 }
-                Button("Abbrechen", role: .cancel) {}
+                Button(L("Abbrechen"), role: .cancel) {}
             } message: {
-                Text("Das Packstück verschwindet aus deiner Liste.")
+                Text(L("Das Packstück verschwindet aus deiner Liste."))
             }
-            .alert("Das hat leider nicht geklappt", isPresented: errorBinding) {
+            .alert(L("Das hat leider nicht geklappt"), isPresented: errorBinding) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text(errorMessage ?? "Bitte schau nochmal über deine Eingaben.")
+                Text(errorMessage ?? L("Bitte schau nochmal über deine Eingaben."))
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
+                    Button(L("Abbrechen")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(existingItem == nil ? "Speichern" : "Fertig") {
+                    Button(existingItem == nil ? L("Speichern") : L("Fertig")) {
                         saveItem()
                     }
                     .disabled(!draft.canSave)
@@ -621,7 +648,7 @@ private struct PackingItemFormView: View {
             )
             dismiss()
         } catch {
-            errorMessage = "Das hat leider nicht geklappt."
+            errorMessage = L("Das hat leider nicht geklappt.")
         }
     }
 
@@ -631,7 +658,7 @@ private struct PackingItemFormView: View {
             try WeightEditorService.deletePackingItem(existingItem, from: vehicle, context: modelContext)
             dismiss()
         } catch {
-            errorMessage = "Das Packstück konnte nicht gelöscht werden."
+            errorMessage = L("Das Packstück konnte nicht gelöscht werden.")
         }
     }
 }
@@ -652,24 +679,29 @@ private struct PassengerFormView: View {
         self.vehicle = vehicle
         self.trip = trip
         self.existingPassenger = existingPassenger
-        _draft = State(initialValue: PassengerDraftData(passenger: existingPassenger))
+        var draft = PassengerDraftData(passenger: existingPassenger)
+        if trip == nil { draft.isPersistent = true }
+        _draft = State(initialValue: draft)
     }
 
     var body: some View {
         NavigationStack {
             RoadSheetScaffold(
-                eyebrow: "Gewicht",
-                title: existingPassenger == nil ? "Person hinzufügen" : "Person anpassen",
+                eyebrow: L("Gewicht"),
+                title: existingPassenger == nil ? L("Person hinzufügen") : L("Person anpassen"),
                 subtitle: SheetCopy.passengerSubtitle,
                 systemImage: "person.2.fill"
             ) {
                 Form {
-                    Section("Wer fährt mit?") {
-                        TextField("Name", text: $draft.name)
-                        TextField("Gewicht in kg", value: $draft.weightKg, format: .number)
-                            .keyboardType(.decimalPad)
-                        Toggle("Fahrer:in", isOn: $draft.isDriver)
-                        Toggle("Für alle Reisen merken", isOn: $draft.isPersistent)
+                    Section(L("Wer fährt mit?")) {
+                        TextField(L("Name"), text: $draft.name)
+                        MeasurementRow(L("Gewicht in kg")) {
+                            TextField("—", value: $draft.weightKg, format: .number.grouping(.never))
+                                .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                                .accessibilityLabel(L("Gewicht in kg")).frame(minWidth: 76)
+                        }
+                        Toggle(L("Fahrer:in"), isOn: $draft.isDriver)
+                        Toggle(L("Für alle Reisen merken"), isOn: $draft.isPersistent).disabled(trip == nil)
                     }
 
                     if existingPassenger != nil {
@@ -677,31 +709,31 @@ private struct PassengerFormView: View {
                             Button(role: .destructive) {
                                 showDeleteConfirmation = true
                             } label: {
-                                Label("Person entfernen", systemImage: "trash")
+                                Label(L("Person entfernen"), systemImage: "trash")
                             }
                         }
                     }
                 }
             }
-            .navigationTitle(existingPassenger == nil ? "Person hinzufügen" : "Person anpassen")
+            .navigationTitle(existingPassenger == nil ? L("Person hinzufügen") : L("Person anpassen"))
             .navigationBarTitleDisplayMode(.inline)
-            .alert("Wirklich entfernen?", isPresented: $showDeleteConfirmation) {
-                Button("Entfernen", role: .destructive) {
+            .alert(L("Wirklich entfernen?"), isPresented: $showDeleteConfirmation) {
+                Button(L("Entfernen"), role: .destructive) {
                     deletePassenger()
                 }
-                Button("Abbrechen", role: .cancel) {}
+                Button(L("Abbrechen"), role: .cancel) {}
             }
-            .alert("Das hat leider nicht geklappt", isPresented: errorBinding) {
+            .alert(L("Das hat leider nicht geklappt"), isPresented: errorBinding) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text(errorMessage ?? "Bitte prüf Name und Gewicht nochmal.")
+                Text(errorMessage ?? L("Bitte prüf Name und Gewicht nochmal."))
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
+                    Button(L("Abbrechen")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(existingPassenger == nil ? "Speichern" : "Fertig") {
+                    Button(existingPassenger == nil ? L("Speichern") : L("Fertig")) {
                         savePassenger()
                     }
                     .disabled(!draft.canSave)
@@ -728,7 +760,7 @@ private struct PassengerFormView: View {
             )
             dismiss()
         } catch {
-            errorMessage = "Die mitfahrende Person konnte nicht gespeichert werden."
+            errorMessage = L("Die mitfahrende Person konnte nicht gespeichert werden.")
         }
     }
 
@@ -738,7 +770,7 @@ private struct PassengerFormView: View {
             try WeightEditorService.deletePassenger(existingPassenger, from: vehicle, context: modelContext)
             dismiss()
         } catch {
-            errorMessage = "Der Eintrag konnte nicht gelöscht werden."
+            errorMessage = L("Der Eintrag konnte nicht gelöscht werden.")
         }
     }
 }
@@ -764,44 +796,44 @@ private struct LoadSettingsFormView: View {
     var body: some View {
         NavigationStack {
             RoadSheetScaffold(
-                eyebrow: "Gewicht",
-                title: "Beladung für die Fahrt",
+                eyebrow: L("Gewicht"),
+                title: L("Beladung für die Fahrt"),
                 subtitle: SheetCopy.loadSettingsSubtitle,
                 systemImage: "gauge.with.needle.fill"
             ) {
                 Form {
-                    Section("Frischwasser & Gas") {
-                        Stepper("Frischwasser: \(Int(draft.freshWaterLiters.rounded())) Liter", value: $draft.freshWaterLiters, in: 0...(vehicle.freshWaterCapacityL ?? 120), step: 5)
-                        Stepper("Grauwasser: \(Int(draft.greyWaterLiters.rounded())) Liter", value: $draft.greyWaterLiters, in: 0...(vehicle.greyWaterCapacityL ?? 120), step: 5)
-                        Stepper("Gas: ca. \(Int(draft.gasBottleFillPercent.rounded())) % gefüllt", value: $draft.gasBottleFillPercent, in: 0...100, step: 10)
+                    Section(L("Frischwasser & Gas")) {
+                        Stepper(L("Frischwasser: %@ Liter", Int(draft.freshWaterLiters.rounded())), value: $draft.freshWaterLiters, in: 0...(vehicle.freshWaterCapacityL ?? 120), step: 5)
+                        Stepper(L("Grauwasser: %@ Liter", Int(draft.greyWaterLiters.rounded())), value: $draft.greyWaterLiters, in: 0...(vehicle.greyWaterCapacityL ?? 120), step: 5)
+                        Stepper(L("Gas: ca. %@ % gefüllt", Int(draft.gasBottleFillPercent.rounded())), value: $draft.gasBottleFillPercent, in: 0...100, step: 10)
                     }
 
-                    Section("Zusatzlasten") {
-                        Stepper("Heckträger: \(Int(draft.rearCarrierLoadKg.rounded())) kg", value: $draft.rearCarrierLoadKg, in: 0...150, step: 2)
-                        Stepper("Dachlast: \(Int(draft.roofLoadKg.rounded())) kg", value: $draft.roofLoadKg, in: 0...150, step: 2)
-                        Stepper("Sonstiges obendrauf: \(Int(draft.extraLoadKg.rounded())) kg", value: $draft.extraLoadKg, in: 0...200, step: 2)
-                        Toggle("Fahrräder am Heckträger", isOn: $draft.bikesOnRearCarrier)
+                    Section(L("Zusatzlasten")) {
+                        Stepper(L("Heckträger: %@ kg", Int(draft.rearCarrierLoadKg.rounded())), value: $draft.rearCarrierLoadKg, in: 0...150, step: 2)
+                        Stepper(L("Dachlast: %@ kg", Int(draft.roofLoadKg.rounded())), value: $draft.roofLoadKg, in: 0...150, step: 2)
+                        Stepper(L("Sonstiges obendrauf: %@ kg", Int(draft.extraLoadKg.rounded())), value: $draft.extraLoadKg, in: 0...200, step: 2)
+                        Toggle(L("Fahrräder am Heckträger"), isOn: $draft.bikesOnRearCarrier)
                     }
 
-                    Section("Notiz") {
+                    Section(L("Notiz")) {
                         TextEditor(text: $draft.notes)
                             .frame(minHeight: 120)
                     }
                 }
             }
-            .navigationTitle("Beladung anpassen")
+            .navigationTitle(L("Beladung anpassen"))
             .navigationBarTitleDisplayMode(.inline)
-            .alert("Das hat leider nicht geklappt", isPresented: errorBinding) {
+            .alert(L("Das hat leider nicht geklappt"), isPresented: errorBinding) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text(errorMessage ?? "Versuch es nochmal — manchmal klemmt’s kurz.")
+                Text(errorMessage ?? L("Versuch es nochmal — manchmal klemmt’s kurz."))
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
+                    Button(L("Abbrechen")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Speichern") {
+                    Button(L("Speichern")) {
                         saveSettings()
                     }
                 }
@@ -827,7 +859,7 @@ private struct LoadSettingsFormView: View {
             )
             dismiss()
         } catch {
-            errorMessage = "Das hat leider nicht geklappt."
+            errorMessage = L("Das hat leider nicht geklappt.")
         }
     }
 }
@@ -839,4 +871,34 @@ private struct LoadSettingsFormView: View {
             .environmentObject(ActiveVehicleStore())
     }
     .modelContainer(PreviewStore.container)
+}
+
+private struct WaterPreview: View {
+    let current: Double
+    let capacity: Double
+    let margin: Double
+    @State private var preview: Double?
+
+    var body: some View {
+        let liters = preview ?? min(current, capacity)
+        let reserve = margin + current - liters
+        AlpineSurface {
+            VStack(alignment: .leading, spacing: 12) {
+                Label(L("Wasser simulieren"), systemImage: "drop.fill").font(.headline)
+                HStack {
+                    Text(liters.literString)
+                    Spacer()
+                    Text(reserve < 0 ? L("%@ kg zu viel", Int((-reserve).rounded(.up))) : L("%@ kg Reserve", Int(reserve.rounded(.down))))
+                        .foregroundStyle(reserve < 0 ? AppTheme.red : AppTheme.petrol)
+                }.font(.headline).monospacedDigit()
+                Slider(value: Binding(get: { liters }, set: { preview = $0 }), in: 0...capacity, step: min(1, capacity))
+                    .accessibilityLabel(L("Frischwasser")).accessibilityValue(liters.literString)
+                Text(L("Vorschau ohne Speichern. Aktuell eingetragen: %@", current.literString))
+                    .font(.footnote).foregroundStyle(AppTheme.mutedInk)
+                if preview != nil { Button(L("Zurücksetzen")) { preview = nil } }
+            }
+        }
+        .onChange(of: current) { preview = nil }
+        .onChange(of: capacity) { preview = nil }
+    }
 }

@@ -1,0 +1,11 @@
+Deutsch
+Lege einen Camper und eine Reise mit zwei Nächten an. Verändere den Wasserstand in der Vorschau. Bleibt der gespeicherte Wert gleich? Prüfe eine zweite Reise mit eigener Abfahrtsliste und wechsle zurück. Bei 40 € Gesamtkosten sollten 20 € pro Nacht erscheinen. Bitte verwende nur Beispieldaten.
+
+English
+Add a camper and a two-night trip. Change the water level in the preview and check that the saved value stays the same. Start a second trip with its own departure list, then switch back. A total of €40 should work out to €20 per night. Please use sample data only.
+
+Français
+Ajoutez un véhicule et un voyage de deux nuits. Modifiez le niveau d’eau dans la simulation et vérifiez que la valeur enregistrée reste la même. Créez un second voyage avec sa propre liste de départ, puis revenez au premier. Pour 40 € au total, le coût doit être de 20 € par nuit. Utilisez uniquement des données fictives.
+
+Nederlands
+Voeg een kampeervoertuig en een reis van twee nachten toe. Wijzig het waterniveau in de simulatie en controleer of de opgeslagen waarde gelijk blijft. Maak een tweede reis met een eigen vertreklijst en ga terug naar de eerste reis. Bij € 40 aan totale kosten hoort € 20 per nacht te staan. Gebruik alleen voorbeeldgegevens.

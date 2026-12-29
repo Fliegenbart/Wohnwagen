@@ -7,15 +7,15 @@ private struct VehicleDraft {
     var brand = ""
     var model = ""
     var licensePlate = ""
-    var country: CountryPreset = .de
-    var gvwrKg: Double = 3500
-    var measuredEmptyWeightKg: Double = 0
-    var freshWaterCapacityL: Double = 100
-    var greyWaterCapacityL: Double = 110
+    var country = CountryPreset(rawValue: Locale.current.region?.identifier.lowercased() ?? "") ?? .other
+    var gvwrKg: Double?
+    var measuredEmptyWeightKg: Double?
+    var freshWaterCapacityL: Double?
+    var greyWaterCapacityL: Double?
     var gasBottleCount: Int = 0
-    var gasBottleSizeKg: Double = 11
-    var serviceIntervalMonths: Int = 12
-    var serviceIntervalKm: Int = 20000
+    var gasBottleSizeKg: Double?
+    var serviceIntervalMonths: Int = 0
+    var serviceIntervalKm: Int = 0
     var notes = ""
 
     init() {}
@@ -27,19 +27,21 @@ private struct VehicleDraft {
         model = vehicle.model
         licensePlate = vehicle.licensePlate
         country = vehicle.country
-        gvwrKg = vehicle.gvwrKg ?? 3500
-        measuredEmptyWeightKg = vehicle.measuredEmptyWeightKg ?? 0
-        freshWaterCapacityL = vehicle.freshWaterCapacityL ?? 100
-        greyWaterCapacityL = vehicle.greyWaterCapacityL ?? 110
+        gvwrKg = vehicle.gvwrKg
+        measuredEmptyWeightKg = vehicle.measuredEmptyWeightKg
+        freshWaterCapacityL = vehicle.freshWaterCapacityL
+        greyWaterCapacityL = vehicle.greyWaterCapacityL
         gasBottleCount = vehicle.gasBottleCount ?? 0
-        gasBottleSizeKg = vehicle.gasBottleSizeKg ?? 11
-        serviceIntervalMonths = vehicle.serviceIntervalMonths ?? 12
-        serviceIntervalKm = vehicle.serviceIntervalKm ?? 20000
+        gasBottleSizeKg = vehicle.gasBottleSizeKg
+        serviceIntervalMonths = vehicle.serviceIntervalMonths ?? 0
+        serviceIntervalKm = vehicle.serviceIntervalKm ?? 0
         notes = vehicle.notes
     }
 
     var canSave: Bool {
-        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+        [gvwrKg, measuredEmptyWeightKg, freshWaterCapacityL, greyWaterCapacityL, gasBottleSizeKg]
+            .compactMap { $0 }.allSatisfy { $0 > 0 && $0 <= 100000 }
     }
 }
 
@@ -50,6 +52,7 @@ struct VehicleProfileView: View {
     let vehicle: VehicleProfile?
     let onSave: ((VehicleProfile) -> Void)?
 
+    @State private var saveFailed = false
     @State private var draft: VehicleDraft
 
     init(vehicle: VehicleProfile?, onSave: ((VehicleProfile) -> Void)? = nil) {
@@ -61,82 +64,86 @@ struct VehicleProfileView: View {
     var body: some View {
         NavigationStack {
             RoadSheetScaffold(
-                eyebrow: "Dein Camper",
-                title: vehicle == nil ? "Camper anlegen" : "Camper-Profil",
+                eyebrow: L("Dein Camper"),
+                title: vehicle == nil ? L("Camper anlegen") : L("Camper-Profil"),
                 subtitle: SheetCopy.vehicleProfileSubtitle,
                 systemImage: "car.side.fill"
             ) {
                 Form {
                     Section {
-                        TextField("Name", text: nameBinding)
-                        Picker("Fahrzeugtyp", selection: vehicleKindBinding) {
+                        TextField(L("Name"), text: nameBinding)
+                        Picker(L("Fahrzeugtyp"), selection: vehicleKindBinding) {
                             ForEach(VehicleKind.allCases) { kind in
                                 Text(kind.title).tag(kind)
                             }
                         }
-                        TextField("Marke", text: brandBinding)
-                        TextField("Modell", text: modelBinding)
-                        TextField("Kennzeichen", text: licensePlateBinding)
-                        Picker("Zulassungsland", selection: countryBinding) {
+                        TextField(L("Marke"), text: brandBinding)
+                        TextField(L("Modell"), text: modelBinding)
+                        TextField(L("Kennzeichen"), text: licensePlateBinding)
+                        Picker(L("Zulassungsland"), selection: countryBinding) {
                             ForEach(CountryPreset.allCases) { country in
                                 Text(country.title).tag(country)
                             }
                         }
                     } header: {
-                        Text("Basisdaten")
+                        Text(L("Basisdaten"))
                     } footer: {
-                        Text("Ein Name reicht für den Anfang. Den Rest kannst du jederzeit nachtragen.")
+                        Text(L("Ein Name reicht für den Anfang. Den Rest kannst du jederzeit nachtragen."))
                     }
 
                     Section {
-                        TextField("Zul. Gesamtgewicht in kg", value: gvwrBinding, format: .number)
-                            .keyboardType(.decimalPad)
-                        TextField("Leergewicht, gemessen (kg)", value: measuredWeightBinding, format: .number)
-                            .keyboardType(.decimalPad)
-                        TextField("Frischwasser in Liter", value: freshWaterBinding, format: .number)
-                            .keyboardType(.decimalPad)
-                        TextField("Grauwasser in Liter", value: greyWaterBinding, format: .number)
-                            .keyboardType(.decimalPad)
-                        Stepper("Gasflaschen: \(gasBottleCountBinding.wrappedValue)", value: gasBottleCountBinding, in: 0...4)
-                        TextField("Flaschengröße in kg", value: gasBottleSizeBinding, format: .number)
-                            .keyboardType(.decimalPad)
+                        measure(L("Zul. Gesamtgewicht in kg"), value: gvwrBinding)
+                        measure(L("Leergewicht, gemessen (kg)"), value: measuredWeightBinding)
+                        measure(L("Frischwasser in Liter"), value: freshWaterBinding)
+                        measure(L("Grauwasser in Liter"), value: greyWaterBinding)
+                        Stepper(L("Gasflaschen: %@", gasBottleCountBinding.wrappedValue), value: gasBottleCountBinding, in: 0...4)
+                        measure(L("Flaschengröße in kg"), value: gasBottleSizeBinding)
                     } header: {
-                        Text("Gewichte & Tanks")
+                        Text(L("Gewichte & Tanks"))
                     } footer: {
-                        Text("Trag nur ein, was du sicher weißt — den Rest lieber offenlassen.")
+                        Text(L("Trag nur ein, was du sicher weißt — den Rest lieber offenlassen."))
                     }
 
                     Section {
-                        Stepper("Service alle \(serviceMonthsBinding.wrappedValue) Monate", value: serviceMonthsBinding, in: 0...36)
-                        Stepper("Service alle \(serviceKmBinding.wrappedValue) km", value: serviceKmBinding, in: 0...60000, step: 1000)
+                        Stepper(L("Service alle %@ Monate", serviceMonthsBinding.wrappedValue), value: serviceMonthsBinding, in: 0...36)
+                        Stepper(L("Service alle %@ km", serviceKmBinding.wrappedValue), value: serviceKmBinding, in: 0...60000, step: 1000)
                     } header: {
-                        Text("Service-Intervalle")
+                        Text(L("Service-Intervalle"))
                     } footer: {
-                        Text("Kein festes Intervall? Dann einfach bei 0 lassen.")
+                        Text(L("Kein festes Intervall? Dann einfach bei 0 lassen."))
                     }
 
                     Section {
                         TextEditor(text: notesBinding)
                             .frame(minHeight: 120)
                     } header: {
-                        Text("Notizen")
+                        Text(L("Notizen"))
                     }
                 }
             }
-            .navigationTitle(vehicle == nil ? "Camper anlegen" : "Camper-Profil")
+            .navigationTitle(vehicle == nil ? L("Camper anlegen") : L("Camper-Profil"))
             .navigationBarTitleDisplayMode(.inline)
+            .alert(L("Speichern fehlgeschlagen"), isPresented: $saveFailed) { Button("OK") {} }
             .scrollDismissesKeyboard(.interactively)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Schließen") { dismiss() }
+                    Button(L("Schließen")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(vehicle == nil ? "Anlegen" : "Fertig") {
+                    Button(vehicle == nil ? L("Anlegen") : L("Fertig")) {
                         saveVehicle()
                     }
                     .disabled(!draft.canSave)
                 }
             }
+        }
+    }
+
+    private func measure(_ title: String, value: Binding<Double?>) -> some View {
+        MeasurementRow(title) {
+            TextField("—", value: value, format: .number.grouping(.never))
+                .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                .frame(minWidth: 74).accessibilityLabel(title)
         }
     }
 
@@ -182,28 +189,28 @@ struct VehicleProfileView: View {
         )
     }
 
-    private var gvwrBinding: Binding<Double> {
+    private var gvwrBinding: Binding<Double?> {
         binding(
             get: { draft.gvwrKg },
             set: { draft.gvwrKg = $0 }
         )
     }
 
-    private var measuredWeightBinding: Binding<Double> {
+    private var measuredWeightBinding: Binding<Double?> {
         binding(
             get: { draft.measuredEmptyWeightKg },
             set: { draft.measuredEmptyWeightKg = $0 }
         )
     }
 
-    private var freshWaterBinding: Binding<Double> {
+    private var freshWaterBinding: Binding<Double?> {
         binding(
             get: { draft.freshWaterCapacityL },
             set: { draft.freshWaterCapacityL = $0 }
         )
     }
 
-    private var greyWaterBinding: Binding<Double> {
+    private var greyWaterBinding: Binding<Double?> {
         binding(
             get: { draft.greyWaterCapacityL },
             set: { draft.greyWaterCapacityL = $0 }
@@ -217,7 +224,7 @@ struct VehicleProfileView: View {
         )
     }
 
-    private var gasBottleSizeBinding: Binding<Double> {
+    private var gasBottleSizeBinding: Binding<Double?> {
         binding(
             get: { draft.gasBottleSizeKg },
             set: { draft.gasBottleSizeKg = $0 }
@@ -294,12 +301,17 @@ struct VehicleProfileView: View {
             savedVehicle = newVehicle
         }
 
-        try? modelContext.save()
+        do { try modelContext.save() } catch {
+            modelContext.rollback()
+            saveFailed = true
+            return
+        }
         onSave?(savedVehicle)
         dismiss()
     }
 
-    private func positiveOrNil(_ value: Double) -> Double? {
-        value > 0 ? value : nil
+    private func positiveOrNil(_ value: Double?) -> Double? {
+        guard let value, value > 0 else { return nil }
+        return value
     }
 }

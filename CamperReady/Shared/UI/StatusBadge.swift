@@ -22,7 +22,7 @@ struct StatusBadge: View {
                 .fill(color)
                 .frame(width: 6, height: 6)
             Text(text)
-                .font(.system(size: 9, weight: .semibold, design: .default))
+                .font(.caption.weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
                 .textCase(.uppercase)
@@ -42,9 +42,9 @@ struct StatusBadge: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Status")
+        .accessibilityLabel(L("Status"))
         .accessibilityValue(text)
-        .accessibilityHint("Zeigt den aktuellen Bereitschaftszustand an.")
+        .accessibilityHint(L("Zeigt den aktuellen Bereitschaftszustand an."))
     }
 
     private var color: Color {

@@ -1,3 +1,5 @@
+> Historischer Entwurf vom April. Für die aktuelle Fassung gelten [Release-Status](CamperReady-Release-Status.md) und [Store-Texte](App-Store-Metadata.md). Der frühere Datenschutzlink lieferte HTTP 404. Der Preis ist ein damaliger Vorschlag.
+
 # CamperReady Veröffentlichungspaket
 
 Stand: 7. April 2026
@@ -8,7 +10,7 @@ Dieses Dokument ist die kurze Arbeitsgrundlage für App Store Connect und den fi
 
 - Firma: `David Wegener Marketing Consulting GmbH`
 - Adresse: `Stockmeyerstraße 43, 20457 Hamburg`
-- Support-E-Mail: `mail@wegener-gmbh.com`
+- Support-E-Mail: `mail@davidwegener.de`
 
 ## App
 
@@ -32,9 +34,9 @@ Hinweis:
 
 ## Öffentliche Links
 
-- Datenschutz: `https://www.wegener-gmbh.com/datenschutz-camperready`
-- Support: `https://www.wegener-gmbh.com`
-- Website: `https://www.wegener-gmbh.com`
+- Datenschutz: `https://fliegenbart.github.io/Wohnwagen/privacy-de.html`
+- Support: `https://fliegenbart.github.io/Wohnwagen/de.html`
+- Website: `https://fliegenbart.github.io/Wohnwagen/de.html`
 
 ## Store-Texte
 
@@ -51,7 +53,7 @@ Keywords:
 
 Vollständige Fassung:
 
-- siehe [App-Store-Metadata.md](/Users/davidwegener/Desktop/WohnWagenApp/Docs/App-Store-Metadata.md)
+- siehe [App-Store-Metadata.md](App-Store-Metadata.md)
 
 ## Screenshots
 
@@ -65,7 +67,7 @@ Empfohlene Reihenfolge:
 
 Screenshot-Texte:
 
-- siehe [CamperReady-Screenshot-Copy.md](/Users/davidwegener/Desktop/WohnWagenApp/Docs/CamperReady-Screenshot-Copy.md)
+- siehe [CamperReady-Screenshot-Copy.md](CamperReady-Screenshot-Copy.md)
 
 ## App Review Notes
 
@@ -75,12 +77,12 @@ Review-Text:
 
 ## Website-Texte
 
-- Support-Seite: [CamperReady-Support-Seite.md](/Users/davidwegener/Desktop/WohnWagenApp/Docs/CamperReady-Support-Seite.md)
-- Datenschutz-Entwurf: [CamperReady-Datenschutzhinweise-Entwurf.md](/Users/davidwegener/Desktop/WohnWagenApp/Docs/CamperReady-Datenschutzhinweise-Entwurf.md)
+- Support-Seite: [CamperReady-Support-Seite.md](CamperReady-Support-Seite.md)
+- Datenschutz-Entwurf: [CamperReady-Datenschutzhinweise-Entwurf.md](CamperReady-Datenschutzhinweise-Entwurf.md)
 
 ## Release Notes
 
-- Version 1.0: [CamperReady-Release-Notes-1.0.md](/Users/davidwegener/Desktop/WohnWagenApp/Docs/CamperReady-Release-Notes-1.0.md)
+- Version 1.0: [CamperReady-Release-Notes-1.0.md](CamperReady-Release-Notes-1.0.md)
 
 ## Noch offen vor dem echten Upload
 

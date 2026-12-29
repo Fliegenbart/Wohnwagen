@@ -12,17 +12,17 @@ struct LogbookPresentation: Equatable {
 
     static func make(totalDistance: Double, totalSpend: Double, readinessOpenItems: Int?) -> Self {
         LogbookPresentation(stats: [
-            SummaryStat(title: "Distanz", value: "\(Int(totalDistance)) km"),
-            SummaryStat(title: "Investiert", value: totalSpend.euroString),
-            SummaryStat(title: "Status", value: readinessValue(for: readinessOpenItems))
+            SummaryStat(title: L("Distanz"), value: "\(Int(totalDistance)) km"),
+            SummaryStat(title: L("Investiert"), value: totalSpend.euroString),
+            SummaryStat(title: L("Status"), value: readinessValue(for: readinessOpenItems))
         ])
     }
 
     private static func readinessValue(for readinessOpenItems: Int?) -> String {
         guard let readinessOpenItems else {
-            return "Noch kein Camper"
+            return L("Noch kein Camper")
         }
 
-        return readinessOpenItems == 0 ? "Bereit" : "\(readinessOpenItems) offen"
+        return readinessOpenItems == 0 ? L("Bereit") : L("%@ offen", readinessOpenItems)
     }
 }

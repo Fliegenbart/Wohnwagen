@@ -41,54 +41,54 @@ enum ChecklistTemplateLibrary {
         switch mode {
         case .departure:
             [
-                .init(title: "Fenster und Dachluken zu?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Stützen eingefahren?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Landstrom getrennt?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Grauwasser gecheckt?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Toilettenkassette in Ordnung?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Kühlschrank auf den richtigen Modus gestellt?", details: "", isRequired: false, contributesToReadiness: true),
-                .init(title: "Gas geschlossen und gesichert?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Ladung gesichert?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Reifendruck noch aktuell?", details: "", isRequired: false, contributesToReadiness: true),
-                .init(title: "Dokumente dabei?", details: "", isRequired: true, contributesToReadiness: true)
+                .init(title: L("Fenster und Dachluken zu?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Stützen eingefahren?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Landstrom getrennt?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Grauwasser gecheckt?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Toilettenkassette in Ordnung?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Kühlschrank auf den richtigen Modus gestellt?"), details: "", isRequired: false, contributesToReadiness: false),
+                .init(title: L("Gas geschlossen und gesichert?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Ladung gesichert?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Reifendruck noch aktuell?"), details: "", isRequired: false, contributesToReadiness: false),
+                .init(title: L("Dokumente dabei?"), details: "", isRequired: true, contributesToReadiness: true)
             ]
         case .arrival:
             [
-                .init(title: "Stellplatz einigermaßen eben?", details: "Keile eingepackt, falls nötig?", isRequired: true, contributesToReadiness: false),
-                .init(title: "Strom angeschlossen?", details: "", isRequired: false, contributesToReadiness: false),
-                .init(title: "Wasseranschluss passt?", details: "", isRequired: false, contributesToReadiness: false),
-                .init(title: "Markise und Fenster gesichert?", details: "", isRequired: false, contributesToReadiness: false)
+                .init(title: L("Stellplatz einigermaßen eben?"), details: L("Keile eingepackt, falls nötig?"), isRequired: true, contributesToReadiness: false),
+                .init(title: L("Strom angeschlossen?"), details: "", isRequired: false, contributesToReadiness: false),
+                .init(title: L("Wasseranschluss passt?"), details: "", isRequired: false, contributesToReadiness: false),
+                .init(title: L("Markise und Fenster gesichert?"), details: "", isRequired: false, contributesToReadiness: false)
             ]
         case .shortStop:
             [
-                .init(title: "Kurzer Sicherheitscheck", details: "Fenster, Gas, Ladung", isRequired: true, contributesToReadiness: true),
-                .init(title: "Bereit zum Weiterfahren?", details: "", isRequired: true, contributesToReadiness: false)
+                .init(title: L("Kurzer Sicherheitscheck"), details: L("Fenster, Gas, Ladung"), isRequired: true, contributesToReadiness: true),
+                .init(title: L("Bereit zum Weiterfahren?"), details: "", isRequired: true, contributesToReadiness: false)
             ]
         case .storage:
             [
-                .init(title: "Batterie geladen?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Verderbliches raus?", details: "", isRequired: true, contributesToReadiness: false),
-                .init(title: "Lüftung und Feuchtigkeit gecheckt?", details: "", isRequired: true, contributesToReadiness: true)
+                .init(title: L("Batterie geladen?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Verderbliches raus?"), details: "", isRequired: true, contributesToReadiness: false),
+                .init(title: L("Lüftung und Feuchtigkeit gecheckt?"), details: "", isRequired: true, contributesToReadiness: true)
             ]
         case .winterize:
             [
-                .init(title: "Frischwasser abgelassen?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Boiler leer?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Leitungen offen?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Pumpe aus?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Grauwasser abgelassen?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Toilette sauber?", details: "", isRequired: false, contributesToReadiness: false),
-                .init(title: "Batterie im Lagermodus?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Gasflaschen zu?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Verderbliches raus?", details: "", isRequired: true, contributesToReadiness: false),
-                .init(title: "Lüftung und Feuchtigkeit gecheckt?", details: "", isRequired: true, contributesToReadiness: true)
+                .init(title: L("Frischwasser abgelassen?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Boiler leer?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Leitungen offen?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Pumpe aus?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Grauwasser abgelassen?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Toilette sauber?"), details: "", isRequired: false, contributesToReadiness: false),
+                .init(title: L("Batterie im Lagermodus?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Gasflaschen zu?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Verderbliches raus?"), details: "", isRequired: true, contributesToReadiness: false),
+                .init(title: L("Lüftung und Feuchtigkeit gecheckt?"), details: "", isRequired: true, contributesToReadiness: true)
             ]
         case .deWinterize:
             [
-                .init(title: "Wasseranlage dicht?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Boiler geschlossen?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Pumpe läuft?", details: "", isRequired: true, contributesToReadiness: true),
-                .init(title: "Gas getestet?", details: "", isRequired: true, contributesToReadiness: true)
+                .init(title: L("Wasseranlage dicht?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Boiler geschlossen?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Pumpe läuft?"), details: "", isRequired: true, contributesToReadiness: true),
+                .init(title: L("Gas getestet?"), details: "", isRequired: true, contributesToReadiness: true)
             ]
         }
     }

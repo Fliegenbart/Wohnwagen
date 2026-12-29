@@ -128,12 +128,12 @@ enum ChecklistEditorService {
     }
 
     static func refreshState(for checklist: ChecklistRun) {
-        checklist.state = computeState(items: checklist.items)
+        checklist.state = computeState(items: checklist.items, includeReadiness: checklist.mode == .departure)
         checklist.updatedAt = .now
     }
 
-    static func computeState(items: [ChecklistItemRecord]) -> ChecklistState {
-        let relevant = items.filter(\.isRequired)
+    static func computeState(items: [ChecklistItemRecord], includeReadiness: Bool = false) -> ChecklistState {
+        let relevant = items.filter { $0.isRequired || (includeReadiness && $0.contributesToReadiness) }
         let itemsToCheck = relevant.isEmpty ? items : relevant
         guard itemsToCheck.isEmpty == false else { return .notStarted }
 

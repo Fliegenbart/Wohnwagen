@@ -486,12 +486,12 @@ If you only build the essential first pass in Figma, start with these 8 frames:
 
 Design should stay aligned with the current app implementation in:
 
-- `/Users/davidwegener/Desktop/WohnWagenApp/CamperReady/Shared/UI/AppTheme.swift`
-- `/Users/davidwegener/Desktop/WohnWagenApp/CamperReady/Features/Home/HomeDashboardView.swift`
-- `/Users/davidwegener/Desktop/WohnWagenApp/CamperReady/Features/Weight/WeightView.swift`
-- `/Users/davidwegener/Desktop/WohnWagenApp/CamperReady/Features/Checklists/ChecklistsView.swift`
-- `/Users/davidwegener/Desktop/WohnWagenApp/CamperReady/Features/Logbook/LogbookView.swift`
-- `/Users/davidwegener/Desktop/WohnWagenApp/CamperReady/Features/Costs/CostsView.swift`
+- `CamperReady/Shared/UI/AppTheme.swift`
+- `CamperReady/Features/Home/HomeDashboardView.swift`
+- `CamperReady/Features/Weight/WeightView.swift`
+- `CamperReady/Features/Checklists/ChecklistsView.swift`
+- `CamperReady/Features/Logbook/LogbookView.swift`
+- `CamperReady/Features/Costs/CostsView.swift`
 
 ## Next Step Once MCP Works
 

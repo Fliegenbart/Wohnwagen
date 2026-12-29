@@ -1,7 +1,7 @@
 # CamperReady Stitch Redesign Spec
 
 ## Ziel
-CamperReady bekommt ein neues, durchgaengiges Erscheinungsbild auf Basis der gelieferten Stitch-Vorlagen aus `/Users/davidwegener/Downloads/stitch-2.zip`.
+CamperReady bekommt ein neues, durchgaengiges Erscheinungsbild auf Basis der gelieferten Stitch-Vorlagen aus `stitch-2.zip`.
 
 Die App soll sich danach wie ein ruhiges, hochwertiges Werkzeug anfuehlen: weniger klassische App-Kacheln, mehr Flaechenruhe, klarere Hierarchie, mehr Materialitaet und deutlich weniger visuelle Unruhe. Das Ergebnis soll nicht wie ein Camping-Portal wirken, sondern wie ein praezises privates Cockpit fuer die Einsatzbereitschaft eines Campers.
 

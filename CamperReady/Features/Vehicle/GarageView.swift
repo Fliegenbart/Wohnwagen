@@ -18,6 +18,9 @@ private enum GarageVehicleRowMode {
 }
 
 struct GarageView: View {
+    @Environment(\.modelContext) private var modelContext
+    @State private var showDelete = false
+    @State private var saveFailed = false
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var activeVehicleStore: ActiveVehicleStore
     @Query(sort: \VehicleProfile.createdAt) private var vehicles: [VehicleProfile]
@@ -43,9 +46,9 @@ struct GarageView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         FeatureHeader(
-                            eyebrow: "Dein Camper, dein Startpunkt",
-                            title: "Garage",
-                            subtitle: "Wähl deinen Camper und halt die Basisdaten aktuell."
+                            eyebrow: L("Dein Camper, dein Startpunkt"),
+                            title: L("Garage"),
+                            subtitle: L("Wähl deinen Camper und halt die Basisdaten aktuell.")
                         )
                         .padding(.top, 8)
 
@@ -82,37 +85,37 @@ struct GarageView: View {
 
                             if let activeVehicle {
                                 GarageDetailSection(
-                                    title: "Basisdaten",
-                                    subtitle: "Damit kennt die App deinen Camper."
+                                    title: L("Basisdaten"),
+                                    subtitle: L("Damit kennt die App deinen Camper.")
                                 ) {
-                                    GarageInfoRow(label: "Name", value: activeVehicle.name)
-                                    GarageInfoRow(label: "Marke", value: joinedValue(activeVehicle.brand, activeVehicle.model))
-                                    GarageInfoRow(label: "Kennzeichen", value: activeVehicle.licensePlate.fallback("Noch offen"))
-                                    GarageInfoRow(label: "Zulassungsland", value: activeVehicle.country.title)
-                                    GarageInfoRow(label: "Fahrzeugtyp", value: activeVehicle.vehicleKind.title)
+                                    GarageInfoRow(label: L("Name"), value: activeVehicle.name)
+                                    GarageInfoRow(label: L("Marke"), value: joinedValue(activeVehicle.brand, activeVehicle.model))
+                                    GarageInfoRow(label: L("Kennzeichen"), value: activeVehicle.licensePlate.fallback(L("Noch offen")))
+                                    GarageInfoRow(label: L("Zulassungsland"), value: activeVehicle.country.title)
+                                    GarageInfoRow(label: L("Fahrzeugtyp"), value: activeVehicle.vehicleKind.title)
                                 }
 
                                 GarageDetailSection(
-                                    title: "Gewicht & Tanks",
-                                    subtitle: "Mit diesen Werten rechnet die App bei Gewicht, Wasser und Gas."
+                                    title: L("Gewicht & Tanks"),
+                                    subtitle: L("Mit diesen Werten rechnet die App bei Gewicht, Wasser und Gas.")
                                 ) {
-                                    GarageInfoRow(label: "Zulässiges Gesamtgewicht", value: numberValue(activeVehicle.gvwrKg, suffix: "kg"))
-                                    GarageInfoRow(label: "Leergewicht (gemessen)", value: numberValue(activeVehicle.preferredBaseWeightKg, suffix: "kg"))
-                                    GarageInfoRow(label: "Frischwasser", value: numberValue(activeVehicle.freshWaterCapacityL, suffix: "l"))
-                                    GarageInfoRow(label: "Grauwasser", value: numberValue(activeVehicle.greyWaterCapacityL, suffix: "l"))
-                                    GarageInfoRow(label: "Gas", value: gasSummary(for: activeVehicle))
+                                    GarageInfoRow(label: L("Zulässiges Gesamtgewicht"), value: numberValue(activeVehicle.gvwrKg, suffix: "kg"))
+                                    GarageInfoRow(label: L("Leergewicht (gemessen)"), value: numberValue(activeVehicle.preferredBaseWeightKg, suffix: "kg"))
+                                    GarageInfoRow(label: L("Frischwasser"), value: numberValue(activeVehicle.freshWaterCapacityL, suffix: "l"))
+                                    GarageInfoRow(label: L("Grauwasser"), value: numberValue(activeVehicle.greyWaterCapacityL, suffix: "l"))
+                                    GarageInfoRow(label: L("Gas"), value: gasSummary(for: activeVehicle))
                                 }
 
                                 GarageDetailSection(
-                                    title: "Service-Intervalle",
-                                    subtitle: "Damit Wartung und Fristen immer zum richtigen Camper gehören."
+                                    title: L("Service-Intervalle"),
+                                    subtitle: L("Damit Wartung und Fristen immer zum richtigen Camper gehören.")
                                 ) {
-                                    GarageInfoRow(label: "Service alle … Monate", value: activeVehicle.serviceIntervalMonths.map { "\($0) Monate" } ?? "Noch offen")
-                                    GarageInfoRow(label: "Service alle … km", value: activeVehicle.serviceIntervalKm.map { "\($0.formatted()) km" } ?? "Noch offen")
+                                    GarageInfoRow(label: L("Service alle … Monate"), value: activeVehicle.serviceIntervalMonths.map { L("%@ Monate", $0) } ?? L("Noch offen"))
+                                    GarageInfoRow(label: L("Service alle … km"), value: activeVehicle.serviceIntervalKm.map { "\($0.formatted()) km" } ?? L("Noch offen"))
 
                                     if !activeVehicle.notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                                         VStack(alignment: .leading, spacing: 6) {
-                                            Text("Notizen")
+                                            Text(L("Notizen"))
                                                 .font(.footnote.weight(.bold))
                                                 .foregroundStyle(AppTheme.mutedInk)
                                             Text(activeVehicle.notes)
@@ -123,6 +126,9 @@ struct GarageView: View {
                                         .padding(.top, 4)
                                     }
                                 }
+                                Button(role: .destructive) { showDelete = true } label: {
+                                    Label(L("Fahrzeug löschen"), systemImage: "trash")
+                                }.padding(.vertical, 12)
                             }
                         }
                     }
@@ -130,11 +136,25 @@ struct GarageView: View {
                     .padding(.bottom, 24)
                 }
             }
-            .navigationTitle("Garage")
+            .alert(L("Fahrzeug löschen"), isPresented: $showDelete, presenting: activeVehicle) { vehicle in
+                Button(L("Entfernen"), role: .destructive) {
+                    do {
+                        let nextID = vehicles.first { $0.id != vehicle.id }?.id
+                        try VehicleDeletion.remove(vehicle, in: modelContext)
+                        activeVehicleStore.select(nextID)
+                        dismiss()
+                    } catch { saveFailed = true }
+                }
+                Button(L("Abbrechen"), role: .cancel) {}
+            } message: { vehicle in
+                Text(L("%@ und alle zugehörigen Reisen, Einträge und Anhänge werden dauerhaft gelöscht.", vehicle.name))
+            }
+            .alert(L("Speichern fehlgeschlagen"), isPresented: $saveFailed) { Button("OK") {} }
+            .navigationTitle(L("Garage"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Schließen") { dismiss() }
+                    Button(L("Schließen")) { dismiss() }
                 }
             }
         }
@@ -149,22 +169,22 @@ struct GarageView: View {
     }
 
     private func numberValue(_ value: Double?, suffix: String) -> String {
-        guard let value else { return "Noch offen" }
+        guard let value else { return L("Noch offen") }
         return "\(Int(value.rounded())) \(suffix)"
     }
 
     private func joinedValue(_ first: String, _ second: String) -> String {
         let values = [first, second].filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-        return values.isEmpty ? "Noch offen" : values.joined(separator: " ")
+        return values.isEmpty ? L("Noch offen") : values.joined(separator: " ")
     }
 
     private func gasSummary(for vehicle: VehicleProfile) -> String {
         guard let count = vehicle.gasBottleCount, count > 0 else {
-            return "Noch offen"
+            return L("Noch offen")
         }
 
-        let size = vehicle.gasBottleSizeKg.map { " à \(Int($0.rounded())) kg" } ?? ""
-        return "\(count) Flaschen\(size)"
+        let size = vehicle.gasBottleSizeKg.map { " × \(Int($0.rounded())) kg" } ?? ""
+        return L("%@ Flaschen%@", count, size)
     }
 }
 
@@ -189,9 +209,9 @@ struct VehicleSelectionView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         FeatureHeader(
-                            eyebrow: "Dein Camper, dein Startpunkt",
-                            title: "Deine Camper.",
-                            subtitle: "Wähl den Camper, mit dem du gerade unterwegs bist."
+                            eyebrow: L("Dein Camper, dein Startpunkt"),
+                            title: L("Deine Camper."),
+                            subtitle: L("Wähl den Camper, mit dem du gerade unterwegs bist.")
                         )
                         .padding(.top, 20)
 
@@ -222,7 +242,7 @@ struct VehicleSelectionView: View {
                                 }
                             }
 
-                            Button("Neuen Camper anlegen") {
+                            Button(L("Neuen Camper anlegen")) {
                                 editorContext = VehicleEditorContext(vehicle: nil)
                             }
                             .buttonStyle(.bordered)
@@ -252,17 +272,17 @@ private struct GarageEmptyState: View {
     var body: some View {
         AlpineSurface(role: .section) {
             VStack(alignment: .leading, spacing: 14) {
-                Text("Noch kein Camper angelegt")
+                Text(L("Noch kein Camper angelegt"))
                     .font(.system(size: 22, weight: .semibold, design: .default))
                     .tracking(-0.3)
                     .foregroundStyle(AppTheme.ink)
 
-                Text("Leg deinen ersten Camper an — danach läuft alles automatisch.")
+                Text(L("Leg deinen ersten Camper an — danach läuft alles automatisch."))
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.mutedInk)
                     .fixedSize(horizontal: false, vertical: true)
 
-                Button("Camper anlegen", action: onCreateVehicle)
+                Button(L("Camper anlegen"), action: onCreateVehicle)
                     .buttonStyle(.borderedProminent)
             }
         }
@@ -279,7 +299,7 @@ private struct GarageCurrentVehicleCard: View {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(alignment: .top) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Aktiver Camper")
+                        Text(L("Aktiver Camper"))
                             .font(.caption.weight(.bold))
                             .textCase(.uppercase)
                             .tracking(1.1)
@@ -296,22 +316,22 @@ private struct GarageCurrentVehicleCard: View {
 
                     Spacer()
 
-                    GarageTag(title: "Aktiv", isHighlighted: false)
+                    GarageTag(title: L("Aktiv"), isHighlighted: false)
                 }
 
                 HStack(spacing: 10) {
                     GarageTag(title: vehicle.vehicleKind.title, isHighlighted: false)
                     GarageTag(title: vehicle.country.title, isHighlighted: false)
-                    GarageTag(title: vehicle.licensePlate.fallback("Kennzeichen noch offen"), isHighlighted: false)
+                    GarageTag(title: vehicle.licensePlate.fallback(L("Kennzeichen noch offen")), isHighlighted: false)
                 }
 
                 HStack(spacing: 12) {
-                    Button("Basisdaten bearbeiten", action: onEdit)
+                    Button(L("Basisdaten bearbeiten"), action: onEdit)
                         .buttonStyle(.borderedProminent)
                         .tint(AppTheme.sand)
                         .foregroundStyle(AppTheme.ink)
 
-                    Button("Neuer Camper", action: onAddVehicle)
+                    Button(L("Neuer Camper"), action: onAddVehicle)
                         .buttonStyle(.bordered)
                         .tint(.white.opacity(0.82))
                 }
@@ -331,18 +351,18 @@ private struct GarageFleetSection: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Deine Camper")
+                    Text(L("Deine Camper"))
                         .font(.system(size: 22, weight: .semibold, design: .default))
                         .tracking(-0.3)
                         .foregroundStyle(AppTheme.ink)
-                    Text("Der aktive Camper steht immer oben.")
+                    Text(L("Der aktive Camper steht immer oben."))
                         .font(.subheadline)
                         .foregroundStyle(AppTheme.mutedInk)
                 }
 
                 Spacer()
 
-                Button("Neu", action: onAddVehicle)
+                Button(L("Neu"), action: onAddVehicle)
                     .buttonStyle(.bordered)
             }
 
@@ -419,7 +439,7 @@ private struct GarageVehicleRow: View {
                     actionRow(onSelect: onSelect, onEdit: onEdit)
                     VStack(alignment: .leading, spacing: 10) {
                         selectionStatus(onSelect: onSelect)
-                        Button("Bearbeiten", action: onEdit)
+                        Button(L("Bearbeiten"), action: onEdit)
                             .buttonStyle(.bordered)
                     }
                 }
@@ -437,7 +457,7 @@ private struct GarageVehicleRow: View {
     @ViewBuilder
     private var activeBadge: some View {
         if isActive {
-            GarageTag(title: "Aktiv", isHighlighted: true)
+            GarageTag(title: L("Aktiv"), isHighlighted: true)
         }
     }
 
@@ -445,7 +465,7 @@ private struct GarageVehicleRow: View {
         HStack(spacing: 12) {
             selectionStatus(onSelect: onSelect)
 
-            Button("Bearbeiten", action: onEdit)
+            Button(L("Bearbeiten"), action: onEdit)
                 .buttonStyle(.bordered)
         }
     }
@@ -453,11 +473,11 @@ private struct GarageVehicleRow: View {
     @ViewBuilder
     private func selectionStatus(onSelect: @escaping () -> Void) -> some View {
         if isActive {
-            Text("Ausgewählt")
+            Text(L("Ausgewählt"))
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(AppTheme.petrol)
         } else {
-            Button("Auswählen", action: onSelect)
+            Button(L("Auswählen"), action: onSelect)
                 .buttonStyle(.borderedProminent)
         }
     }
@@ -476,7 +496,7 @@ private struct GarageMetadataTags: View {
                 HStack(spacing: 8) {
                     GarageTag(title: vehicle.vehicleKind.title, isHighlighted: false)
                     GarageTag(title: vehicle.country.shortLabel, isHighlighted: false)
-                    GarageTag(title: vehicle.licensePlate.fallback("Kennzeichen offen"), isHighlighted: false)
+                    GarageTag(title: vehicle.licensePlate.fallback(L("Kennzeichen offen")), isHighlighted: false)
                 }
 
                 stackedMetadata(singleColumn: false)
@@ -497,7 +517,7 @@ private struct GarageMetadataTags: View {
                 }
             }
 
-            GarageTag(title: vehicle.licensePlate.fallback("Kennzeichen offen"), isHighlighted: false)
+            GarageTag(title: vehicle.licensePlate.fallback(L("Kennzeichen offen")), isHighlighted: false)
         }
     }
 }
@@ -575,7 +595,7 @@ private func vehicleHeadline(_ vehicle: VehicleProfile) -> String {
     [vehicle.brand, vehicle.model]
         .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         .joined(separator: " ")
-        .fallback("Camperdaten ergänzen")
+        .fallback(L("Camperdaten ergänzen"))
 }
 
 private extension String {

@@ -1,136 +1,127 @@
-# CamperReady App-Store-Metadaten
+# CamperReady 1.0 · App Store Connect
 
-Stand: 7. April 2026
+[Version 1.0 in App Store Connect](https://appstoreconnect.apple.com/apps/6853715353/distribution/ios/version/inflight) · iPhone ab iOS 17 · Englisch (UK) als Primärsprache · Reisen und Dienstprogramme
 
-Dieses Dokument ist die saubere Copy-Paste-Grundlage für App Store Connect.
+Einmalkauf, Basisland Deutschland, 4,99 €. Der Vertrieb ist auf die 27 EU-Staaten, die Schweiz und das Vereinigte Königreich begrenzt. Apple setzt die jeweiligen lokalen Preise. Die Freigabe nach erfolgreicher Prüfung erfolgt manuell.
 
-## Veröffentlichung
+Copyright © 2026 David Wegener Marketing Consulting GmbH · mail@davidwegener.de
 
-- App-Name: `CamperReady`
-- Anbieter: `David Wegener Marketing Consulting GmbH`
-- Anschrift: `Stockmeyerstraße 43, 20457 Hamburg`
-- Hauptsprache: `Deutsch (Deutschland)`
-- Plattform: `iPhone`
-- iPad-Version: `nein`
-- Kategorie 1: `Dienstprogramme`
-- Kategorie 2: `Reisen`
-- Preisziel: `0,99 €`
-- In-App-Käufe: `nein`
-- Abos: `nein`
+## Deutsch
 
-Hinweis:
+[Support](https://fliegenbart.github.io/Wohnwagen/de.html) · [Datenschutz](https://fliegenbart.github.io/Wohnwagen/privacy-de.html)
 
-- In App Store Connect wird der Preis nicht als freier Euro-Wert eingetragen, sondern über ein Preislevel. Für Deutschland soll das Preislevel gewählt werden, das `0,99 €` entspricht.
+**Werbetext**
+Was fehlt noch vor der Abfahrt? Spiele einen vollen Wassertank durch, hake deine Packliste ab und behalte die Reisekosten im Blick.
 
-## Öffentliche Links
+**Name**
+CamperReady
 
-- Datenschutz: `https://www.wegener-gmbh.com/datenschutz-camperready`
-- Support: `https://www.wegener-gmbh.com`
-- Website: `https://www.wegener-gmbh.com`
-- Support-E-Mail: `mail@wegener-gmbh.com`
+**Untertitel**
+Beladung, Listen und Kosten
 
-## App-Name
+**Keywords**
+wohnmobil,wohnwagen,campervan,gewicht,packliste,reise,wartung,camping,stellplatz,logbuch,fristen
 
-`CamperReady`
+**Beschreibung**
 
-Apple-Limit:
+Wie viel Reserve bleibt mit vollem Wassertank? Welche Dokumente laufen bald ab? Was kostet das Wochenende am See?
 
-- maximal `30` Zeichen
+CamperReady bündelt die Vorbereitung für Wohnmobil, Campervan und Wohnwagen. Lege dein Fahrzeug an und plane eine Reise. Die Übersicht zeigt, was vor der Abfahrt noch offen ist.
 
-## Untertitel
+• Schätze das Gesamtgewicht mit Gepäck, Wasser, Gas und weiteren Lasten. Probiere einen anderen Wasserstand aus, ohne gespeicherte Werte zu verändern.
+• Passe sechs Checklisten für Abfahrt, Ankunft, kurze Stopps und Saisonwechsel an.
+• Speichere Wartungen, Dokumente, Belege und private Orte im Logbuch. Aktiviere auf Wunsch lokale Erinnerungen.
+• Vergleiche Ausgaben in Euro pro Reise, Nacht oder 100 geplante Kilometer. Exportiere Berichte und Daten als PDF, CSV oder JSON.
 
-`Abfahrt, Gewicht, Fristen`
+Die Kernfunktionen arbeiten offline und ohne Konto. Karten benötigen eine Internetverbindung. Gewichtsangaben sind Schätzungen. Prüfe Achslasten, Stützlast und Zugfahrzeug gesondert.
 
-Apple-Limit:
+## English
 
-- maximal `30` Zeichen
+[Support](https://fliegenbart.github.io/Wohnwagen/index.html) · [Datenschutz](https://fliegenbart.github.io/Wohnwagen/privacy-en.html)
 
-## Promotional Text
+**Werbetext**
+See what still needs doing before you set off. Try a full water tank, tick off your departure list and check the cost of your trip.
 
-`Prüfe vor jeder Reise Gewicht, Fristen, Checklisten, Wartung und Kosten an einem Ort. Ohne Konto, ohne Cloud, direkt auf deinem iPhone.`
+**Name**
+CamperReady
 
-Hinweis:
+**Untertitel**
+Payload, checklists & costs
 
-- Der Promotional Text lässt sich später ändern, ohne eine neue Version einzureichen.
+**Keywords**
+motorhome,campervan,caravan,weight,packing,camping,logbook,maintenance,expenses,water,travel
 
-## Beschreibung
+**Beschreibung**
 
-`CamperReady` ist das persönliche Cockpit für private Wohnmobil- und Campervan-Besitzer:innen.
+How much weight can you still carry with a full water tank? Which documents expire soon? What did that lakeside weekend cost?
 
-Die App hilft dir vor jeder Reise in weniger als einer Minute zu sehen, ob dein Fahrzeug bereit zur Abfahrt ist.
+Add a motorhome, campervan or caravan and plan your trip. CamperReady highlights open tasks before you leave.
 
-Mit CamperReady kannst du:
+• Estimate total weight with gear, water, gas and other loads. Try a different water level without changing your records.
+• Customise six lists covering departure, arrival, short stops and seasonal storage.
+• Keep a private log of maintenance, documents, receipts and places. Turn on local reminders if you wish.
+• Compare euro expenses by trip, night or 100 planned kilometres. Export reports and records in PDF, CSV or JSON.
 
-- die Abfahrtsbereitschaft auf einen Blick prüfen
-- Gewicht, Reserve und Risikofaktoren ehrlich einschätzen
-- Abfahrts-, Winter- und Betriebs-Checklisten nutzen
-- Wartung, Dokumente und Fristen verwalten
-- persönliche Ortsnotizen speichern
-- Reise- und Jahreskosten nachvollziehen
+Core features work offline without an account. Maps require internet access. Weight estimates cannot replace weighing. Check axle loads, nose weight and tow vehicle separately.
 
-CamperReady ist bewusst kein Stellplatzfinder, keine Community und keine Buchungsplattform. Stattdessen bleibt der Fokus auf deinem Fahrzeug, deinem Trip und dem, was vor der Abfahrt wirklich wichtig ist.
+## Français
 
-Besonders praktisch:
+[Support](https://fliegenbart.github.io/Wohnwagen/fr.html) · [Datenschutz](https://fliegenbart.github.io/Wohnwagen/privacy-fr.html)
 
-- übersichtliches Bereitschafts-Cockpit
-- lokale Speicherung direkt auf dem iPhone
-- kein Benutzerkonto
-- keine Cloud-Pflicht
-- Erinnerungen für Fristen und wichtige Aufgaben
-- PDF- und CSV-Export für deine Unterlagen
+**Werbetext**
+Que reste-t-il à faire avant le départ ? Simulez le plein d’eau, cochez votre liste et suivez le coût du voyage.
 
-Wichtige Hinweise:
+**Name**
+CamperReady
 
-- CamperReady ist eine persönliche Organisations- und Erinnerungshilfe.
-- Die App ersetzt keine technische Prüfung, keine Wiegung und keine Rechtsberatung.
-- Vorschriften, Prüffristen und regionale Anforderungen können sich ändern.
+**Untertitel**
+Charge, listes et dépenses
 
-## Keywords
+**Keywords**
+camping-car,caravane,van,voyage,camping,poids,bagages,entretien,carnet,échéances,frais,eau
 
-`wohnmobil,campervan,camper,abfahrt,checkliste,gewicht,wartung,dokumente,kosten,gas`
+**Beschreibung**
 
-Hinweis:
+Quelle marge reste-t-il avec le plein d’eau ? Quels documents arrivent à échéance ? Combien a coûté le dernier week-end au lac ?
 
-- Keywords sollten in App Store Connect ohne Leerzeichen nach den Kommas eingetragen werden.
+Ajoutez votre camping-car, fourgon aménagé ou caravane et préparez votre voyage. CamperReady indique les points à vérifier avant le départ.
 
-## Review Notes
+• Estimez le poids avec les bagages, l’eau, le gaz et les autres charges. Simulez un autre niveau d’eau sans modifier vos données.
+• Personnalisez six listes pour le départ, l’arrivée, les pauses et les changements de saison.
+• Conservez entretiens, documents, reçus et lieux privés dans le carnet. Activez les rappels locaux si besoin.
+• Comparez vos frais en euros par voyage, par nuit ou aux 100 km prévus. Exportez vos bilans et données en PDF, CSV ou JSON.
 
-Empfohlene Fassung für App Review:
+Les fonctions principales marchent hors ligne, sans compte. Les cartes nécessitent Internet. Une estimation ne remplace pas une pesée. Vérifiez séparément les charges par essieu, le poids sur flèche et le véhicule tracteur.
 
-`CamperReady is a local, offline-first utility app for private campervan and motorhome owners. The app has no account system, no booking flow, no public campsite directory, and no community features. It helps users manage departure readiness, weight, checklists, maintenance, documents, reminders, private place notes, and trip costs on their own device. References to gas checks, documents, winter mode, and maintenance are provided only as a personal reminder and organization aid, not as legal or technical advice. No login is required. On first launch, the reviewer can create a vehicle locally and then access all core modules.`
+## Nederlands
 
-## Preis und Vertrieb
+[Support](https://fliegenbart.github.io/Wohnwagen/nl.html) · [Datenschutz](https://fliegenbart.github.io/Wohnwagen/privacy-nl.html)
 
-- Bezahl-App: `ja`
-- Zielpreis in Deutschland: `0,99 €`
-- In-App-Käufe: `nein`
-- Abos: `nein`
+**Werbetext**
+Wat moet je nog doen voor vertrek? Bekijk het effect van een volle watertank, vink je paklijst af en houd de reiskosten bij.
 
-## Geräte und Screenshots
+**Name**
+CamperReady
 
-- Nur `iPhone`
-- Keine iPad-Screenshots nötig
+**Untertitel**
+Lading, lijsten en kosten
 
-Empfohlene Screenshot-Reihenfolge:
+**Keywords**
+camper,caravan,kamperen,gewicht,paklijst,camping,onderhoud,logboek,uitgaven,water,vakantie
 
-1. Home
-2. Gewicht
-3. Checklisten
-4. Logbuch
-5. Kosten
+**Beschreibung**
 
-## App Privacy Arbeitsstand
+Hoeveel laadvermogen blijft over met een volle watertank? Welke documenten verlopen binnenkort? Wat kostte dat weekend aan het meer?
 
-Auf Basis des aktuellen Projekts ist der wahrscheinlichste Stand:
+Voeg je camper, buscamper of caravan toe en plan een reis. CamperReady laat zien wat je voor vertrek nog moet doen.
 
-- kein Tracking
-- kein Konto-System
-- keine Werbe-SDKs
-- keine externe Analytics
-- keine Cloud-Synchronisierung
+• Schat het totaalgewicht met bagage, water, gas en andere lading. Probeer een ander waterniveau zonder je gegevens te wijzigen.
+• Pas zes lijsten aan voor vertrek, aankomst, korte stops en seizoenswissels.
+• Bewaar onderhoud, documenten, bonnen en favoriete plekken in je logboek. Zet desgewenst lokale herinneringen aan.
+• Vergelijk uitgaven in euro per reis, per nacht of per 100 geplande kilometers. Exporteer rapporten en gegevens als pdf, CSV of JSON.
 
-Arbeitsannahme für App Store Connect:
+De kernfuncties werken offline en zonder account. Voor kaarten is internet nodig. De schatting vervangt geen weging. Controleer aslasten, kogeldruk en trekauto apart.
 
-- `No, we do not collect data from this app`
+## App Review notes
 
-Vor dem echten Upload bitte noch einmal gegen den finalen Build prüfen.
+CamperReady works without registration. Start by adding a vehicle with any name. Open the garage from the vehicle button to add optional weights and tank capacities. Tap the trip card to create a trip. In Weight, enter the load and adjust the water preview. In Lists, choose a departure template and tick an item. Documents, maintenance and saved places are in Logbook. Costs are in EUR. Use the gear icon to manage optional local notifications and view privacy information. No paid features, remote account or demo sign-in are required.

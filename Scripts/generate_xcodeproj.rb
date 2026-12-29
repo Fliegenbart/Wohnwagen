@@ -26,7 +26,7 @@ def configure_target(target, bundle_id, test_host_path: nil)
     config.build_settings['CODE_SIGN_STYLE'] = 'Automatic'
     config.build_settings['TARGETED_DEVICE_FAMILY'] = '1'
     config.build_settings['MARKETING_VERSION'] = '1.0'
-    config.build_settings['CURRENT_PROJECT_VERSION'] = '1'
+    config.build_settings['CURRENT_PROJECT_VERSION'] = '3'
     config.build_settings['SWIFT_STRICT_CONCURRENCY'] = 'minimal'
     config.build_settings['ASSETCATALOG_COMPILER_APPICON_NAME'] = 'AppIcon'
     config.build_settings['LD_RUNPATH_SEARCH_PATHS'] = '$(inherited) @executable_path/Frameworks'
@@ -111,6 +111,11 @@ end
 apply_base_configurations(target: app_target, debug_ref: app_debug_config_ref, release_ref: app_release_config_ref)
 apply_base_configurations(target: test_target, debug_ref: tests_debug_config_ref, release_ref: tests_release_config_ref)
 
+project.root_object.known_regions = %w[en de fr nl Base]
+catalog = source_group['Resources'].new_file('CamperReady/Resources/Localizable.xcstrings')
+catalog.last_known_file_type = 'text.json.xcstrings'
+app_target.resources_build_phase.add_file_reference(catalog)
+app_target.resources_build_phase.add_file_reference(source_group['Support']['PrivacyInfo.xcprivacy'])
 project.save
 
 scheme = Xcodeproj::XCScheme.new

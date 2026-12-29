@@ -9,13 +9,8 @@ enum AppDataLocator {
         guard let vehicle else { return nil }
         let relatedTrips = vehicle.trips.isEmpty ? trips.filter { $0.vehicleID == vehicle.id } : vehicle.trips
         return relatedTrips
-            .filter { $0.vehicleID == vehicle.id }
-            .sorted { lhs, rhs in
-                if lhs.isActive == rhs.isActive {
-                    return lhs.startDate < rhs.startDate
-                }
-                return lhs.isActive && !rhs.isActive
-            }
+            .filter { $0.vehicleID == vehicle.id && $0.isActive }
+            .sorted { $0.startDate < $1.startDate }
             .first
     }
 
@@ -24,16 +19,16 @@ enum AppDataLocator {
         let relatedSettings = vehicle.loadSettings.isEmpty ? settings.filter { $0.vehicleID == vehicle.id } : vehicle.loadSettings
         return relatedSettings.first { setting in
             setting.vehicleID == vehicle.id && setting.tripID == trip?.id
-        } ?? settings.first { $0.vehicleID == vehicle.id && $0.tripID == nil }
+        }
     }
 
-    static func packingItems(for vehicle: VehicleProfile?, trip: Trip?, items: [PackingItem]) -> [PackingItem] {
+    static func packingItems(for vehicle: VehicleProfile?, trip: Trip?, items: [PackingItem], includeExcluded: Bool = false) -> [PackingItem] {
         guard let vehicle else { return [] }
         let relatedItems = vehicle.packingItems.isEmpty ? items.filter { $0.vehicleID == vehicle.id } : vehicle.packingItems
         return relatedItems.filter {
             $0.vehicleID == vehicle.id &&
-            $0.includeInCurrentLoad &&
-            ($0.tripID == nil || $0.tripID == trip?.id)
+            (includeExcluded || $0.includeInCurrentLoad) &&
+            ($0.isPersistent || $0.tripID == nil || $0.tripID == trip?.id)
         }
     }
 
@@ -113,15 +108,17 @@ enum AppDataLocator {
             gasBottleSizeKg: vehicle?.gasBottleSizeKg,
             gasBottleFillPercent: settings?.gasBottleFillPercent ?? 0,
             packingItems: packingContributors,
-            passengers: passengerContributors,
+            passengers: vehicle?.vehicleKind == .caravan ? [] : passengerContributors,
             freshWaterLiters: settings?.freshWaterLiters ?? 0,
             rearCarrierLoadKg: settings?.rearCarrierLoadKg ?? 0,
             roofLoadKg: settings?.roofLoadKg ?? 0,
             extraLoadKg: settings?.extraLoadKg ?? 0,
             bikesOnRearCarrier: settings?.bikesOnRearCarrier ?? false,
-            hasMeasuredAxleValues: vehicle?.frontAxleMeasuredKg != nil || vehicle?.rearAxleMeasuredKg != nil,
+            hasMeasuredAxleValues: vehicle?.frontAxleMeasuredKg != nil && vehicle?.rearAxleMeasuredKg != nil,
             frontAxleMeasuredKg: vehicle?.frontAxleMeasuredKg,
-            rearAxleMeasuredKg: vehicle?.rearAxleMeasuredKg
+            rearAxleMeasuredKg: vehicle?.rearAxleMeasuredKg,
+            greyWaterLiters: settings?.greyWaterLiters ?? 0,
+            hasLoadRecord: settings != nil
         )
         return ReadinessEngine.assessWeight(input)
     }

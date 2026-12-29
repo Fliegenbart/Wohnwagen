@@ -14,24 +14,26 @@ struct ChecklistsView: View {
     @State private var checklistItemFormContext: ChecklistItemFormContext?
     @State private var checklistToDelete: ChecklistRun?
     @State private var errorMessage: String?
+    @State private var confirmReset = false
     @State private var hasAppeared = false
 
     var body: some View {
-        let compactActions = UIScreen.main.bounds.width < 402
         let vehicle = activeVehicleStore.activeVehicle(in: vehicles)
         let trip = AppDataLocator.activeTrip(for: vehicle, trips: trips)
         let vehicleChecklists = AppDataLocator.checklists(for: vehicle, checklists: checklists)
+            .filter { $0.tripID == trip?.id }
+            .sorted { $0.isPinned && !$1.isPinned }
         let selectedChecklist = vehicleChecklists.first(where: { $0.id == selectedChecklistID }) ?? vehicleChecklists.first
         let selectedItems = AppDataLocator.checklistItems(for: selectedChecklist, items: items)
         let workflowSections = ChecklistWorkflowSections.make(items: selectedItems)
-        let requiredItems = selectedItems.filter(\.isRequired)
+        let requiredItems = selectedItems.filter { $0.isRequired || ($0.contributesToReadiness && selectedChecklist?.mode == .departure) }
         let completedRequired = requiredItems.filter(\.isCompleted).count
         let nextRequiredItem = requiredItems.first(where: { !$0.isCompleted })
         let progress = requiredItems.isEmpty
             ? ((selectedChecklist?.state == .complete) ? 1 : 0)
             : Double(completedRequired) / Double(requiredItems.count)
         let presentation = ChecklistPresentation.make(
-            title: selectedChecklist?.title ?? "Checklisten",
+            title: selectedChecklist?.title ?? L("Checklisten"),
             state: selectedChecklist?.state ?? .notStarted,
             completedRequired: completedRequired,
             requiredCount: requiredItems.count,
@@ -42,23 +44,22 @@ struct ChecklistsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 FeatureHeader(
-                    eyebrow: "Aktiver Ablauf",
-                    title: "Checklisten",
+                    eyebrow: L("Aktiver Ablauf"),
+                    title: L("Checklisten"),
                     subtitle: vehicleChecklists.isEmpty
-                        ? "Starte einen Modus und arbeite die Punkte ruhig nacheinander ab."
-                        : "Wähle einen Modus und hake die offenen Pflichtpunkte nacheinander ab."
+                        ? L("Starte einen Modus und arbeite die Punkte ruhig nacheinander ab.")
+                        : L("Wähle einen Modus und hake die offenen Pflichtpunkte nacheinander ab.")
                 )
                 .opacity(hasAppeared ? 1 : 0.01)
                 .offset(y: hasAppeared ? 0 : 10)
 
                 if vehicleChecklists.isEmpty {
-                    SectionCard(title: "Neue Checkliste starten", subtitle: "Wähl einen Modus. Die passende Liste wird direkt angelegt.") {
+                    SectionCard(title: L("Neue Checkliste starten"), subtitle: L("Wähl einen Modus. Die passende Liste wird direkt angelegt.")) {
                         VStack(alignment: .leading, spacing: 16) {
-                            ContentUnavailableView(
-                                "Noch keine Checkliste gestartet",
-                                systemImage: "checklist",
-                                description: Text("Starte zum Beispiel eine Abfahrts- oder Winterschlaf-Checkliste — dann siehst du sofort, was noch offen ist.")
-                            )
+                            if vehicle == nil {
+                                Button(L("Garage öffnen")) { navigation.navigate(for: .vehicleProfile) }
+                                    .buttonStyle(.borderedProminent)
+                            }
 
                             if let vehicle {
                                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) {
@@ -103,111 +104,50 @@ struct ChecklistsView: View {
                                 .tint(.white.opacity(0.88))
 
                             VStack(alignment: .leading, spacing: 6) {
-                                Text("Nächster Fokus")
-                                    .font(.caption.weight(.bold))
-                                    .textCase(.uppercase)
-                                    .tracking(0.8)
-                                    .foregroundStyle(.white.opacity(0.72))
-
                                 Text(presentation.focusText)
                                     .font(.headline.weight(.semibold))
                                     .foregroundStyle(.white)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
 
-                            if compactActions {
-                                VStack(alignment: .leading, spacing: 10) {
-                                    Button("Neuer Punkt") {
-                                        guard let selectedChecklist else { return }
-                                        checklistItemFormContext = ChecklistItemFormContext(checklist: selectedChecklist, item: nil)
-                                    }
-                                    .buttonStyle(.borderedProminent)
-
-                                    Button(selectedChecklist?.isPinned == true ? "Nicht mehr oben halten" : "Oben halten") {
-                                        guard let selectedChecklist else { return }
-                                        togglePinned(selectedChecklist)
-                                    }
-                                    .buttonStyle(.bordered)
-                                }
-                            } else {
-                                HStack(spacing: 12) {
-                                    Button("Neuer Punkt") {
-                                        guard let selectedChecklist else { return }
-                                        checklistItemFormContext = ChecklistItemFormContext(checklist: selectedChecklist, item: nil)
-                                    }
-                                    .buttonStyle(.borderedProminent)
-
-                                    Button(selectedChecklist?.isPinned == true ? "Nicht mehr oben halten" : "Oben halten") {
-                                        guard let selectedChecklist else { return }
-                                        togglePinned(selectedChecklist)
-                                    }
-                                    .buttonStyle(.bordered)
-                                }
+                            Button {
+                                guard let selectedChecklist else { return }
+                                checklistItemFormContext = ChecklistItemFormContext(checklist: selectedChecklist, item: nil)
+                            } label: {
+                                Label(L("Neuer Punkt"), systemImage: "plus")
                             }
+                            .buttonStyle(.borderedProminent).tint(.white).foregroundStyle(AppTheme.petrol)
                         }
                     }
-                    .opacity(hasAppeared ? 1 : 0.01)
-                    .offset(y: hasAppeared ? 0 : 16)
 
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Modus")
-                            .font(.caption.weight(.semibold))
-                            .textCase(.uppercase)
-                            .foregroundStyle(AppTheme.mutedInk)
-
+                    if vehicleChecklists.count > 1 {
                         ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 8) {
+                            HStack {
                                 ForEach(vehicleChecklists) { checklist in
-                                    Button {
-                                        selectedChecklistID = checklist.id
-                                    } label: {
-                                        VStack(alignment: .leading, spacing: 4) {
-                                            HStack(spacing: 6) {
-                                                Text(checklist.title)
-                                                if checklist.isPinned {
-                                                    Image(systemName: "pin.fill")
-                                                        .font(.caption2)
-                                                }
-                                            }
-
-                                            HStack(spacing: 6) {
-                                                Circle()
-                                                    .fill(AppTheme.statusColor(status(for: checklist)))
-                                                    .frame(width: 6, height: 6)
-
-                                                Text(chipStateText(for: checklist.state))
-                                                    .font(.caption2.weight(.semibold))
-                                                    .foregroundStyle(AppTheme.mutedInk)
-                                            }
-                                        }
-                                        .font(.footnote.weight(.semibold))
-                                        .foregroundStyle(checklist.id == selectedChecklist?.id ? AppTheme.petrol : AppTheme.ink)
-                                        .padding(.horizontal, 14)
-                                        .padding(.vertical, 10)
-                                        .background(
-                                            checklist.id == selectedChecklist?.id ? AppTheme.petrol.opacity(0.12) : AppTheme.surfaceLow,
-                                            in: Capsule()
-                                        )
+                                    Button { selectedChecklistID = checklist.id } label: {
+                                        HStack {
+                                            if checklist.isPinned { Image(systemName: "pin.fill") }
+                                            Text(checklist.title)
+                                            if checklist.state == .complete { Image(systemName: "checkmark") }
+                                        }.font(.subheadline.bold()).padding(12)
+                                            .background(checklist.id == selectedChecklist?.id ? AppTheme.mint : .white, in: Capsule())
                                     }
-                                    .buttonStyle(.plain)
                                 }
                             }
                         }
                     }
-                    .opacity(hasAppeared ? 1 : 0.01)
-                    .offset(y: hasAppeared ? 0 : 16)
 
                     if let selectedChecklist {
                         SectionCard(
-                            title: "Offene Punkte",
-                            subtitle: nextRequiredItem == nil ? "Im Moment ist nichts Dringendes offen." : "Arbeite mit dem nächsten offenen Pflichtpunkt weiter."
+                            title: L("Offene Punkte"),
+                            subtitle: nextRequiredItem == nil ? L("Im Moment ist nichts Dringendes offen.") : L("Arbeite mit dem nächsten offenen Pflichtpunkt weiter.")
                         ) {
                             VStack(alignment: .leading, spacing: 14) {
                                 if selectedItems.isEmpty {
-                                    Text("Diese Liste ist noch leer — füg einfach Punkte hinzu.")
+                                    Text(L("Diese Liste ist noch leer — füg einfach Punkte hinzu."))
                                         .foregroundStyle(AppTheme.mutedInk)
                                 } else if workflowSections.openItems.isEmpty {
-                                    Text("Alle Punkte dieser Liste sind gerade erledigt.")
+                                    Text(L("Alle Punkte dieser Liste sind gerade erledigt."))
                                         .foregroundStyle(AppTheme.mutedInk)
                                 } else {
                                     ForEach(workflowSections.openItems) { item in
@@ -241,8 +181,8 @@ struct ChecklistsView: View {
 
                         if !workflowSections.completedItems.isEmpty {
                             SectionCard(
-                                title: "Erledigt",
-                                subtitle: "Bereits abgehakt. Bei Bedarf kannst du Punkte weiter bearbeiten."
+                                title: L("Erledigt"),
+                                subtitle: L("Bereits abgehakt. Bei Bedarf kannst du Punkte weiter bearbeiten.")
                             ) {
                                 VStack(alignment: .leading, spacing: 14) {
                                     ForEach(workflowSections.completedItems) { item in
@@ -280,8 +220,8 @@ struct ChecklistsView: View {
             .padding(.top, 8)
             .padding(.bottom, 24)
         }
-        .navigationTitle("Checklisten")
-        .navigationBarTitleDisplayMode(.large)
+
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
@@ -296,47 +236,48 @@ struct ChecklistsView: View {
                     if let selectedChecklist {
                         Divider()
 
-                        Button(selectedChecklist.isPinned ? "Nicht mehr oben halten" : "Anheften") {
+                        Button(selectedChecklist.isPinned ? L("Nicht mehr oben halten") : L("Anheften")) {
                             togglePinned(selectedChecklist)
                         }
 
-                        Button("Alle Pflichtpunkte abhaken") {
-                            markChecklistComplete(selectedChecklist)
-                        }
-
-                        Button("Zurücksetzen") {
-                            resetChecklist(selectedChecklist)
+                        Button(L("Zurücksetzen")) {
+                            confirmReset = true
                         }
 
                         Button(role: .destructive) {
                             checklistToDelete = selectedChecklist
                         } label: {
-                            Text("Checkliste entfernen")
+                            Text(L("Checkliste entfernen"))
                         }
                     }
                 } label: {
-                    Label("Neue Checkliste", systemImage: "plus.circle")
+                    Label(L("Neue Checkliste"), systemImage: "plus.circle")
                 }
             }
         }
-        .toolbar(.hidden, for: .navigationBar)
+
         .sheet(item: $checklistItemFormContext) { context in
             ChecklistItemFormView(checklist: context.checklist, existingItem: context.item)
         }
-        .alert("Diese Checkliste wirklich entfernen?", isPresented: deleteChecklistBinding) {
-            Button("Entfernen", role: .destructive) {
+        .confirmationDialog(L("Alle Häkchen entfernen?"), isPresented: $confirmReset) {
+            Button(L("Zurücksetzen"), role: .destructive) {
+                if let selectedChecklist { resetChecklist(selectedChecklist) }
+            }
+        }
+        .alert(L("Diese Checkliste wirklich entfernen?"), isPresented: deleteChecklistBinding) {
+            Button(L("Entfernen"), role: .destructive) {
                 if let checklistToDelete {
                     deleteChecklist(checklistToDelete, vehicle: vehicle)
                 }
             }
-            Button("Abbrechen", role: .cancel) {}
+            Button(L("Abbrechen"), role: .cancel) {}
         } message: {
-            Text("Die Checkliste und alle Punkte darin gehen verloren.")
+            Text(L("Die Checkliste und alle Punkte darin gehen verloren."))
         }
-        .alert("Das hat leider nicht geklappt", isPresented: errorBinding) {
+        .alert(L("Das hat leider nicht geklappt"), isPresented: errorBinding) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(errorMessage ?? "Versuch es nochmal — manchmal klemmt’s kurz.")
+            Text(errorMessage ?? L("Versuch es nochmal — manchmal klemmt’s kurz."))
         }
         .onAppear {
             selectedChecklistID = selectedChecklistID ?? vehicleChecklists.first?.id
@@ -353,7 +294,7 @@ struct ChecklistsView: View {
             if reduceMotion {
                 hasAppeared = true
             } else {
-                withAnimation(.easeOut(duration: 0.7)) {
+                withAnimation(.easeOut(duration: 0.22)) {
                     hasAppeared = true
                 }
             }
@@ -379,13 +320,16 @@ struct ChecklistsView: View {
             let checklist = try ChecklistEditorService.startChecklist(mode: mode, vehicle: vehicle, trip: trip, context: modelContext)
             selectedChecklistID = checklist.id
         } catch {
-            errorMessage = "Die Checkliste konnte nicht gestartet werden."
+            errorMessage = L("Die Checkliste konnte nicht gestartet werden.")
         }
     }
 
     private func refreshState(for checklist: ChecklistRun) {
         ChecklistEditorService.refreshState(for: checklist)
-        try? modelContext.save()
+        do { try modelContext.save() } catch {
+            modelContext.rollback()
+            errorMessage = L("Speichern fehlgeschlagen")
+        }
     }
 
     private func status(for checklist: ChecklistRun) -> ReadinessStatus {
@@ -398,9 +342,9 @@ struct ChecklistsView: View {
 
     private func chipStateText(for state: ChecklistState) -> String {
         switch state {
-        case .notStarted: "Offen"
-        case .inProgress: "Läuft"
-        case .complete: "Fertig"
+        case .notStarted: L("Offen")
+        case .inProgress: L("Läuft")
+        case .complete: L("Fertig")
         }
     }
 
@@ -408,7 +352,7 @@ struct ChecklistsView: View {
         do {
             try ChecklistEditorService.togglePinned(checklist: checklist, context: modelContext)
         } catch {
-            errorMessage = "Die Anheftung konnte nicht geändert werden."
+            errorMessage = L("Die Anheftung konnte nicht geändert werden.")
         }
     }
 
@@ -416,7 +360,7 @@ struct ChecklistsView: View {
         do {
             try ChecklistEditorService.markComplete(checklist: checklist, context: modelContext)
         } catch {
-            errorMessage = "Die Checkliste konnte nicht abgeschlossen werden."
+            errorMessage = L("Die Checkliste konnte nicht abgeschlossen werden.")
         }
     }
 
@@ -424,7 +368,7 @@ struct ChecklistsView: View {
         do {
             try ChecklistEditorService.reset(checklist: checklist, context: modelContext)
         } catch {
-            errorMessage = "Die Checkliste konnte nicht zurückgesetzt werden."
+            errorMessage = L("Die Checkliste konnte nicht zurückgesetzt werden.")
         }
     }
 
@@ -436,7 +380,7 @@ struct ChecklistsView: View {
                 .first(where: { $0.id != checklist.id })?.id
             checklistToDelete = nil
         } catch {
-            errorMessage = "Die Checkliste konnte nicht gelöscht werden."
+            errorMessage = L("Die Checkliste konnte nicht gelöscht werden.")
         }
     }
 
@@ -444,7 +388,7 @@ struct ChecklistsView: View {
         do {
             try ChecklistEditorService.deleteItem(item, from: checklist, context: modelContext)
         } catch {
-            errorMessage = "Der Punkt konnte nicht gelöscht werden."
+            errorMessage = L("Der Punkt konnte nicht gelöscht werden.")
         }
     }
 
@@ -452,14 +396,14 @@ struct ChecklistsView: View {
         do {
             try ChecklistEditorService.moveItem(item, in: checklist, direction: direction, context: modelContext)
         } catch {
-            errorMessage = "Die Reihenfolge konnte nicht geändert werden."
+            errorMessage = L("Die Reihenfolge konnte nicht geändert werden.")
         }
     }
 
     private func handlePendingRoute(vehicle: VehicleProfile?, trip: Trip?) {
         guard case let .checklist(mode)? = navigation.pendingRoute else { return }
 
-        if let existing = AppDataLocator.checklists(for: vehicle, checklists: checklists).first(where: { $0.mode == mode }) {
+        if let existing = AppDataLocator.checklists(for: vehicle, checklists: checklists).first(where: { $0.mode == mode && $0.tripID == trip?.id }) {
             selectedChecklistID = existing.id
         } else if let vehicle {
             startChecklist(mode: mode, vehicle: vehicle, trip: trip)
@@ -485,54 +429,41 @@ private struct ChecklistItemRow: View {
     let canMoveUp: Bool
     let canMoveDown: Bool
 
+    @State private var confirmDelete = false
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Toggle(isOn: $item.isCompleted) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(item.title)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(AppTheme.ink)
-                    if !item.details.isEmpty {
-                        Text(item.details)
-                            .font(.caption)
-                            .foregroundStyle(AppTheme.mutedInk)
-                    }
-                }
-            }
-            .toggleStyle(.switch)
-            .onChange(of: item.isCompleted) { _, _ in
+        HStack(spacing: 12) {
+            Button {
+                item.isCompleted.toggle()
                 onToggle()
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: item.isCompleted ? "checkmark.circle.fill" : "circle")
+                        .font(.title2).foregroundStyle(AppTheme.petrol)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(item.title).font(.body.weight(.medium)).foregroundStyle(AppTheme.ink)
+                        if !item.details.isEmpty { Text(item.details).font(.footnote) }
+                        if (item.isRequired || item.contributesToReadiness) && !item.isCompleted {
+                            Text(L("Pflichtpunkt")).font(.caption).foregroundStyle(AppTheme.mutedInk)
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }.frame(minHeight: 44).contentShape(Rectangle())
             }
-
-            HStack(spacing: 12) {
-                Button("Bearbeiten", action: onEdit)
-                    .buttonStyle(.bordered)
-
-                Button {
-                    onMoveUp()
-                } label: {
-                    Image(systemName: "arrow.up")
-                }
-                .buttonStyle(.bordered)
-                .disabled(!canMoveUp)
-
-                Button {
-                    onMoveDown()
-                } label: {
-                    Image(systemName: "arrow.down")
-                }
-                .buttonStyle(.bordered)
-                .disabled(!canMoveDown)
-
-                Spacer()
-
-                Button(role: .destructive, action: onDelete) {
-                    Image(systemName: "trash")
-                }
-                .buttonStyle(.bordered)
+            .buttonStyle(.plain)
+            .accessibilityValue(item.isCompleted ? L("Erledigt") : L("Offen"))
+            Menu {
+                Button(L("Bearbeiten"), systemImage: "pencil", action: onEdit)
+                Button(L("Nach oben"), systemImage: "arrow.up", action: onMoveUp).disabled(!canMoveUp)
+                Button(L("Nach unten"), systemImage: "arrow.down", action: onMoveDown).disabled(!canMoveDown)
+                Button(L("Entfernen"), systemImage: "trash", role: .destructive) { confirmDelete = true }
+            } label: {
+                Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(Rectangle())
+            }.accessibilityLabel(L("Mehr"))
+            .confirmationDialog(item.title, isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(L("Entfernen"), role: .destructive, action: onDelete)
             }
         }
-        .padding(.vertical, 8)
     }
 }
 
@@ -555,34 +486,34 @@ private struct ChecklistItemFormView: View {
     var body: some View {
         NavigationStack {
             RoadSheetScaffold(
-                eyebrow: "Checkliste",
-                title: existingItem == nil ? "Neuer Punkt" : "Punkt anpassen",
+                eyebrow: L("Checkliste"),
+                title: existingItem == nil ? L("Neuer Punkt") : L("Punkt anpassen"),
                 subtitle: SheetCopy.checklistItemSubtitle,
                 systemImage: "checklist.checked"
             ) {
                 Form {
-                    Section("Was soll geprüft werden?") {
-                        TextField("Titel", text: $draft.title)
-                        TextField("Details", text: $draft.details, axis: .vertical)
+                    Section(L("Was soll geprüft werden?")) {
+                        TextField(L("Titel"), text: $draft.title)
+                        TextField(L("Details"), text: $draft.details, axis: .vertical)
                             .lineLimit(3, reservesSpace: true)
-                        Toggle("Pflichtpunkt", isOn: $draft.isRequired)
-                        Toggle("Für Status relevant", isOn: $draft.contributesToReadiness)
+                        Toggle(L("Pflichtpunkt"), isOn: $draft.isRequired)
+                        Toggle(L("Für Status relevant"), isOn: $draft.contributesToReadiness)
                     }
                 }
             }
-            .navigationTitle(existingItem == nil ? "Punkt hinzufügen" : "Punkt bearbeiten")
+            .navigationTitle(existingItem == nil ? L("Punkt hinzufügen") : L("Punkt bearbeiten"))
             .navigationBarTitleDisplayMode(.inline)
-            .alert("Das hat leider nicht geklappt", isPresented: errorBinding) {
+            .alert(L("Das hat leider nicht geklappt"), isPresented: errorBinding) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text(errorMessage ?? "Gib dem Punkt mindestens einen kurzen Namen.")
+                Text(errorMessage ?? L("Gib dem Punkt mindestens einen kurzen Namen."))
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Abbrechen") { dismiss() }
+                    Button(L("Abbrechen")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(existingItem == nil ? "Speichern" : "Fertig") {
+                    Button(existingItem == nil ? L("Speichern") : L("Fertig")) {
                         saveItem()
                     }
                     .disabled(!draft.canSave)
@@ -608,7 +539,7 @@ private struct ChecklistItemFormView: View {
             )
             dismiss()
         } catch {
-            errorMessage = "Das hat leider nicht geklappt."
+            errorMessage = L("Das hat leider nicht geklappt.")
         }
     }
 }

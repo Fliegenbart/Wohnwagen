@@ -15,6 +15,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check language catalog
+        run: python3 Scripts/check_localizations.py
+
       - name: Show Xcode
         run: xcodebuild -version
 
@@ -28,8 +31,10 @@ jobs:
 
       - name: Test
         run: |
+          simulator_id=$(xcrun simctl list devices available | awk -F '[()]' '/iPhone/ {print $2; exit}')
+          test -n "$simulator_id"
           xcodebuild \
             -project CamperReady.xcodeproj \
             -scheme CamperReady \
-            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
+            -destination "platform=iOS Simulator,id=$simulator_id" \
             test

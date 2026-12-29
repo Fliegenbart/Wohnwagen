@@ -34,6 +34,12 @@ final class ActiveVehicleStore: ObservableObject {
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains(where: { ["-previewTrips", "-previewEmpty"].contains($0) }) {
+            self.defaults = UserDefaults(suiteName: "CamperReady.Preview") ?? defaults
+            return
+        }
+        #endif
         self.defaults = defaults
 
         if let rawID = defaults.string(forKey: Self.storageKey),

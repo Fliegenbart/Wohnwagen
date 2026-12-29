@@ -44,7 +44,7 @@ struct HomeDashboardPresentation: Equatable {
         }
 
         let primaryOpenDimension = snapshot.dimensions
-            .filter { $0.status != .green }
+            .filter { $0.status != .green && $0.metadata.action != .costs }
             .sorted { lhs, rhs in
                 if lhs.status == rhs.status {
                     return lhs.metadata.sortOrder < rhs.metadata.sortOrder
@@ -57,7 +57,7 @@ struct HomeDashboardPresentation: Equatable {
             return HomeDashboardPresentation(
                 focusEyebrow: primaryOpenDimension.title,
                 focusTitle: primaryOpenDimension.summary,
-                focusDetail: primaryOpenDimension.nextAction ?? primaryOpenDimension.reasons.first ?? "Kurz prüfen",
+                focusDetail: primaryOpenDimension.nextAction ?? primaryOpenDimension.reasons.first ?? L("Kurz prüfen"),
                 focusSystemImage: primaryOpenDimension.metadata.systemImage,
                 focusStatus: primaryOpenDimension.status,
                 focusAction: primaryOpenDimension.metadata.action,
@@ -74,15 +74,15 @@ struct HomeDashboardPresentation: Equatable {
             ?? snapshot.dimensions.first
 
         return HomeDashboardPresentation(
-            focusEyebrow: greenConfirmationDimension?.title ?? "Alles bestätigt",
+            focusEyebrow: greenConfirmationDimension?.title ?? L("Alles bestätigt"),
             focusTitle: greenConfirmationDimension?.summary ?? greenDetail(snapshot: snapshot, tripTitle: tripTitle),
-            focusDetail: greenConfirmationDimension?.nextAction ?? "Das ist dein ruhigster Kontrollblick vor der Fahrt.",
+            focusDetail: greenConfirmationDimension?.nextAction ?? L("Das ist dein ruhigster Kontrollblick vor der Fahrt."),
             focusSystemImage: greenConfirmationDimension?.metadata.systemImage ?? "checkmark.circle",
             focusStatus: greenConfirmationDimension?.status ?? .green,
             focusAction: greenConfirmationDimension?.metadata.action,
             primaryAction: HomePrimaryAction(
-                title: "Vor der Fahrt kurz checken",
-                subtitle: "Die Abfahrts-Checkliste bleibt dein letzter ruhiger Kontrollblick.",
+                title: L("Vor der Fahrt kurz checken"),
+                subtitle: L("Die Abfahrts-Checkliste bleibt dein letzter ruhiger Kontrollblick."),
                 systemImage: "checklist",
                 action: .departureChecklist
             ),
@@ -111,28 +111,28 @@ struct HomeDashboardPresentation: Equatable {
     private static func primaryActionDescriptor(for action: ReadinessActionKind?) -> HomePrimaryActionDescriptor {
         switch action {
         case .weight:
-            return HomePrimaryActionDescriptor(title: "Gewicht prüfen", systemImage: "scalemass")
+            return HomePrimaryActionDescriptor(title: L("Gewicht prüfen"), systemImage: "scalemass")
         case .documents:
-            return HomePrimaryActionDescriptor(title: "Dokumente prüfen", systemImage: "doc.text")
+            return HomePrimaryActionDescriptor(title: L("Dokumente prüfen"), systemImage: "doc.text")
         case .maintenance:
-            return HomePrimaryActionDescriptor(title: "Wartung ansehen", systemImage: "wrench.and.screwdriver")
+            return HomePrimaryActionDescriptor(title: L("Wartung ansehen"), systemImage: "wrench.and.screwdriver")
         case .departureChecklist:
-            return HomePrimaryActionDescriptor(title: "Checkliste öffnen", systemImage: "checklist")
+            return HomePrimaryActionDescriptor(title: L("Checkliste öffnen"), systemImage: "checklist")
         case .costs:
-            return HomePrimaryActionDescriptor(title: "Kosten prüfen", systemImage: "eurosign.circle")
+            return HomePrimaryActionDescriptor(title: L("Kosten prüfen"), systemImage: "eurosign.circle")
         case .places:
-            return HomePrimaryActionDescriptor(title: "Orte ansehen", systemImage: "map")
+            return HomePrimaryActionDescriptor(title: L("Orte ansehen"), systemImage: "map")
         case .vehicleProfile:
-            return HomePrimaryActionDescriptor(title: "Garage öffnen", systemImage: "car.circle")
+            return HomePrimaryActionDescriptor(title: L("Garage öffnen"), systemImage: "car.circle")
         case nil:
-            return HomePrimaryActionDescriptor(title: "Jetzt prüfen", systemImage: "checklist")
+            return HomePrimaryActionDescriptor(title: L("Jetzt prüfen"), systemImage: "checklist")
         }
     }
 
     private static func greenDetail(snapshot: DashboardSnapshot, tripTitle: String?) -> String {
         if let tripTitle {
-            return "\(snapshot.vehicleName) ist bereit für \(tripTitle)."
+            return L("%@ ist bereit für %@.", snapshot.vehicleName, tripTitle)
         }
-        return "\(snapshot.vehicleName) ist startklar — alles sieht gut aus."
+        return L("%@ ist startklar — alles sieht gut aus.", snapshot.vehicleName)
     }
 }

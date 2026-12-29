@@ -7,23 +7,25 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		01135D399F975CEA4E554317 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 7ACB6DF5EDF5D0F23BCA124A /* Localizable.xcstrings */; };
 		04098A8A603F57BE24AFDFA7 /* CostsPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F700B4BB1B6A5434537106D8 /* CostsPresentationTests.swift */; };
-		1F2E3D4C5B6A7890ABCDEF12 /* AppLaunchCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C5B6A7890ABCDEF11 /* AppLaunchCopy.swift */; };
-		1F2E3D4C5B6A7890ABCDEF14 /* AppLaunchTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C5B6A7890ABCDEF13 /* AppLaunchTiming.swift */; };
-		1F2E3D4C5B6A7890ABCDEF16 /* AppLaunchSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C5B6A7890ABCDEF15 /* AppLaunchSession.swift */; };
-		2AB3C4D5E6F70123456789AB /* StartscreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB3C4D5E6F70123456789AA /* StartscreenView.swift */; };
-		2AB3C4D5E6F70123456789AD /* AppLaunchContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB3C4D5E6F70123456789AC /* AppLaunchContainerView.swift */; };
-		B1C2D3E4F506123456789ABC /* StartscreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60123456789AB /* StartscreenTests.swift */; };
 		0764BF792F2C55A4837A675C /* WeightEditorService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4E26E078CFA42C6464F876E /* WeightEditorService.swift */; };
 		094C56DB9704A322A5E83C82 /* PlaceNote.swift in Sources */ = {isa = PBXBuildFile; fileRef = B08B2C4994A86155453A90BD /* PlaceNote.swift */; };
 		154840F13400A93704D6C8B3 /* PreviewStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A50E66C575E6602A48111F28 /* PreviewStore.swift */; };
 		1778EC41111A19716A85BE3B /* PassengerLoad.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0816C8B4600A46C8F73C92E0 /* PassengerLoad.swift */; };
 		1868CFF95E0F8AF9BD94C431 /* ActiveVehicleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 070DB27DF9A4CBF5D7DBC166 /* ActiveVehicleStore.swift */; };
 		1DA2330AC7403B44E33BFFE5 /* AttachmentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11596BF20AAD8BF9AADCC988 /* AttachmentStore.swift */; };
+		1F2E3D4C5B6A7890ABCDEF12 /* AppLaunchCopy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C5B6A7890ABCDEF11 /* AppLaunchCopy.swift */; };
+		1F2E3D4C5B6A7890ABCDEF14 /* AppLaunchTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C5B6A7890ABCDEF13 /* AppLaunchTiming.swift */; };
+		1F2E3D4C5B6A7890ABCDEF16 /* AppLaunchSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1F2E3D4C5B6A7890ABCDEF15 /* AppLaunchSession.swift */; };
 		2625F3C21802E93D3863CFF3 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FCEF40AFF897646BC655FB5 /* AppTheme.swift */; };
 		26A1B602D56E4A6BAE6A1001 /* AlpineSurface.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26A1B601D56E4A6BAE6A1001 /* AlpineSurface.swift */; };
+		26CE078AF874F3D9BAAFAA1D /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AA65AB9D92E0A6E80DC21B5 /* Localization.swift */; };
 		29EDC37ED25DB9355A5437E9 /* LogbookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A223E5A2DB886208C8A1DF69 /* LogbookView.swift */; };
+		2AB3C4D5E6F70123456789AB /* StartscreenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB3C4D5E6F70123456789AA /* StartscreenView.swift */; };
+		2AB3C4D5E6F70123456789AD /* AppLaunchContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AB3C4D5E6F70123456789AC /* AppLaunchContainerView.swift */; };
 		315F9CBA8DA5F11EB9C822EA /* DocumentRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25D821CE9A170DF51E35AC11 /* DocumentRecord.swift */; };
+		38B49F5221423F376C069AAB /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1E2EF635D8B6861311D7CD61 /* PrivacyInfo.xcprivacy */; };
 		3E31772264B29C74115E268D /* SampleDataSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80F2C3F0DACDAFE0A5EB0004 /* SampleDataSeeder.swift */; };
 		414123B633FC677CBC89FA29 /* WeightView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B7FB86E835C56F10C6B499A /* WeightView.swift */; };
 		4364C95B1A8B4B6CA1C2D3E4 /* ChecklistPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4364C95A1A8B4B6CA1C2D3E4 /* ChecklistPresentationTests.swift */; };
@@ -41,7 +43,6 @@
 		64BCFB33648A3935E7F29D8A /* FeatureHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64BCFB34648A3935E7F29D8A /* FeatureHeader.swift */; };
 		64BCFB35648A3935E7F29D8A /* RoadSheetHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64BCFB36648A3935E7F29D8A /* RoadSheetHeader.swift */; };
 		64BCFB37648A3935E7F29D8A /* RoadSheetScaffold.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64BCFB38648A3935E7F29D8A /* RoadSheetScaffold.swift */; };
-		B7C3D4E5F60123456789ABCD /* ZipChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C3D4E5F60123456789ABCE /* ZipChrome.swift */; };
 		67E38828AC9EC98A150CD835 /* ChecklistsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00BA5325CA425478B4B66B76 /* ChecklistsView.swift */; };
 		6E2C55748B865DB290DE8CFF /* CostEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F3562945C27A8645EEBDF2E /* CostEntry.swift */; };
 		75B0CC5F26A910D4B7AA3AE9 /* MaintenanceEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CA13573CEB2D95F33B352BE /* MaintenanceEntry.swift */; };
@@ -66,8 +67,10 @@
 		9EEEA3311C8B5591FF9AEA35 /* FirstRunOnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93452A8066C72B47A2D8B805 /* FirstRunOnboardingView.swift */; };
 		9F6FFD514F99753338260A26 /* AppReleaseConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E08ED75ADF7A85DB49AF319 /* AppReleaseConfiguration.swift */; };
 		A656198CCC4134FAC191DDFD /* CamperReadyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E3F5783304AA59A9C313439 /* CamperReadyApp.swift */; };
+		B1C2D3E4F506123456789ABC /* StartscreenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60123456789AB /* StartscreenTests.swift */; };
 		B4E0D77F55A767FDD44E0C30 /* ChecklistItemRecord.swift in Sources */ = {isa = PBXBuildFile; fileRef = 80C10BB06EFD332A4317BC86 /* ChecklistItemRecord.swift */; };
 		B4E79430C5724F32AFC6B2A2 /* AppDataLocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 449043F96A9A510DB8CB8C22 /* AppDataLocator.swift */; };
+		B7C3D4E5F60123456789ABCD /* ZipChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C3D4E5F60123456789ABCE /* ZipChrome.swift */; };
 		B910E37D5866DABC58CEC10D /* AttachmentSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B3E693AFB5B78E96CC75473 /* AttachmentSection.swift */; };
 		BAA48831344E20E2986C293D /* ReadinessEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A98E2C0FEC95CE22DB5E0B1 /* ReadinessEngine.swift */; };
 		BAD43E8262D9B76E43F89E8A /* LogbookPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9EF29A864428BB0840DAC81F /* LogbookPresentationTests.swift */; };
@@ -108,19 +111,20 @@
 		1C0F754B4CD6114C82BC706F /* StatusBadge.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = StatusBadge.swift; path = CamperReady/Shared/UI/StatusBadge.swift; sourceTree = "<group>"; };
 		1E2EF635D8B6861311D7CD61 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xml; name = PrivacyInfo.xcprivacy; path = CamperReady/Support/PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		1E66A38C29962414DBC7A3D5 /* VehicleProfileView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = VehicleProfileView.swift; path = CamperReady/Features/Vehicle/VehicleProfileView.swift; sourceTree = "<group>"; };
+		1F2E3D4C5B6A7890ABCDEF11 /* AppLaunchCopy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppLaunchCopy.swift; path = CamperReady/App/AppLaunchCopy.swift; sourceTree = "<group>"; };
+		1F2E3D4C5B6A7890ABCDEF13 /* AppLaunchTiming.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppLaunchTiming.swift; path = CamperReady/App/AppLaunchTiming.swift; sourceTree = "<group>"; };
+		1F2E3D4C5B6A7890ABCDEF15 /* AppLaunchSession.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppLaunchSession.swift; path = CamperReady/App/AppLaunchSession.swift; sourceTree = "<group>"; };
 		213F688A902A9BB727B57E8D /* App-Release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "App-Release.xcconfig"; path = "CamperReady/Config/App-Release.xcconfig"; sourceTree = "<group>"; };
 		24420C207D1A91E00F7781C4 /* CamperReadyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CamperReadyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		25D821CE9A170DF51E35AC11 /* DocumentRecord.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = DocumentRecord.swift; path = CamperReady/Domain/Models/DocumentRecord.swift; sourceTree = "<group>"; };
 		26A1B601D56E4A6BAE6A1001 /* AlpineSurface.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AlpineSurface.swift; path = CamperReady/Shared/UI/AlpineSurface.swift; sourceTree = "<group>"; };
-		2CA13573CEB2D95F33B352BE /* MaintenanceEntry.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MaintenanceEntry.swift; path = CamperReady/Domain/Models/MaintenanceEntry.swift; sourceTree = "<group>"; };
-		2E08ED75ADF7A85DB49AF319 /* AppReleaseConfiguration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppReleaseConfiguration.swift; path = CamperReady/App/AppReleaseConfiguration.swift; sourceTree = "<group>"; };
-		1F2E3D4C5B6A7890ABCDEF11 /* AppLaunchCopy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppLaunchCopy.swift; path = CamperReady/App/AppLaunchCopy.swift; sourceTree = "<group>"; };
-		1F2E3D4C5B6A7890ABCDEF13 /* AppLaunchTiming.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppLaunchTiming.swift; path = CamperReady/App/AppLaunchTiming.swift; sourceTree = "<group>"; };
-		1F2E3D4C5B6A7890ABCDEF15 /* AppLaunchSession.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppLaunchSession.swift; path = CamperReady/App/AppLaunchSession.swift; sourceTree = "<group>"; };
 		2AB3C4D5E6F70123456789AA /* StartscreenView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = StartscreenView.swift; path = CamperReady/App/StartscreenView.swift; sourceTree = "<group>"; };
 		2AB3C4D5E6F70123456789AC /* AppLaunchContainerView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppLaunchContainerView.swift; path = CamperReady/App/AppLaunchContainerView.swift; sourceTree = "<group>"; };
+		2CA13573CEB2D95F33B352BE /* MaintenanceEntry.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MaintenanceEntry.swift; path = CamperReady/Domain/Models/MaintenanceEntry.swift; sourceTree = "<group>"; };
+		2E08ED75ADF7A85DB49AF319 /* AppReleaseConfiguration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppReleaseConfiguration.swift; path = CamperReady/App/AppReleaseConfiguration.swift; sourceTree = "<group>"; };
 		2E3F5783304AA59A9C313439 /* CamperReadyApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CamperReadyApp.swift; path = CamperReady/App/CamperReadyApp.swift; sourceTree = "<group>"; };
 		3A98E2C0FEC95CE22DB5E0B1 /* ReadinessEngine.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ReadinessEngine.swift; path = CamperReady/Domain/Readiness/ReadinessEngine.swift; sourceTree = "<group>"; };
+		3AA65AB9D92E0A6E80DC21B5 /* Localization.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = Localization.swift; path = CamperReady/App/Localization.swift; sourceTree = "<group>"; };
 		3AD879B637AD776A09BE8614 /* ChecklistTemplateLibrary.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ChecklistTemplateLibrary.swift; path = CamperReady/Services/ChecklistTemplateLibrary.swift; sourceTree = "<group>"; };
 		4364C95A1A8B4B6CA1C2D3E4 /* ChecklistPresentationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ChecklistPresentationTests.swift; path = CamperReadyTests/ChecklistPresentationTests.swift; sourceTree = "<group>"; };
 		4364C95C1A8B4B6CA1C2D3E4 /* ChecklistPresentation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ChecklistPresentation.swift; path = CamperReady/Features/Checklists/ChecklistPresentation.swift; sourceTree = "<group>"; };
@@ -138,17 +142,16 @@
 		64BCFB34648A3935E7F29D8A /* FeatureHeader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FeatureHeader.swift; path = CamperReady/Shared/UI/FeatureHeader.swift; sourceTree = "<group>"; };
 		64BCFB36648A3935E7F29D8A /* RoadSheetHeader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RoadSheetHeader.swift; path = CamperReady/Shared/UI/RoadSheetHeader.swift; sourceTree = "<group>"; };
 		64BCFB38648A3935E7F29D8A /* RoadSheetScaffold.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RoadSheetScaffold.swift; path = CamperReady/Shared/UI/RoadSheetScaffold.swift; sourceTree = "<group>"; };
-		B7C3D4E5F60123456789ABCE /* ZipChrome.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ZipChrome.swift; path = CamperReady/Shared/UI/ZipChrome.swift; sourceTree = "<group>"; };
 		6E0DCCFAA435454628133420 /* ReminderPlanner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ReminderPlanner.swift; path = CamperReady/Services/ReminderPlanner.swift; sourceTree = "<group>"; };
 		6F01469D5E49EE352F500BE9 /* PackingItem.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PackingItem.swift; path = CamperReady/Domain/Models/PackingItem.swift; sourceTree = "<group>"; };
 		78F0A7287C6326B700DBA8EE /* ReadinessDimensionMetadata.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ReadinessDimensionMetadata.swift; path = CamperReady/Domain/Readiness/ReadinessDimensionMetadata.swift; sourceTree = "<group>"; };
 		7A5186C5E35D8FE0D0ADD704 /* SectionCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SectionCard.swift; path = CamperReady/Shared/UI/SectionCard.swift; sourceTree = "<group>"; };
+		7ACB6DF5EDF5D0F23BCA124A /* Localizable.xcstrings */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.json.xcstrings; name = Localizable.xcstrings; path = CamperReady/Resources/Localizable.xcstrings; sourceTree = "<group>"; };
 		7AD2371FD6E4614D678C0F09 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; name = Info.plist; path = CamperReadyTests/Support/Info.plist; sourceTree = "<group>"; };
 		80C10BB06EFD332A4317BC86 /* ChecklistItemRecord.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ChecklistItemRecord.swift; path = CamperReady/Domain/Models/ChecklistItemRecord.swift; sourceTree = "<group>"; };
 		80F2C3F0DACDAFE0A5EB0004 /* SampleDataSeeder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SampleDataSeeder.swift; path = CamperReady/Services/SampleDataSeeder.swift; sourceTree = "<group>"; };
 		824A0BA6C1D94555A8AE1A0D /* WeightPresentationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = WeightPresentationTests.swift; path = CamperReadyTests/WeightPresentationTests.swift; sourceTree = "<group>"; };
 		8573F4A01C4E4B5D8A9F0011 /* SheetHeaderCopyTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SheetHeaderCopyTests.swift; path = CamperReadyTests/SheetHeaderCopyTests.swift; sourceTree = "<group>"; };
-		A1B2C3D4E5F60123456789AB /* StartscreenTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = StartscreenTests.swift; path = CamperReadyTests/StartscreenTests.swift; sourceTree = "<group>"; };
 		8573F4A21C4E4B5D8A9F0011 /* SheetCopy.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SheetCopy.swift; path = CamperReady/Shared/UI/SheetCopy.swift; sourceTree = "<group>"; };
 		87B3B2EC7C6316C30067B17E /* HomeDashboardPresentation.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HomeDashboardPresentation.swift; path = CamperReady/Features/Home/HomeDashboardPresentation.swift; sourceTree = "<group>"; };
 		8A2CF7EFA56E5E875FCF9792 /* MetricCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = MetricCard.swift; path = CamperReady/Shared/UI/MetricCard.swift; sourceTree = "<group>"; };
@@ -162,6 +165,7 @@
 		9921E2EEFB33BCCD7289E143 /* GarageView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GarageView.swift; path = CamperReady/Features/Vehicle/GarageView.swift; sourceTree = "<group>"; };
 		9EF29A864428BB0840DAC81F /* LogbookPresentationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LogbookPresentationTests.swift; path = CamperReadyTests/LogbookPresentationTests.swift; sourceTree = "<group>"; };
 		9FCEF40AFF897646BC655FB5 /* AppTheme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = AppTheme.swift; path = CamperReady/Shared/UI/AppTheme.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F60123456789AB /* StartscreenTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = StartscreenTests.swift; path = CamperReadyTests/StartscreenTests.swift; sourceTree = "<group>"; };
 		A223E5A2DB886208C8A1DF69 /* LogbookView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = LogbookView.swift; path = CamperReady/Features/Logbook/LogbookView.swift; sourceTree = "<group>"; };
 		A467FCC3063957057B9F91DE /* ReadinessEngineTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ReadinessEngineTests.swift; path = CamperReadyTests/ReadinessEngineTests.swift; sourceTree = "<group>"; };
 		A50E66C575E6602A48111F28 /* PreviewStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PreviewStore.swift; path = CamperReady/Services/PreviewStore.swift; sourceTree = "<group>"; };
@@ -169,6 +173,7 @@
 		AE77FD683FC15A4B42887B58 /* CamperReady.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CamperReady.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B08B2C4994A86155453A90BD /* PlaceNote.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = PlaceNote.swift; path = CamperReady/Domain/Models/PlaceNote.swift; sourceTree = "<group>"; };
 		B2D8BFE37C24798D60D096A8 /* ExportService.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ExportService.swift; path = CamperReady/Services/ExportService.swift; sourceTree = "<group>"; };
+		B7C3D4E5F60123456789ABCE /* ZipChrome.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ZipChrome.swift; path = CamperReady/Shared/UI/ZipChrome.swift; sourceTree = "<group>"; };
 		B8430C3CCA5C79A27BA0A5C0 /* Tests-Release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Tests-Release.xcconfig"; path = "CamperReady/Config/Tests-Release.xcconfig"; sourceTree = "<group>"; };
 		C5FBD867AAF5381ED20D7CF3 /* VehicleProfile.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = VehicleProfile.swift; path = CamperReady/Domain/Models/VehicleProfile.swift; sourceTree = "<group>"; };
 		C883E5217C6316D400D34026 /* HomeDashboardPresentationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HomeDashboardPresentationTests.swift; path = CamperReadyTests/HomeDashboardPresentationTests.swift; sourceTree = "<group>"; };
@@ -209,6 +214,7 @@
 			isa = PBXGroup;
 			children = (
 				E3F40B616F3353C004E91E71 /* Assets.xcassets */,
+				7ACB6DF5EDF5D0F23BCA124A /* Localizable.xcstrings */,
 			);
 			name = Resources;
 			sourceTree = "<group>";
@@ -344,6 +350,7 @@
 				2E3F5783304AA59A9C313439 /* CamperReadyApp.swift */,
 				531F500305A46D8BA1E45988 /* RootTabView.swift */,
 				2AB3C4D5E6F70123456789AA /* StartscreenView.swift */,
+				3AA65AB9D92E0A6E80DC21B5 /* Localization.swift */,
 			);
 			name = App;
 			sourceTree = "<group>";
@@ -551,6 +558,9 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				de,
+				fr,
+				nl,
 				Base,
 			);
 			mainGroup = 5527A70B393D95F751E39342;
@@ -570,6 +580,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				7C3E4503CB0B034BE26CAD91 /* Assets.xcassets in Resources */,
+				01135D399F975CEA4E554317 /* Localizable.xcstrings in Resources */,
+				38B49F5221423F376C069AAB /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -650,6 +662,7 @@
 				93B1C8D37C09134E6733011C /* UtilityRow.swift in Sources */,
 				50A5DB6C4E634694F41B936E /* LogbookPresentation.swift in Sources */,
 				9C3070815601C79DC63B94C9 /* CostsPresentation.swift in Sources */,
+				26CE078AF874F3D9BAAFAA1D /* Localization.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -691,7 +704,7 @@
 				BUNDLE_LOADER = "$(BUILT_PRODUCTS_DIR)/CamperReady.app/CamperReady";
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -719,7 +732,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = DBHUULDT59;
 				GENERATE_INFOPLIST_FILE = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -811,7 +824,7 @@
 				BUNDLE_LOADER = "$(BUILT_PRODUCTS_DIR)/CamperReady.app/CamperReady";
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				GENERATE_INFOPLIST_FILE = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -838,7 +851,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = DBHUULDT59;
 				GENERATE_INFOPLIST_FILE = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;

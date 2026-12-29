@@ -16,7 +16,10 @@ struct HomeDashboardView: View {
     @Query(sort: \DocumentRecord.title) private var documents: [DocumentRecord]
     @Query(sort: \CostEntry.date, order: .reverse) private var costs: [CostEntry]
 
-    @State private var hasAppeared = false
+    @Query private var places: [PlaceNote]
+    @State private var editTrip: TripFormContext?
+    @State private var share: ExportFile?
+    @State private var exportFailed = false
 
     var body: some View {
         let vehicle = activeVehicleStore.activeVehicle(in: vehicles)
@@ -40,268 +43,145 @@ struct HomeDashboardView: View {
         let presentation = HomeDashboardPresentation.make(snapshot: snapshot, tripTitle: trip?.title)
 
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 20) {
                 if let vehicle {
-                    FeatureHeader(
-                        eyebrow: "Heute im Cockpit",
-                        title: homeHeadline(for: snapshot),
-                        subtitle: homeSubtitle(vehicle: vehicle, tripTitle: trip?.title, snapshot: snapshot)
-                    )
+                    let journeys = trips.filter { $0.vehicleID == vehicle.id }.sorted { $0.startDate > $1.startDate }
+                    HStack {
+                        Text(L("Reiseübersicht")).font(.system(.title, design: .rounded, weight: .bold))
+                        Spacer()
+                        Menu {
+                            Button(L("Neue Reise")) { editTrip = TripFormContext(trip: nil) }
+                            ForEach(journeys) { journey in
+                                Button {
+                                    editTrip = TripFormContext(trip: journey)
+                                } label: {
+                                    Label(journey.title, systemImage: journey.isActive ? "checkmark.circle.fill" : "calendar")
+                                }
+                            }
+                        } label: {
+                            Image(systemName: "calendar.badge.plus").font(.title3).frame(width: 44, height: 44)
+                        }.accessibilityLabel(L("Reisen verwalten"))
+                    }
+                    Button { editTrip = TripFormContext(trip: trip) } label: {
+                        VStack(spacing: 0) {
+                            landscape
+                            HStack(spacing: 14) {
+                                VStack(alignment: .leading, spacing: 5) {
+                                    Text(trip?.title ?? L("Neue Reise planen")).font(.title2.bold())
+                                    if let trip {
+                                        Text(trip.startDate.formatted(date: .abbreviated, time: .omitted)
+                                             + (trip.endDate.map { " – " + $0.formatted(date: .abbreviated, time: .omitted) } ?? ""))
+                                            .font(.subheadline)
+                                    }
+                                }
+                                Spacer()
+                                Image(systemName: trip == nil ? "plus.circle" : "pencil.circle").font(.title2)
+                            }.padding(18).foregroundStyle(.white).background(AppTheme.petrol)
+                        }
+                        .clipShape(RoundedRectangle(cornerRadius: 24))
+                    }.buttonStyle(.plain)
+                    HStack {
+                        Text(L("Vor der Abfahrt")).font(.title2.bold())
+                        Spacer()
+                        StatusBadge(status: snapshot.overallStatus, text: snapshot.overallStatus.title)
+                    }
+                    if snapshot.overallStatus != .green {
+                        Button { navigation.navigate(for: presentation.primaryAction.action) } label: {
+                            HStack(spacing: 12) {
+                                Image(systemName: presentation.primaryAction.systemImage).font(.title2)
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text(presentation.primaryAction.title).font(.headline)
+                                    Text(presentation.focusDetail).font(.subheadline)
+                                }.fixedSize(horizontal: false, vertical: true)
+                                Spacer()
+                                Image(systemName: "arrow.right")
+                            }
+                            .padding(16).foregroundStyle(AppTheme.ink)
+                            .background(snapshot.overallStatus == .red ? AppTheme.redSoft : AppTheme.sunSoft, in: RoundedRectangle(cornerRadius: 18))
+                        }.buttonStyle(.plain)
+                    }
+                    VStack(spacing: 0) {
+                        ForEach(presentation.overviewRows.filter { $0.action != .costs }) { row in
+                            Button { if let action = row.action { navigation.navigate(for: action) } } label: {
+                                HStack(spacing: 14) {
+                                    Image(systemName: row.systemImage).font(.headline)
+                                        .frame(width: 38, height: 38).foregroundStyle(AppTheme.petrol)
+                                        .background(AppTheme.mintSoft, in: Circle())
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(row.title).font(.headline)
+                                        Text(row.summary).font(.subheadline).foregroundStyle(AppTheme.mutedInk)
+                                    }
+                                    Spacer()
+                                    Image(systemName: row.status == .green ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
+                                        .foregroundStyle(AppTheme.statusColor(row.status))
+                                        .accessibilityLabel(row.status.title)
+                                    Image(systemName: "chevron.right").font(.caption.bold()).foregroundStyle(AppTheme.mutedInk)
+                                }.padding(.vertical, 14).contentShape(Rectangle())
+                            }.buttonStyle(.plain)
+                            if row.action != .departureChecklist { Divider() }
+                        }
+                    }.padding(.horizontal, 16).background(.white, in: RoundedRectangle(cornerRadius: 22))
 
-                    VStack(spacing: 14) {
-                        primaryActionPanel(presentation.primaryAction)
-                        focusPanel(presentation: presentation)
-                        readinessOverviewPanel(presentation: presentation)
+                    Text(L("Nur die erfassten Angaben werden geprüft. Die Übersicht ersetzt weder Wiegen noch eine technische Prüfung."))
+                        .font(.footnote).foregroundStyle(AppTheme.mutedInk)
+                    Menu {
+                        Button(L("Abfahrtsbericht (PDF)")) { export { try ExportService.exportDashboardPDF(snapshot: snapshot) } }
+                        Button(L("Kosten (CSV)")) { export { try ExportService.exportCostsCSV(costs: vehicleCosts) } }
+                        Button(L("Wartung (CSV)")) { export { try ExportService.exportMaintenanceCSV(entries: vehicleMaintenance) } }
+                        Button(L("Fahrzeugdaten ohne Anhänge (JSON)")) {
+                            export {
+                                try ExportService.exportVehicleArchive(vehicle: vehicle, trips: journeys, packingItems: packingItems,
+                                    passengers: passengers, loadSettings: loadSettings, checklists: vehicleChecklists,
+                                    checklistItems: checklistItems, maintenance: vehicleMaintenance, documents: documents,
+                                    places: places, costs: vehicleCosts)
+                            }
+                        }
+                    } label: { Label(L("Daten exportieren"), systemImage: "square.and.arrow.up").font(.headline).frame(minHeight: 44) }
+                    .sheet(item: $editTrip) { context in
+                        TripFormView(vehicle: vehicle, existingTrip: context.trip, allTrips: journeys)
                     }
                 } else {
-                    emptyStateHero
+                    landscape.clipShape(RoundedRectangle(cornerRadius: 24))
+                    Text(L("Dein erster Camper")).font(.largeTitle.bold())
+                    Text(L("Lege ein Fahrzeug an, um eine Reise zu planen und deine Abfahrt zu prüfen."))
+                    Button(L("Camper anlegen")) { createVehicle = true }.buttonStyle(.borderedProminent).controlSize(.large)
                 }
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 44)
-            .padding(.bottom, 28)
-            .opacity(hasAppeared ? 1 : 0.01)
-            .offset(y: hasAppeared ? 0 : 12)
+            }.foregroundStyle(AppTheme.ink)
+                .padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 24)
         }
-        .toolbar(.hidden, for: .navigationBar)
-        .task {
-            guard !hasAppeared else { return }
-            if reduceMotion {
-                hasAppeared = true
-            } else {
-                withAnimation(.easeOut(duration: 0.7)) {
-                    hasAppeared = true
-                }
-            }
+        .sheet(isPresented: $createVehicle) {
+            VehicleProfileView(vehicle: nil) { activeVehicleStore.select($0) }
         }
+        .sheet(item: $share) { file in
+            ShareFileSheet(url: file.url).presentationDetents([.medium, .large])
+        }
+        .alert(L("Export fehlgeschlagen"), isPresented: $exportFailed) { Button("OK") {} }
     }
 
-    private func homeHeadline(for snapshot: DashboardSnapshot) -> String {
-        switch snapshot.overallStatus {
-        case .green:
-            return "Alles klar — gute Fahrt!"
-        case .yellow:
-            return "Noch \(snapshot.openItemsCount) offene Punkte."
-        case .red:
-            return "Noch nicht ganz soweit."
-        }
+    @State private var createVehicle = false
+
+    private var landscape: some View {
+        Color.clear.aspectRatio(1.95, contentMode: .fit)
+            .overlay { Image("Lakeside").resizable().scaledToFill() }.clipped().accessibilityHidden(true)
     }
 
-    private func homeSubtitle(vehicle: VehicleProfile, tripTitle: String?, snapshot: DashboardSnapshot) -> String {
-        let trip = tripTitle ?? snapshot.nextTripTitle
-        return "\(vehicle.name) · \(trip)"
+    private func export(_ generate: () throws -> ExportFile) {
+        do { share = try generate() } catch { exportFailed = true }
+    }
+}
+
+struct ShareFileSheet: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [url], applicationActivities: nil)
     }
 
-    private func primaryActionPanel(_ action: HomePrimaryAction) -> some View {
-        Button {
-            navigation.navigate(for: action.action)
-        } label: {
-            AlpineSurface(role: .focus) {
-                HStack(alignment: .center, spacing: 14) {
-                    Image(systemName: action.systemImage)
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.96))
-                        .frame(width: 40, height: 40)
-                        .background(.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(action.title)
-                            .font(.system(size: 21, weight: .semibold, design: .default))
-                            .foregroundStyle(.white)
-                        Text(action.subtitle)
-                            .font(.footnote.weight(.medium))
-                            .foregroundStyle(.white.opacity(0.78))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-
-                    Spacer()
-
-                    Image(systemName: "arrow.up.forward")
-                        .font(.footnote.weight(.bold))
-                        .foregroundStyle(.white.opacity(0.72))
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .opacity(hasAppeared ? 1 : 0.01)
-        .offset(y: hasAppeared ? 0 : 12)
-    }
-
-    @ViewBuilder
-    private func focusPanel(presentation: HomeDashboardPresentation) -> some View {
-        let content = AlpineSurface(role: .raised) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: presentation.focusSystemImage)
-                        .font(.system(size: 17, weight: .semibold))
-                        .foregroundStyle(AppTheme.statusColor(presentation.focusStatus))
-                        .frame(width: 36, height: 36)
-                        .background(AppTheme.surfaceLow, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(presentation.focusEyebrow)
-                            .font(.caption.weight(.bold))
-                            .textCase(.uppercase)
-                            .tracking(0.8)
-                            .foregroundStyle(AppTheme.mutedInk)
-                        Text(presentation.focusTitle)
-                            .font(.system(size: 25, weight: .semibold, design: .default))
-                            .foregroundStyle(AppTheme.ink)
-                            .lineLimit(3)
-                            .minimumScaleFactor(0.84)
-                    }
-
-                    Spacer()
-
-                    StatusBadge(status: presentation.focusStatus, text: presentation.focusStatus.compactTitle)
-                }
-
-                Text(presentation.focusDetail)
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(AppTheme.mutedInk)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                if presentation.focusAction != nil {
-                    HStack(spacing: 8) {
-                        Text("Zum Bereich")
-                            .font(.footnote.weight(.bold))
-                        Image(systemName: "arrow.up.forward")
-                            .font(.footnote.weight(.bold))
-                    }
-                    .foregroundStyle(AppTheme.statusColor(presentation.focusStatus))
-                }
-            }
-        }
-        .opacity(hasAppeared ? 1 : 0.01)
-        .offset(y: hasAppeared ? 0 : 14)
-
-        if let action = presentation.focusAction {
-            Button {
-                navigation.navigate(for: action)
-            } label: {
-                content
-            }
-            .buttonStyle(.plain)
-        } else {
-            content
-        }
-    }
-
-    private func readinessOverviewPanel(presentation: HomeDashboardPresentation) -> some View {
-        AlpineSurface(role: .section) {
-            VStack(alignment: .leading, spacing: 10) {
-                sectionHeading(
-                    title: "Unterstützende Systeme",
-                    subtitle: "Alles Weitere bleibt hier ruhig erreichbar."
-                )
-
-                VStack(spacing: 0) {
-                    ForEach(Array(presentation.overviewRows.enumerated()), id: \.element.id) { index, row in
-                        if let action = row.action {
-                            Button {
-                                navigation.navigate(for: action)
-                            } label: {
-                                overviewRow(row, showsArrow: true)
-                            }
-                            .buttonStyle(.plain)
-                        } else {
-                            overviewRow(row, showsArrow: false)
-                        }
-
-                        if index != presentation.overviewRows.count - 1 {
-                            Divider()
-                        }
-                    }
-                }
-            }
-        }
-        .opacity(hasAppeared ? 1 : 0.01)
-        .offset(y: hasAppeared ? 0 : 16)
-    }
-
-    private func sectionHeading(title: String, subtitle: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.system(.title3, design: .rounded, weight: .bold))
-                .foregroundStyle(AppTheme.ink)
-            Text(subtitle)
-                .font(.subheadline)
-                .foregroundStyle(AppTheme.mutedInk)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func overviewRow(_ row: HomeOverviewRow, showsArrow: Bool) -> some View {
-        HStack(alignment: .center, spacing: 12) {
-            Image(systemName: row.systemImage)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(AppTheme.statusColor(row.status))
-                .frame(width: 24)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(row.title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(AppTheme.ink)
-                Text(row.summary)
-                    .font(.footnote)
-                    .foregroundStyle(AppTheme.mutedInk)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-
-            Spacer()
-
-            StatusBadge(status: row.status, text: row.status.compactTitle)
-
-            if showsArrow {
-                Image(systemName: "arrow.up.forward")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(AppTheme.statusColor(row.status))
-            }
-        }
-        .padding(.vertical, 10)
-    }
-
-    private var emptyStateHero: some View {
-        AlpineSurface(role: .section) {
-            VStack(alignment: .leading, spacing: 16) {
-                StatusBadge(status: .yellow, text: "Einrichten")
-
-                Text("Noch nicht ganz startklar")
-                    .font(.system(size: 28, weight: .semibold))
-                    .foregroundStyle(AppTheme.ink)
-
-                Text("Leg zuerst deinen Camper an — danach findest du hier vor jeder Fahrt alles Wichtige auf einen Blick.")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(AppTheme.mutedInk)
-
-                Button {
-                    navigation.navigate(for: .vehicleProfile)
-                } label: {
-                    HStack {
-                        Image(systemName: "plus.circle.fill")
-                        Text("Zur Garage")
-                            .fontWeight(.semibold)
-                        Spacer()
-                        Image(systemName: "arrow.right")
-                            .font(.footnote.weight(.bold))
-                    }
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 18)
-                    .padding(.vertical, 16)
-                    .frame(maxWidth: .infinity)
-                    .background(AppTheme.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                }
-                .buttonStyle(.plain)
-            }
-        }
-    }
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
 #Preview {
     NavigationStack {
-        HomeDashboardView()
-            .environmentObject(AppNavigationState())
-            .environmentObject(ActiveVehicleStore())
-    }
-    .modelContainer(PreviewStore.container)
+        HomeDashboardView().environmentObject(AppNavigationState()).environmentObject(ActiveVehicleStore())
+    }.modelContainer(PreviewStore.container)
 }

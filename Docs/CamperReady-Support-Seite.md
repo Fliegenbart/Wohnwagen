@@ -1,3 +1,5 @@
+> Archiv · Aktuelle Angaben stehen im [Release-Status](CamperReady-Release-Status.md).
+
 # CamperReady Support-Seite
 
 Stand: 7. April 2026
@@ -20,9 +22,9 @@ Bei Fragen zu CamperReady erreichst du uns hier:
 Stockmeyerstraße 43  
 20457 Hamburg
 
-E-Mail: `mail@wegener-gmbh.com`
+E-Mail: `mail@davidwegener.de`
 
-Website: `https://www.wegener-gmbh.com`
+Website: `https://fliegenbart.github.io/Wohnwagen/de.html`
 
 ## Wobei wir helfen
 
@@ -49,4 +51,4 @@ Die App ersetzt keine technische Prüfung, keine Wiegung und keine Rechtsberatun
 
 Die Datenschutzhinweise für CamperReady findest du hier:
 
-`https://www.wegener-gmbh.com/datenschutz-camperready`
+`https://fliegenbart.github.io/Wohnwagen/privacy-de.html`

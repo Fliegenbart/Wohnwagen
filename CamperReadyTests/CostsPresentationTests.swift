@@ -10,6 +10,6 @@ final class CostsPresentationTests: XCTestCase {
             annualTotal: 1842
         )
 
-        XCTAssertEqual(presentation.stats.map(\.title), ["Diese Reise", "Pro Nacht", "Pro 100 km", "Dieses Jahr"])
+        XCTAssertEqual(presentation.stats.map(\.title), [L("Diese Reise"), L("Pro Nacht"), L("Pro 100 km"), L("Dieses Jahr")])
     }
 }

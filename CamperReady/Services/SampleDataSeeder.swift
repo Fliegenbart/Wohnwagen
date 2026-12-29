@@ -9,7 +9,7 @@ enum SampleDataSeeder {
         guard existingCount == 0 else { return }
 
         let vehicle = VehicleProfile(
-            name: "WohnWagen Atlas",
+            name: "Atlas",
             vehicleKind: .motorhome,
             brand: "Hymer",
             model: "ML-T 570",
@@ -32,10 +32,10 @@ enum SampleDataSeeder {
 
         let trip = Trip(
             vehicleID: vehicle.id,
-            title: "Bodensee Wochenendtour",
+            title: "Lago Maggiore",
             startDate: Calendar.current.date(byAdding: .day, value: 3, to: .now) ?? .now,
             endDate: Calendar.current.date(byAdding: .day, value: 6, to: .now),
-            destinationSummary: "Lindau und Bregenz",
+            destinationSummary: "Locarno",
             plannedDistanceKm: 420,
             isActive: true,
             notes: "Schnelle Frühlingsrunde mit zwei Fahrrädern."
@@ -104,9 +104,9 @@ enum SampleDataSeeder {
                 date: Calendar.current.date(byAdding: .month, value: -10, to: .now) ?? .now,
                 odometerKm: 41200,
                 category: .inspection,
-                title: "Jahresinspektion",
+                title: MaintenanceCategory.inspection.title,
                 costEUR: 490,
-                notes: "Werkstatt in München.",
+                notes: "München",
                 nextDueDate: Calendar.current.date(byAdding: .day, value: 18, to: .now),
                 nextDueOdometerKm: 61200
             ),
@@ -115,9 +115,9 @@ enum SampleDataSeeder {
                 date: Calendar.current.date(byAdding: .month, value: -14, to: .now) ?? .now,
                 odometerKm: 39800,
                 category: .battery,
-                title: "Aufbaubatterie Check",
+                title: MaintenanceCategory.battery.title,
                 costEUR: 89,
-                notes: "Alles ok.",
+                notes: "✓",
                 nextDueDate: Calendar.current.date(byAdding: .month, value: 10, to: .now)
             ),
             MaintenanceEntry(
@@ -125,9 +125,9 @@ enum SampleDataSeeder {
                 date: Calendar.current.date(byAdding: .month, value: -13, to: .now) ?? .now,
                 odometerKm: 40050,
                 category: .leakTest,
-                title: "Dichtigkeitsprüfung",
+                title: MaintenanceCategory.leakTest.title,
                 costEUR: 145,
-                notes: "Kein Befund.",
+                notes: "✓",
                 nextDueDate: Calendar.current.date(byAdding: .day, value: -7, to: .now)
             )
         ]
@@ -139,7 +139,7 @@ enum SampleDataSeeder {
                 vehicleID: vehicle.id,
                 country: .de,
                 category: .gasInspection,
-                title: "Gasprüfung",
+                title: DocumentCategory.gasInspection.title,
                 validUntil: Calendar.current.date(byAdding: .month, value: -1, to: .now),
                 sourceLabel: "DVFG / Herstellerunterlagen",
                 notes: "Regeln können sich ändern. Bitte lokale Vorgaben prüfen.",
@@ -150,7 +150,7 @@ enum SampleDataSeeder {
                 vehicleID: vehicle.id,
                 country: .de,
                 category: .roadworthiness,
-                title: "HU",
+                title: DocumentCategory.roadworthiness.title,
                 validUntil: Calendar.current.date(byAdding: .day, value: 24, to: .now),
                 sourceLabel: "TÜV Süd",
                 notes: "Fristen nur als persönliche Erinnerung nutzen.",
@@ -161,7 +161,7 @@ enum SampleDataSeeder {
                 vehicleID: vehicle.id,
                 country: .at,
                 category: .toll,
-                title: "Österreich Vignette",
+                title: DocumentCategory.toll.title,
                 validUntil: Calendar.current.date(byAdding: .month, value: 6, to: .now),
                 sourceLabel: "ASFINAG",
                 notes: "Vor Grenzübertritt Zustand prüfen.",
@@ -200,12 +200,12 @@ enum SampleDataSeeder {
         vehicle.places.append(contentsOf: places)
 
         let costs = [
-            CostEntry(vehicleID: vehicle.id, tripID: trip.id, date: Calendar.current.date(byAdding: .day, value: -1, to: .now) ?? .now, category: .fuel, amountEUR: 96, odometerKm: 42000, liters: 52, notes: "Diesel vor Abfahrt"),
-            CostEntry(vehicleID: vehicle.id, tripID: trip.id, date: .now, category: .toll, amountEUR: 9.90, notes: "Maut Österreich"),
-            CostEntry(vehicleID: vehicle.id, tripID: trip.id, date: .now, category: .campsite, amountEUR: 56, nights: 2, notes: "Stellplatz Bodensee"),
-            CostEntry(vehicleID: vehicle.id, tripID: trip.id, date: .now, category: .gas, amountEUR: 24.50, notes: "Gasflasche getauscht"),
-            CostEntry(vehicleID: vehicle.id, date: .now, category: .other, amountEUR: 78, notes: "Versicherung", isRecurringFixedCost: true, recurrence: .monthly),
-            CostEntry(vehicleID: vehicle.id, date: .now, category: .other, amountEUR: 168, notes: "Jahressteuer", isRecurringFixedCost: true, recurrence: .yearly)
+            CostEntry(vehicleID: vehicle.id, tripID: trip.id, date: Calendar.current.date(byAdding: .day, value: -1, to: .now) ?? .now, category: .fuel, amountEUR: 96, odometerKm: 42000, liters: 52, notes: "Diesel"),
+            CostEntry(vehicleID: vehicle.id, tripID: trip.id, date: .now, category: .toll, amountEUR: 9.90, notes: "ASFINAG"),
+            CostEntry(vehicleID: vehicle.id, tripID: trip.id, date: .now, category: .campsite, amountEUR: 56, nights: 2, notes: "Locarno"),
+            CostEntry(vehicleID: vehicle.id, tripID: trip.id, date: .now, category: .gas, amountEUR: 24.50, notes: "11 kg"),
+            CostEntry(vehicleID: vehicle.id, date: .now, category: .other, amountEUR: 78, notes: DocumentCategory.insurance.title, isRecurringFixedCost: true, recurrence: .monthly),
+            CostEntry(vehicleID: vehicle.id, date: .now, category: .other, amountEUR: 168, notes: "2026", isRecurringFixedCost: true, recurrence: .yearly)
         ]
         costs.forEach(context.insert)
         vehicle.costs.append(contentsOf: costs)

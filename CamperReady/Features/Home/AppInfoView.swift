@@ -17,49 +17,53 @@ struct AppInfoView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         FeatureHeader(
-                            eyebrow: "Info",
-                            title: "App & Hinweise",
-                            subtitle: "Version, Erinnerungen, Rechtliches und Kontakt — alles hier."
+                            eyebrow: L("Info"),
+                            title: L("App & Hinweise"),
+                            subtitle: L("Version, Erinnerungen, Rechtliches und Kontakt — alles hier.")
                         )
 
-                        SectionCard(title: "App", subtitle: "Version, Sprache und wer dahintersteckt.") {
+                        SectionCard(title: L("App"), subtitle: L("Version, Sprache und wer dahintersteckt.")) {
                             VStack(alignment: .leading, spacing: 10) {
-                                infoRow(title: "Version", value: AppReleaseConfiguration.appVersionDescription)
-                                infoRow(title: "Speicherort", value: "Lokal auf deinem iPhone")
-                                infoRow(title: "Sprache", value: "Deutsch")
-                                infoRow(title: "Anbieter", value: AppReleaseConfiguration.providerName)
+                                infoRow(title: L("Version"), value: AppReleaseConfiguration.appVersionDescription)
+                                infoRow(title: L("Speicherort"), value: L("Lokal auf deinem iPhone"))
+                                Button {
+                                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                                } label: {
+                                    Label(L("Sprache in iOS ändern"), systemImage: "globe")
+                                }
+                                infoRow(title: L("Anbieter"), value: AppReleaseConfiguration.providerName)
                             }
                         }
 
-                        SectionCard(title: "Erinnerungen", subtitle: "Status und Zugriff auf Mitteilungen.") {
+                        SectionCard(title: L("Erinnerungen"), subtitle: L("Status und Zugriff auf Mitteilungen.")) {
                             VStack(alignment: .leading, spacing: 12) {
-                                infoRow(title: "Status", value: notificationStatusLabel)
+                                infoRow(title: L("Status"), value: notificationStatusLabel)
 
                                 if notificationStatus == .denied {
-                                    Button("Einstellungen öffnen") {
+                                    Button(L("Einstellungen öffnen")) {
                                         if let settingsURL = URL(string: UIApplication.openSettingsURLString) {
                                             openURL(settingsURL)
                                         }
                                     }
                                     .buttonStyle(.bordered)
                                 } else {
-                                    Button(isUpdatingNotifications ? "Wird geprüft …" : reminderActionTitle) {
+                                    Button(isUpdatingNotifications ? L("Wird geprüft …") : reminderActionTitle) {
                                         Task { await updateNotifications() }
                                     }
                                     .buttonStyle(.bordered)
                                     .disabled(isUpdatingNotifications)
                                 }
 
-                                Text("Erinnerungen sind optional — die App funktioniert auch ohne.")
+                                Text(L("Erinnerungen sind optional — die App funktioniert auch ohne."))
                                     .font(.footnote)
                                     .foregroundStyle(AppTheme.mutedInk)
                             }
                         }
 
-                        SectionCard(title: "Rechtliches", subtitle: "Anbieter und Rechtliches.") {
+                        SectionCard(title: L("Rechtliches"), subtitle: L("Anbieter und Rechtliches.")) {
                             VStack(alignment: .leading, spacing: 10) {
-                                infoRow(title: "Anbieter", value: AppReleaseConfiguration.providerName)
-                                infoRow(title: "Adresse", value: AppReleaseConfiguration.providerAddress)
+                                infoRow(title: L("Anbieter"), value: AppReleaseConfiguration.providerName)
+                                infoRow(title: L("Adresse"), value: AppReleaseConfiguration.providerAddress)
 
                                 Text(AppReleaseConfiguration.legalDisclaimer)
                                     .font(.footnote)
@@ -67,12 +71,14 @@ struct AppInfoView: View {
                             }
                         }
 
-                        SectionCard(title: "Links", subtitle: "Support, Datenschutz und mehr.") {
+                        SectionCard(title: L("Links"), subtitle: L("Support, Datenschutz und mehr.")) {
                             VStack(alignment: .leading, spacing: 12) {
-                                configuredLinkRow(title: "Support", url: AppReleaseConfiguration.supportURL)
-                                configuredLinkRow(title: "Datenschutz", url: AppReleaseConfiguration.privacyPolicyURL)
-                                configuredLinkRow(title: "Website", url: AppReleaseConfiguration.marketingURL)
-                                infoRow(title: "Kontakt", value: AppReleaseConfiguration.supportEmail)
+                                Link(L("Support per E-Mail"), destination: URL(string: "mailto:" + AppReleaseConfiguration.supportEmail)!)
+                                Link(L("Datenschutz"), destination: AppReleaseConfiguration.documentationURL(privacy: true)).font(.headline)
+                                Text(L("Fahrzeuge, Reisen und Anhänge werden lokal gespeichert. Die App hat kein Nutzerkonto und kein Werbetracking. Karten laden Inhalte von Apple. Geteilte Dateien können persönliche Daten enthalten. Beim Löschen der App werden die lokalen Daten entfernt. Gerätebackups können Kopien enthalten."))
+                                    .font(.subheadline)
+                                Link(L("Website"), destination: AppReleaseConfiguration.documentationURL())
+                                infoRow(title: L("Kontakt"), value: AppReleaseConfiguration.supportEmail)
                             }
                         }
                     }
@@ -81,11 +87,11 @@ struct AppInfoView: View {
                     .padding(.bottom, 24)
                 }
             }
-            .navigationTitle("Info & Rechtliches")
+            .navigationTitle(L("Info & Rechtliches"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button("Fertig") { dismiss() }
+                    Button(L("Fertig")) { dismiss() }
                 }
             }
             .task {
@@ -107,45 +113,29 @@ struct AppInfoView: View {
         }
     }
 
-    private func configuredLinkRow(title: String, url: URL?) -> some View {
-        HStack(alignment: .top) {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(AppTheme.ink)
-            Spacer()
-            if let url {
-                Link(url.absoluteString, destination: url)
-                    .font(.subheadline)
-                    .multilineTextAlignment(.trailing)
-            } else {
-                Text("Noch nicht hinterlegt")
-                    .font(.subheadline)
-                    .foregroundStyle(AppTheme.mutedInk)
-            }
-        }
-    }
+
 
     private var notificationStatusLabel: String {
         switch notificationStatus {
-        case .notDetermined: "Noch nicht entschieden"
-        case .denied: "Deaktiviert"
-        case .authorized: "Aktiv"
-        case .provisional: "Vorläufig aktiv"
-        case .ephemeral: "Temporär aktiv"
-        @unknown default: "Noch nicht erfasst"
+        case .notDetermined: L("Noch nicht entschieden")
+        case .denied: L("Deaktiviert")
+        case .authorized: L("Aktiv")
+        case .provisional: L("Vorläufig aktiv")
+        case .ephemeral: L("Temporär aktiv")
+        @unknown default: L("Noch nicht erfasst")
         }
     }
 
     private var reminderActionTitle: String {
         switch notificationStatus {
         case .authorized, .provisional, .ephemeral:
-            "Erinnerungen aktualisieren"
+            L("Erinnerungen aktualisieren")
         case .notDetermined:
-            "Erinnerungen aktivieren"
+            L("Erinnerungen aktivieren")
         case .denied:
-            "Einstellungen öffnen"
+            L("Einstellungen öffnen")
         @unknown default:
-            "Erinnerungen prüfen"
+            L("Erinnerungen prüfen")
         }
     }
 
