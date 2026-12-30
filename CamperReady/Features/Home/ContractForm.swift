@@ -5,32 +5,27 @@ import PDFKit
 /// for likely forms. Keep native reading order for paragraphs and column text.
 enum ContractForm {
     private static let words = regex(#"\S+"#)
-    private static let hints = regex(#"Höhe:|Height:|Hauteur *:|Hoogte:|Kautionshöhe|Fahrzeugrückgabe|letzter tag|huurperiode|ramener le véhicule|nombre de km|kilom[ée]trage|d[ée]p[ôo]t de garantie|kilometer inklusiv|return date|drop.off|rückgabeort|inleverdatum"#)
+    private static let hints = regex(#"mietende|miete bis|rückgabe|return|drop.off|terug|eindigt|inlever|kilometer|kaution|waarborg|borgsom|caution|deposit|retour|restitution|hoogte|Höhe:|Height:|Hauteur *:|Hoogte:|Kautionshöhe|Fahrzeugrückgabe|letzter tag|huurperiode|ramener le véhicule|nombre de km|kilom[ée]trage|d[ée]p[ôo]t de garantie|kilometer inklusiv|return date|drop.off|rückgabeort|inleverdatum"#)
 
-    static func rows(on page: PDFPage, text: String) throws -> [String]? {
+    static func rows(on page: PDFPage, text: String) throws -> [ContractLine]? {
         let ns = text as NSString
-        guard ns.length <= 24_000, ns.length == page.numberOfCharacters,
-              hints.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)) != nil else { return nil }
-        typealias Word = (box: CGRect, text: String)
-        var spans: [Word] = []
+        let bounds = page.bounds(for: .cropBox)
+        guard ns.length <= 24_000, ns.length == page.numberOfCharacters, !bounds.isEmpty,
+              hints.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)) != nil ||
+              ContractParser.parse([text]).isEmpty == false else { return nil }
+        var spans: [ContractLine.Cell] = []
         for match in words.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
             try Task.checkCancellation()
             guard let selection = page.selection(for: match.range) else { continue }
             let box = selection.bounds(for: page)
             if !box.isEmpty && box.width.isFinite && box.height.isFinite {
-                spans.append((box, ns.substring(with: match.range)))
+                let rect = CGRect(x: (box.minX - bounds.minX) / bounds.width,
+                                  y: (box.minY - bounds.minY) / bounds.height,
+                                  width: box.width / bounds.width, height: box.height / bounds.height)
+                spans.append(.init(text: ns.substring(with: match.range), box: rect))
             }
         }
-        var rows: [[Word]] = []
-        for span in spans.sorted(by: { $0.box.midY > $1.box.midY }) {
-            if let last = rows.last?.first?.box,
-               abs(last.midY - span.box.midY) < max(last.height, span.box.height) * 0.49 {
-                rows[rows.count - 1].append(span)
-            } else { rows.append([span]) }
-        }
-        return rows.map { row in
-            row.sorted { $0.box.minX < $1.box.minX }.map(\.text).joined(separator: " ")
-        }
+        return ContractLine.group(spans, pdf: true)
     }
 
     private static func regex(_ pattern: String) -> NSRegularExpression {

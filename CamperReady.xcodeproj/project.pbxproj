@@ -50,6 +50,8 @@
 		EF6DF0ED89B911BC0CE453E2 /* CampHandbook.swift in Sources */ = {isa = PBXBuildFile; fileRef = DBDA0764AFF6E58A4666BF39 /* CampHandbook.swift */; };
 		5AA423152716C2191975FE85 /* ContractScanView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DDCD2B9DBCAB8FC94D4B023C /* ContractScanView.swift */; };
 		1CC5254DDDE45163433DEA43 /* ContractForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39111AB04C17EE6A3007EC52 /* ContractForm.swift */; };
+		974DDB64A92B4A28A47F9319 /* ContractLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = D45600117D1B4815BCE09C6E /* ContractLayout.swift */; };
+		8A23AB7B4B6A4D5286181844 /* ContractIntelligence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41CC3EBEE2174640A71B90AC /* ContractIntelligence.swift */; };
 		DC4C9BF87D053DE12390E915 /* ContractReader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29FD99C15D8DA008BFB691E4 /* ContractReader.swift */; };
 		64BCFB32648A3935E7F29D8A /* ExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D8BFE37C24798D60D096A8 /* ExportService.swift */; };
 		64BCFB33648A3935E7F29D8A /* FeatureHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64BCFB34648A3935E7F29D8A /* FeatureHeader.swift */; };
@@ -167,6 +169,8 @@
 		DBDA0764AFF6E58A4666BF39 /* CampHandbook.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CampHandbook.swift; path = CamperReady/Features/Home/CampHandbook.swift; sourceTree = "<group>"; };
 		DDCD2B9DBCAB8FC94D4B023C /* ContractScanView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ContractScanView.swift; path = CamperReady/Features/Home/ContractScanView.swift; sourceTree = "<group>"; };
 		39111AB04C17EE6A3007EC52 /* ContractForm.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ContractForm.swift; path = CamperReady/Features/Home/ContractForm.swift; sourceTree = "<group>"; };
+		D45600117D1B4815BCE09C6E /* ContractLayout.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ContractLayout.swift; path = CamperReady/Features/Home/ContractLayout.swift; sourceTree = "<group>"; };
+		41CC3EBEE2174640A71B90AC /* ContractIntelligence.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ContractIntelligence.swift; path = CamperReady/Features/Home/ContractIntelligence.swift; sourceTree = "<group>"; };
 		29FD99C15D8DA008BFB691E4 /* ContractReader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = ContractReader.swift; path = CamperReady/Features/Home/ContractReader.swift; sourceTree = "<group>"; };
 		619D4F00AE83955BBF44CC0B /* App-Debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "App-Debug.xcconfig"; path = "CamperReady/Config/App-Debug.xcconfig"; sourceTree = "<group>"; };
 		64BCFB34648A3935E7F29D8A /* FeatureHeader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FeatureHeader.swift; path = CamperReady/Shared/UI/FeatureHeader.swift; sourceTree = "<group>"; };
@@ -360,6 +364,8 @@
 				DBDA0764AFF6E58A4666BF39 /* CampHandbook.swift */,
 				DDCD2B9DBCAB8FC94D4B023C /* ContractScanView.swift */,
 				39111AB04C17EE6A3007EC52 /* ContractForm.swift */,
+				D45600117D1B4815BCE09C6E /* ContractLayout.swift */,
+				41CC3EBEE2174640A71B90AC /* ContractIntelligence.swift */,
 				29FD99C15D8DA008BFB691E4 /* ContractReader.swift */,
 			);
 			name = Home;
@@ -703,6 +709,8 @@
 				EF6DF0ED89B911BC0CE453E2 /* CampHandbook.swift in Sources */,
 				5AA423152716C2191975FE85 /* ContractScanView.swift in Sources */,
 				1CC5254DDDE45163433DEA43 /* ContractForm.swift in Sources */,
+				974DDB64A92B4A28A47F9319 /* ContractLayout.swift in Sources */,
+				8A23AB7B4B6A4D5286181844 /* ContractIntelligence.swift in Sources */,
 				DC4C9BF87D053DE12390E915 /* ContractReader.swift in Sources */,
 				29EDC37ED25DB9355A5437E9 /* LogbookView.swift in Sources */,
 				E04F13DC65C9B8E8EC338DA2 /* GarageView.swift in Sources */,

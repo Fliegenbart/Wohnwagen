@@ -345,3 +345,90 @@ extension ContractReaderTests {
     }
 }
 #endif
+
+#if targetEnvironment(simulator) && SCANNER_EVALUATION
+// Local fixtures only. Do not copy document text, crops or customer data to the repository.
+extension ContractReaderTests {
+    func testScannerEvaluation() async throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let folder = root.appendingPathComponent(".build/scanner")
+        let input = folder.appendingPathComponent("cases")
+        let logs = folder.appendingPathComponent("logs")
+        try FileManager.default.createDirectory(at: logs, withIntermediateDirectories: true)
+        let files = try FileManager.default.contentsOfDirectory(atPath: input.path)
+            .filter { $0.hasSuffix(".pdf") || $0.hasSuffix(".jpg") }.sorted()
+        XCTAssertFalse(files.isEmpty)
+        for file in files {
+            let url = input.appendingPathComponent(file)
+            let pages: [ContractPage]
+            if file.hasSuffix(".pdf") { pages = try await ContractReader.file(url) }
+            else { pages = try await ContractReader.photo(Data(contentsOf: url)) }
+            let items = await ContractReader.suggestions(in: pages)
+            let proposals = items.map { item -> [String:Any] in
+                ["key": item.field.rawValue, "value": item.value, "page": item.page, "ml": item.inferred,
+                 "review": item.needsReview, "crop": item.preview != nil]
+            }
+            let record: [String:Any] = ["file":file, "items": proposals, "text": pages.map(\.text)]
+            try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted,.sortedKeys])
+                .write(to: logs.appendingPathComponent(file+".json"),options:.atomic)
+            print("SCANNED", file, items.count)
+            XCTAssertTrue(items.allSatisfy { $0.preview != nil })
+        }
+    }
+}
+#endif
+
+extension ContractReaderTests {
+    func testLocalModelSeparatesPickupAndReturn() {
+        XCTAssertEqual(ContractIntelligence.predict("Datum der Fahrzeugrückgabe"), .end)
+        XCTAssertEqual(ContractIntelligence.predict("Fahrzeugübernahme"), .start)
+        XCTAssertEqual(ContractIntelligence.predict("booking deposit"), .other)
+        XCTAssertNil(ContractIntelligence.predict("XYZ"))
+        let pages = ["Miete ab 01.04.2028 Uhrzeit 15:00\nMiete bis Datum 08.04.2028 Uhrzeit 09:45",
+                     "En eindigt op 12-09-2028 om 17.00 uur",
+                     "Le client s’engage à ramener le véhicule le 19.09.2028 10h15",
+                     "Hire ends 04/10/2028 11:15"]
+        let items = ContractParser.parse(pages)
+        XCTAssertEqual(items.map(\.value), ["08.04.2028 09:45", "12-09-2028 17.00", "19.09.2028 10h15", "04/10/2028 11:15"])
+        XCTAssertTrue(items.allSatisfy(\.inferred))
+    }
+
+    func testNoTransferFromWrongColumnOrInvalidDate() {
+        for line in ["Miete bis 31.02.2029 08:15", "Hire ends 22/06/2029 08:00 or 10:00",
+                     "Rückzahlung der Kaution 75 CHF", "Mietbeginn 08.03.2028 14:30",
+                     "Kaution pro Tag 18 €", "Booking deposit £175", "Extras CHF 75",
+                     "Ohne Mietkaution 490 EUR", "Rückgabe der Kaution 15.04.2028"] {
+            XCTAssertTrue(ContractParser.parse([line]).isEmpty, line)
+        }
+        let page = ContractPage("Fahrzeugübernahme 10.02.2028\nFahrzeugrückgabe 14:00\n15.02.2028\n09:45", verifiedDeposits: [])
+        XCTAssertTrue(ContractParser.parse([page]).isEmpty)
+    }
+
+    func testRecognizedDatesRequireSecondPhotoReading() {
+        var page = ContractPage("Rückgabe 24.05.2027 10:00", verifiedDeposits: [])
+        page.verifiedReturns = ["24.05.2027 16:00"]
+        XCTAssertTrue(ContractParser.parse([page]).isEmpty)
+        page.verifiedReturns = ["24.05.2027 10:00"]
+        XCTAssertEqual(ContractParser.parse([page]).first?.value, "24.05.2027 10:00")
+    }
+
+    @MainActor
+    func testReviewIncludesCroppedOriginalAndFlagsConflicts() async throws {
+        let pdf = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 420, height: 640)).pdfData { context in
+            for value in ["850", "950"] {
+                context.beginPage()
+                ("Kaution: \(value) EUR" as NSString).draw(at: CGPoint(x: 12, y: 140),
+                                                            withAttributes: [.font: UIFont.systemFont(ofSize: 16)])
+            }
+        }
+        let pages = try ContractReader.pdf(pdf)
+        let items = await ContractReader.suggestions(in: pages)
+        XCTAssertEqual(items.count, 2)
+        XCTAssertTrue(items.allSatisfy(\.needsReview))
+        for item in items {
+            let image = try XCTUnwrap(UIImage(data: XCTUnwrap(item.preview)))
+            XCTAssertLessThan(image.size.height, image.size.width)
+        }
+        XCTAssertFalse(ContractReview(options: items).canSave)
+    }
+}

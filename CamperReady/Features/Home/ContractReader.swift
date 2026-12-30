@@ -53,10 +53,17 @@ struct ContractSuggestion: Identifiable {
     let page: Int
     let evidence: String
     var value: String
+    var inferred = false
+    var fromPhoto = false
+    var needsReview = false
+    var preview: Data?
     var id: String { field.rawValue + "-" + String(page) + "-" + evidence }
 }
 
 struct ContractPage {
+    var layout: [ContractLine] = []
+    var source: ContractSource?
+    var verifiedReturns: Set<String>?
     let text: String
     let visualRows: [String]?
     // nil denotes native PDF text. For OCR, only amounts repeated in a second reading qualify.
@@ -87,7 +94,7 @@ enum ContractParser {
         #"\b(?:"# + ContractField.deposit.labelPattern + #")\b\)? *(?:(?:in höhe von|beträgt|von|of|is|de|van|bedraagt|s’élève à|ist|amounts to|est de) *)?[:=–-]? *("# + amount + #")"#
     )
     private static let ambiguousPrice = regex(#"^(?: *[(,]? *(?:bzw\.|reduziert|alternativ|wahlweise|reduced|réduit|verlaagd|abzüglich)| *[/+]| *(?:bis|oder|or|ou|of|per|pro|par|je)\b| *(?:to|à|[-–]) *[€£$\d]| *(?:to|à) *(?:EUR|GBP|CHF|USD) *\d| *\d+ *[€£$])"#)
-    private static let negation = regex(#"\b(?:keine?|keinen|ohne|nicht|no|not|without|geen|niet|sans|pas de|aucune?) *(?:eine? |a |de |een )?$"#)
+    private static let negation = regex(#"\b(?:(?:rückzahlung|rückgabe|erstattung) der|refund of|return of|keine?|keinen|ohne|nicht|no|not|without|geen|niet|sans|pas de|aucune?) *(?:eine? |a |de |een )?$"#)
     private static let zeroFraction = regex(#"[.,](?:00|[-–]{1,2})(?!\d)"#)
 
     private static let allowance = #"\d{1,6} *(?:km|kilometers?|miles?)\b(?: *(?:/|je |pro |per |par |a ) *(?:miettag|tag|woche|day|week|jour|semaine|dag)\b)?"#
@@ -128,9 +135,21 @@ enum ContractParser {
             let lines = input.text.prefix(100_000).split(whereSeparator: \.isNewline).map {
                 $0.split(whereSeparator: \.isWhitespace).joined(separator: " ")
             }
+            var inferred = false
             func add(_ field: ContractField, _ value: String, _ evidence: String) {
                 guard result.count < 80, !value.isEmpty, value.count <= 120 else { return }
+                let value = field == .returnTime ? value.trimmingCharacters(in: CharacterSet(charactersIn: "_ ")) : value
                 var key = value.lowercased()
+                if field == .returnTime {
+                    if value.isEmpty { return }
+                    if evidence.range(of: #"(?i)(?:rückgabe (?:der )?kaution|return of (?:the )?deposit|rückzahlung|kilometerstand|mileage on return)"#, options: .regularExpression) != nil { return }
+                    if value.range(of: #"\d{1,2}[./-]\d{1,2}[./-]20\d\d"#, options: .regularExpression) != nil,
+                       !ContractIntelligence.validDate(in: value) { return }
+                    if let verified = input.verifiedReturns, !verified.contains(key) { return }
+                    if input.verifiedDeposits != nil && !ContractIntelligence.validDate(in: value),
+                       value.range(of: #"^\s*\d{1,2}[:h.]\d{2}\s*(?:uhr|uur|am|pm)?\s*$"#, options: [.regularExpression,.caseInsensitive]) != nil,
+                       input.text.range(of: #"(?i)übernahme|abholung|pick.up|hire from|collection|départ|afhalen"#, options: .regularExpression) != nil { return }
+                }
                 if field == .deposit {
                     key = depositKey(value)
                     if let verified = input.verifiedDeposits {
@@ -144,7 +163,8 @@ enum ContractParser {
                     }
                 }
                 guard seen.insert(field.rawValue + ":" + key).inserted else { return }
-                result.append(ContractSuggestion(field: field, page: page + 1, evidence: evidence, value: value))
+                result.append(ContractSuggestion(field: field, page: page + 1, evidence: evidence, value: value,
+                                                 inferred: inferred, fromPhoto: input.verifiedDeposits != nil))
             }
 
             ContractForm.read(input.visualRows ?? lines, add: add)
@@ -212,6 +232,10 @@ enum ContractParser {
                     add(field, String(joined[capture]), NSMaxRange(match.range) > range.length ? evidence : line)
                 }
             }
+            inferred = true
+            let present = Set(result.filter { $0.page == page + 1 }.map(\.field))
+            ContractIntelligence.candidates(input.visualRows ?? lines, layout: input.layout,
+                                            missing: Set(ContractField.allCases).subtracting(present), add: add)
         }
         return result
     }
@@ -262,7 +286,10 @@ enum ContractReader {
                 let text = textPages[pageIndex]
                 // Dense digital pages need no OCR. A sparse header may sit above a scanned form.
                 if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    let digital = ContractPage(text, visualRows: try ContractForm.rows(on: page, text: text))
+                    let layout = try ContractForm.rows(on: page, text: text)
+                    var digital = ContractPage(text, visualRows: layout?.map(\.text))
+                    digital.layout = layout ?? []
+                    digital.source = .pdf(data, pageIndex)
                     if text.utf8.count >= 800 || extraOCR == 0 || !ContractParser.parse([digital]).isEmpty { return digital }
                     extraOCR -= 1
                 }
@@ -272,7 +299,10 @@ enum ContractReader {
                 let size = CGSize(width: rect.width * scale, height: rect.height * scale)
                 guard let image = page.thumbnail(of: size, for: .cropBox).cgImage else { throw Failure.unreadable }
                 let recognized = try recognize(image)
-                return recognized.text.isEmpty ? ContractPage(text) : recognized
+                if !recognized.text.isEmpty { return recognized }
+                var fallback = ContractPage(text)
+                fallback.source = .pdf(data, pageIndex)
+                return fallback
             }
         }
     }
@@ -283,7 +313,7 @@ enum ContractReader {
             try Task.checkCancellation()
             return try autoreleasepool {
                 guard let data = scan.imageOfPage(at: index).jpegData(compressionQuality: 0.94) else { throw Failure.unreadable }
-                return try readImage(data)
+                return try readImage(data, correct: false)
             }
         }
     }
@@ -293,45 +323,73 @@ enum ContractReader {
         return [try readImage(data)]
     }
 
-    private static func readImage(_ data: Data) throws -> ContractPage {
+    private static func readImage(_ data: Data, correct: Bool = true) throws -> ContractPage {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
               let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
                 kCGImageSourceCreateThumbnailFromImageAlways: true,
                 kCGImageSourceCreateThumbnailWithTransform: true,
                 kCGImageSourceThumbnailMaxPixelSize: 2600
               ] as CFDictionary) else { throw Failure.unreadable }
-        return try recognize(image)
+        return try recognize(correct ? ContractImage.corrected(image) : image)
     }
 
     static func suggestions(in pages: [ContractPage]) async -> [ContractSuggestion] {
-        ContractParser.parse(pages)
+        var items = ContractParser.parse(pages)
+        let counts = Dictionary(grouping: items, by: \.field).mapValues(\.count)
+        for (page, input) in pages.enumerated() {
+            if Task.isCancelled { return [] }
+            let indices = items.indices.filter { items[$0].page == page + 1 }
+            guard !indices.isEmpty else { continue }
+            autoreleasepool {
+                let image = input.source?.image()
+                for index in indices {
+                    let item = items[index]
+                    if let image {
+                        items[index].preview = ContractSource.preview(image, rows: input.layout, item: item)
+                    }
+                    items[index].needsReview = item.fromPhoto || item.inferred || counts[item.field,default: 0] > 1 ||
+                        items[index].preview == nil || input.layout.isEmpty
+                }
+            }
+        }
+        return items
     }
 
     private static func recognize(_ image: CGImage) throws -> ContractPage {
-        let text = try readText(image)
-        guard ContractParser.parse([text]).contains(where: { $0.field == .deposit }) else {
-            return ContractPage(text, verifiedDeposits: [])
+        let rows = try readText(image)
+        let text = rows.map(\.text).joined(separator: "\n")
+        var first = ContractPage(text)
+        first.layout = rows
+        let fields = Set(ContractParser.parse([first]).map(\.field))
+        var verified = Set<String>(), times = Set<String>()
+        if fields.contains(.deposit) || fields.contains(.returnTime) {
+            try Task.checkCancellation()
+            let width = max(1, image.width * 4 / 5)
+            let height = max(1, image.height * 4 / 5)
+            if let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
+                                       bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+                                       bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) {
+                context.interpolationQuality = .high
+                context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+                if let alternate = context.makeImage(), let otherRows = try? readText(alternate) {
+                    var second = ContractPage(otherRows.map(\.text).joined(separator: "\n"))
+                    second.layout = otherRows
+                    for item in ContractParser.parse([second]) {
+                        if item.field == .deposit { verified.insert(ContractParser.depositKey(item.value)) }
+                        if item.field == .returnTime { times.insert(item.value.lowercased()) }
+                    }
+                }
+            }
         }
-        // Vision can confuse £, € and $. Check the same page at a second resolution.
-        // An unreadable second pass must not discard non-monetary fields.
         try Task.checkCancellation()
-        let width = max(1, image.width * 4 / 5)
-        let height = max(1, image.height * 4 / 5)
-        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
-                                      bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
-                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else {
-            return ContractPage(text, verifiedDeposits: [])
-        }
-        context.interpolationQuality = .high
-        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-        let alternate = context.makeImage().flatMap { try? readText($0) } ?? ""
-        try Task.checkCancellation()
-        let keys = ContractParser.parse([alternate]).filter { $0.field == .deposit }
-            .map { ContractParser.depositKey($0.value) }
-        return ContractPage(text, verifiedDeposits: Set(keys))
+        var page = ContractPage(text, verifiedDeposits: verified)
+        page.verifiedReturns = times
+        page.layout = rows
+        if let data = UIImage(cgImage: image).jpegData(compressionQuality: 0.78) { page.source = .photo(data) }
+        return page
     }
 
-    private static func readText(_ image: CGImage) throws -> String {
+    private static func readText(_ image: CGImage) throws -> [ContractLine] {
         try Task.checkCancellation()
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
@@ -340,17 +398,6 @@ enum ContractReader {
         request.automaticallyDetectsLanguage = true
         try VNImageRequestHandler(cgImage: image).perform([request])
         try Task.checkCancellation()
-        // Vision can split a table row into separate label and value observations.
-        var rows: [[VNRecognizedTextObservation]] = []
-        for box in (request.results ?? []).sorted(by: { $0.boundingBox.midY > $1.boundingBox.midY }) {
-            if let last = rows.last?.first?.boundingBox,
-               abs(last.midY - box.boundingBox.midY) < min(last.height, box.boundingBox.height) * 0.5 {
-                rows[rows.count - 1].append(box)
-            } else { rows.append([box]) }
-        }
-        return rows.map { row in
-            row.sorted { $0.boundingBox.minX < $1.boundingBox.minX }
-                .compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
-        }.joined(separator: "\n")
+        return ContractImage.lines(request.results ?? [])
     }
 }

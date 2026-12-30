@@ -40,3 +40,11 @@ Die Zeichnungen dienen der Orientierung. Einweisung und Handbuch des konkreten F
 2. Echtes anonymisiertes Vertragslayout in jeder Sprache gegen die Vorschläge prüfen. Nicht ausgewählte Felder dürfen sich nach erneutem Start nicht ändern.
 3. Ein bestehendes Profil mit Mietnotizen auf den neuen Build aktualisieren, Reise wechseln und die Trennung von Mietnotizen, Planung und Beladung prüfen.
 4. Eine Person ohne Campingerfahrung ohne Einweisung die Rückgabe finden und die Bedienhilfe für die Toilette aufrufen lassen.
+
+## Lokale Zuordnung und Prüfung
+
+Importierte Fotos werden auf einen schräg aufgenommenen Dokumentrand geprüft und bei ausreichend deutlicher Erkennung perspektivisch korrigiert. Die Dokumentenkamera liefert bereits korrigierte Seiten. Die Zeilenerkennung berücksichtigt zusätzlich die Neigung der Schrift. Für Kaution und Rückgabetermin müssen sich bei Fotos zwei Lesungen in unterschiedlichen Auflösungen decken. Wiederholte systematische Lesefehler sind weiterhin möglich.
+
+Für fehlende Felder ordnet ein kleiner lokaler Klassifikator Beschriftungen über ähnliche Zeichenfolgen aus vier Sprachen zu. Er unterscheidet beispielsweise Abholung, Rückgabe und Kaution. Er verwendet feste Trainingsbeispiele und lernt keine privaten Mietverträge. Ein Vorschlag muss zusätzlich die Formatprüfung bestehen. Einzelheiten und der [reproduzierbare Vergleich](../Scripts/ScannerBenchmark/README.md) stehen bei den Testskripten.
+
+Der Bildausschnitt lässt sich über **Original vergrößern** prüfen. Wenn die Fundstelle nicht zuverlässig lokalisiert werden kann, erscheint gegebenenfalls die ganze Seite. Fotos, vom Modell zugeordnete Felder und widersprüchliche Angaben erhalten einen Prüfhinweis. Nach jeder Änderung muss der Wert erneut ausgewählt werden. Über **Angabe von Hand ergänzen** lassen sich offene Felder auch ohne Treffer eintragen. Vorschaubilder und Lesetexte bleiben nur für die Prüfung im Arbeitsspeicher.

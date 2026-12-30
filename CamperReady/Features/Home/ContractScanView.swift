@@ -61,6 +61,7 @@ struct ContractScanView: View {
     @State private var message: String?
     @State private var task: Task<Void, Never>?
     @State private var failed = false
+    @State private var enlarged: ContractSuggestion?
 
     var body: some View {
         NavigationStack {
@@ -118,6 +119,11 @@ struct ContractScanView: View {
                     }
                 }.ignoresSafeArea()
             }
+            .sheet(item: $enlarged) { item in
+                if let data = item.preview, let image = UIImage(data: data) {
+                    ContractDetail(image: image, page: item.page)
+                }
+            }
             .alert(L("Speichern fehlgeschlagen"), isPresented: $failed) { Button("OK") {} }
         }
         .tint(AppTheme.petrol)
@@ -133,6 +139,8 @@ struct ContractScanView: View {
                     .font(.subheadline)
             }
             Section {
+                Label(L("Lokale KI ordnet Vertragsfelder zu. Prüfe jeden Vorschlag am Original."), systemImage: "text.viewfinder")
+                    .font(.subheadline)
                 if VNDocumentCameraViewController.isSupported && AVCaptureDevice.default(for: .video) != nil {
                     Button {
                         task = Task {
@@ -155,6 +163,7 @@ struct ContractScanView: View {
                 Text(L("PDFs bis 60 Seiten, davon höchstens 12 gescannt. Kamera bis 12 Seiten. Dateien bis 25 MB. iCloud-Dateien müssen eventuell geladen werden."))
             }
             if let message { Text(message).foregroundStyle(AppTheme.red) }
+            manual
             Section {
                 Button {
                     example = true
@@ -176,18 +185,60 @@ struct ContractScanView: View {
             }
             ForEach($review.options) { $option in
                 Section {
-                    Toggle(option.field.title, isOn: Binding(get: { review.chosen[option.field] == option.id },
-                        set: { review.choose(option, enabled: $0) })).font(.headline)
+                    Text(option.field.title).font(.headline)
+                    if option.page > 0 && !example {
+                        if option.needsReview {
+                            Label(L("Unsicher – bitte im Original prüfen"), systemImage: "exclamationmark.triangle.fill")
+                                .font(.subheadline.bold()).foregroundStyle(AppTheme.red)
+                        }
+                        if option.inferred {
+                            Label(L("Mit lokaler KI zugeordnet"), systemImage: "cpu").font(.caption)
+                        }
+                        if let data = option.preview, let image = UIImage(data: data) {
+                            Button { enlarged = option } label: {
+                                VStack(alignment: .leading) {
+                                    Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 180)
+                                    Label(L("Original vergrößern"), systemImage: "plus.magnifyingglass").font(.caption)
+                                }
+                            }.buttonStyle(.borderless)
+                        }
+                    }
                     TextField(option.field.title, text: $option.value, axis: .vertical)
                         .textFieldStyle(.roundedBorder)
+                        .onChange(of: option.value) { _, _ in
+                            if review.chosen[option.field] == option.id { review.choose(option, enabled: false) }
+                        }
                     if !guide.detail(option.field).isEmpty {
                         Text(L("Bisher: %@", guide.detail(option.field))).font(.footnote.bold())
                     }
-                    Text(L("Seite %@", option.page) + " · " + option.evidence)
-                        .font(.footnote).foregroundStyle(AppTheme.mutedInk)
+                    if option.page > 0 {
+                        Text(L("Seite %@", option.page) + " · " + option.evidence)
+                            .font(.footnote).foregroundStyle(AppTheme.mutedInk)
+                    }
+                    Toggle(L("Geprüft und übernehmen"), isOn: Binding(get: { review.chosen[option.field] == option.id },
+                        set: { review.choose(option, enabled: $0) }))
+                        .disabled(option.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
+            if !example { manual }
             Button(L("Anderes Dokument wählen"), action: reset)
+        }
+    }
+
+    private var manual: some View {
+        let missing = ContractField.allCases.filter { field in !review.options.contains { $0.field == field } }
+        return Section {
+            if !missing.isEmpty {
+                Menu {
+                    ForEach(missing) { field in
+                        Button(field.title) {
+                            review.options.append(ContractSuggestion(field: field, page: 0, evidence: "", value: ""))
+                        }
+                    }
+                } label: {
+                    Label(L("Angabe von Hand ergänzen"), systemImage: "square.and.pencil")
+                }
+            }
         }
     }
 
@@ -239,6 +290,36 @@ private struct DocumentCamera: UIViewControllerRepresentable {
         }
         func documentCameraViewController(_ controller: VNDocumentCameraViewController, didFailWithError error: Error) {
             completion(.failure(error))
+        }
+    }
+}
+
+
+private struct ContractDetail: View {
+    let image: UIImage
+    let page: Int
+    @Environment(\.dismiss) private var dismiss
+    @State private var scale = 1.0
+
+    var body: some View {
+        NavigationStack {
+            GeometryReader { proxy in
+                ScrollView([.horizontal, .vertical]) {
+                    Image(uiImage: image).resizable().scaledToFit()
+                        .frame(width: proxy.size.width * scale)
+                        .frame(minHeight: proxy.size.height)
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                HStack {
+                    Image(systemName: "minus.magnifyingglass")
+                    Slider(value: $scale, in: 1...5).accessibilityLabel(L("Original vergrößern"))
+                    Image(systemName: "plus.magnifyingglass")
+                }.padding().background(.bar)
+            }
+            .navigationTitle(L("Seite %@", page))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button(L("Schließen")) { dismiss() } }
         }
     }
 }

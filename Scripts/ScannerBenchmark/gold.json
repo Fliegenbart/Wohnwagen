@@ -1,0 +1,9 @@
+{
+ "mk":[1,"MK-Reisemobile","DE",{"returnTime":"17.08.2029 09:20","deposit":"1000 EUR"}],
+ "ober":[4,"Wohnmobilvermietung Martin","DE",{"returnTime":"29.06.2029 bis 10:00 Uhr"}],
+ "yes":[2,"Yescapa-Muster bei Locacamper 94","FR",{"returnTime":"10h45","returnPlace":"18 rue Exemple, Lyon","deposit":"1650 EUR"}],
+ "info":[2,"Mobiverhuur","NL",{"returnTime":"24/08/2029","deposit":"1000 EUR","mileage":"1500 km/week + 600 km/weekend"}],
+ "mobi":[1,"Mobiverhuur","NL",{"height":"300 cm","width":"205 cm","length":"636 cm"}],
+ "huren":[1,"JH Camperverhuur","NL",{"returnTime":"13-07-2029 10:00 uur","deposit":"1250 EUR","mileage":"1500 km/week"}],
+ "flaem":[2,"Fläming Camper","DE",{"returnTime":"07.09.2029 08:35","fuel":"voll zurück"}]
+}
