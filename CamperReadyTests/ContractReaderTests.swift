@@ -223,3 +223,125 @@ extension ContractReaderTests {
     }
 }
 #endif
+
+extension ContractReaderTests {
+    @MainActor
+    func testPrintedFormWithSeparateAnswerLayer() throws {
+        let pdf = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 640, height: 360)).pdfData { context in
+            context.beginPage()
+            let printCell: (String, CGFloat, CGFloat) -> Void = { text, x, y in
+                (text as NSString).draw(at: CGPoint(x: x, y: y),
+                                        withAttributes: [.font: UIFont.systemFont(ofSize: 16)])
+            }
+            printCell("Abholung", 10, 40)
+            printCell("Fahrzeugrückgabe4", 10, 75)
+            printCell("Kaution", 10, 110)
+            printCell("540 EUR", 220, 110)
+            printCell("14:40", 360, 40)
+            printCell("09:25", 360, 75)
+            printCell("26.09.2028", 220, 75)
+            printCell("19.09.2028", 220, 40)
+        }
+        let pages = try ContractReader.pdf(pdf)
+        let returns = ContractParser.parse(pages).filter { $0.field == .returnTime }
+        XCTAssertEqual(returns.map(\.value), ["26.09.2028 09:25"])
+    }
+
+    func testTableReturnsOverridePrintedWindows() {
+        let page = ContractPage("Rückgabe am letzten Tag bis spätestens 10.30 Uhr.",
+            visualRows: ["1. Tag 04.03.2028 16:00", "Letzter Tag 12.03.2028 08:15"])
+        let items = ContractParser.parse([page])
+        XCTAssertEqual(items.map(\.value), ["12.03.2028 08:15"])
+        XCTAssertTrue(items.first?.evidence.contains("Letzter Tag") == true)
+        XCTAssertEqual(ContractParser.parse(["Termine Fahr zeug rück gabe 3 19.03.2028 11:15"]).first?.value,
+                       "19.03.2028 11:15")
+    }
+
+    func testFullReturnWindowsProduceOneSuggestion() {
+        for (row, value) in [
+            ("Rückgabe 05.05.2027 12:00 Uhr", "05.05.2027 12:00 Uhr"),
+            ("Rückgabe 10.01.2027 09:00 bis 11:00", "10.01.2027 09:00 bis 11:00"),
+            ("Letzter Tag 01.08.2027 11:00 – 14:00", "01.08.2027 11:00 – 14:00"),
+            ("Return 12/06/2027 10:15 AM", "12/06/2027 10:15 AM")
+        ] {
+            XCTAssertEqual(ContractParser.parse([row]).map(\.value), [value], row)
+        }
+    }
+
+    func testDimensionsInOneRowKeepTheirUnits() {
+        let results = ContractParser.parse(["Height: 294 cm •Width: 2.15 m Length: 6200 mm"])
+        XCTAssertEqual(results.map(\.field), [.height, .width, .length])
+        XCTAssertEqual(results.map(\.value), ["294 cm", "2.15 m", "6200 mm"])
+        XCTAssertTrue(ContractParser.parse(["Höhe: 2,35 m Höhe: 2,45 m"]).isEmpty)
+    }
+
+    func testIgnoresUnrelatedRows() {
+        let pages = ["Fahrzeugübernahme³ 06.03.2028 13:15\nFahrzeugrückgabe4\nSelbstbeteiligung 1200 €",
+                     "Km départ / arrivée / total : 31800\nDestination prévue : Lyon",
+                     "Huurperiode gaat in 08-06-2028 om 15:00 uur\nAfhaaladres: Den Haag",
+                     "Mieter 0000 12345\nVoraussichtliche Fahrleistung (in km): 2200",
+                     "La prise en charge du camping-car se fait exclusivement à l'adresse suivante :\n12 rue Départ, Paris",
+                     "Chiffres) :\n… euros ( 650 €\nFrais de location"]
+        for page in pages { XCTAssertTrue(ContractParser.parse([page]).isEmpty, page) }
+    }
+
+    func testBookingLimitsAndPickupAreDistinct() {
+        let rows = ["De overeengekomen huurperiode is van zaterdag 01-07 t/m vrijdag 07-07 2028",
+                    "Aantal vrije km voor de gehele boeking is : 1300 km",
+                    "Termijn aanbetaling: € 350"]
+        let items = ContractParser.parse([rows.joined(separator: "\n")])
+        XCTAssertEqual(items.map(\.value), ["07-07 2028", "1300 km voor de gehele boeking"])
+        XCTAssertEqual(ContractParser.parse(["Nombre de km défini par le contrat : 2420"]).first?.value, "2420 km")
+    }
+
+    func testDailyAllowanceAndTotalStayTogether() {
+        let terms = "( 350 km) par jour,\nPour un total\n( 2450 km) pendant toute la location"
+        XCTAssertEqual(ContractParser.parse([terms]).map(\.value), ["350 km par jour, 2450 km au total"])
+        XCTAssertTrue(ContractParser.parse(terms.components(separatedBy: "\n")).isEmpty)
+    }
+}
+
+#if targetEnvironment(simulator) && FILLED_CONTRACT_TESTS
+import PDFKit
+extension ContractReaderTests {
+    func testFilledContracts() async throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let folder = root.appendingPathComponent(".build/contracts/filled")
+        let manifest = try String(contentsOf: root.appendingPathComponent("Docs/Buchungstest.tsv"), encoding: .utf8)
+        let rows = manifest.split(whereSeparator: \.isNewline).map { $0.components(separatedBy: "\t") }
+        guard rows.count == 23, rows.allSatisfy({ $0.count == 5 }) else { return XCTFail("Invalid booking manifest") }
+        for (index, batch) in ["A", "B"].enumerated() {
+            for name in Set(rows.map { $0[0] }).sorted() {
+                let key = name + "-" + batch
+                let url = folder.appendingPathComponent(key + ".pdf")
+                let pages = try await ContractReader.file(url)
+                let items = await ContractReader.suggestions(in: pages)
+                let checks = rows.filter { $0[0] == name }
+                print("FICTION",key, items.map { "\($0.page):\($0.field.rawValue)=\($0.value)" })
+                func check(_ candidates: [ContractSuggestion], mode: String) {
+                    for row in checks {
+                        let found = candidates.filter { String($0.page) == row[1] && $0.field.rawValue == row[2] }
+                        XCTAssertEqual(found.map(\.value), [row[3 + index]], "\(mode) \(key) \(row[2])")
+                    }
+                    if name == "nova" { XCTAssertFalse(candidates.contains { $0.field == .deposit }) }
+                }
+                check(items, mode: "PDF")
+                guard index == 0 else { continue }
+                let document = try XCTUnwrap(PDFDocument(url: url))
+                var scans = Array(repeating: ContractPage(""), count: pages.count)
+                for number in Set(checks.compactMap { Int($0[1]) }).sorted() {
+                    let page = try XCTUnwrap(document.page(at: number - 1))
+                    let rect = page.bounds(for: .cropBox)
+                    let size = CGSize(width: rect.width * 2500 / rect.height, height: 2500)
+                    let image = withExtendedLifetime(document) { page.thumbnail(of: size, for: .cropBox) }
+                    let data = try XCTUnwrap(image.jpegData(compressionQuality: 0.94))
+                    scans[number - 1] = try await ContractReader.photo(data)[0]
+                }
+                let readings = ContractParser.parse(scans)
+                print("PICTURE",key,readings.map { "\($0.page):\($0.field.rawValue)=\($0.value)" })
+                check(readings, mode: "JPEG")
+            }
+        }
+    }
+}
+#endif

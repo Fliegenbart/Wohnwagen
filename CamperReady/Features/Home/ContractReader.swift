@@ -58,11 +58,13 @@ struct ContractSuggestion: Identifiable {
 
 struct ContractPage {
     let text: String
+    let visualRows: [String]?
     // nil denotes native PDF text. For OCR, only amounts repeated in a second reading qualify.
     let verifiedDeposits: Set<String>?
 
-    init(_ text: String, verifiedDeposits: Set<String>? = nil) {
+    init(_ text: String, visualRows: [String]? = nil, verifiedDeposits: Set<String>? = nil) {
         self.text = text
+        self.visualRows = visualRows
         self.verifiedDeposits = verifiedDeposits
     }
 }
@@ -89,7 +91,7 @@ enum ContractParser {
     private static let zeroFraction = regex(#"[.,](?:00|[-–]{1,2})(?!\d)"#)
 
     private static let allowance = #"\d{1,6} *(?:km|kilometers?|miles?)\b(?: *(?:/|je |pro |per |par |a ) *(?:miettag|tag|woche|day|week|jour|semaine|dag)\b)?"#
-    private static let formDeposit = regex(#"^Kautionshöhe: (?:des )?(?:nebenstehenden|folgenden) Betrags zu leisten ist\. ("# + amount + #")(?= |$)"#)
+    static let formDeposit = regex(#"^Kautionshöhe: (?:des )?(?:nebenstehenden|folgenden) Betrags zu leisten ist\. ("# + amount + #")(?= |$)"#)
     private static let formReturn = regex(#"^Huurperiode eindigt op [.… _0-9-]+ om ((?:[01]?\d|2[0-3]):[0-5]\d\*? uur)(?= |$)"#)
 
     // Capture only the applicable clause. Keep period, geography and tiered rates intact.
@@ -126,31 +128,34 @@ enum ContractParser {
             let lines = input.text.prefix(100_000).split(whereSeparator: \.isNewline).map {
                 $0.split(whereSeparator: \.isWhitespace).joined(separator: " ")
             }
+            func add(_ field: ContractField, _ value: String, _ evidence: String) {
+                guard result.count < 80, !value.isEmpty, value.count <= 120 else { return }
+                var key = value.lowercased()
+                if field == .deposit {
+                    key = depositKey(value)
+                    if let verified = input.verifiedDeposits {
+                        guard verified.contains(key) else { return }
+                        // A lone currency glyph at the edge of a scan was consistently misread
+                        // at both scales. Require context or a written currency on that row.
+                        if value.contains(where: { "€£$".contains($0) }),
+                           evidence.split(whereSeparator: \.isNewline).contains(where: {
+                               $0.trimmingCharacters(in: CharacterSet(charactersIn: " .;:")) == value
+                           }) { return }
+                    }
+                }
+                guard seen.insert(field.rawValue + ":" + key).inserted else { return }
+                result.append(ContractSuggestion(field: field, page: page + 1, evidence: evidence, value: value))
+            }
+
+            ContractForm.read(input.visualRows ?? lines, add: add)
+            let hasDatedReturn = result.contains { $0.page == page + 1 && $0.field == .returnTime }
+
             for (index, line) in lines.enumerated() where !line.isEmpty && line.count <= 400 {
                 if result.count >= 80 || Task.isCancelled { return result }
                 let next = index + 1 < lines.count ? String(lines[index + 1].prefix(220)) : ""
                 let range = NSRange(line.startIndex..., in: line)
-                func add(_ field: ContractField, _ value: String, _ evidence: String) {
-                    guard result.count < 80, !value.isEmpty, value.count <= 120 else { return }
-                    var key = value.lowercased()
-                    if field == .deposit {
-                        key = depositKey(value)
-                        if let verified = input.verifiedDeposits {
-                            guard verified.contains(key) else { return }
-                            // A lone currency glyph at the edge of a scan was consistently misread
-                            // at both scales. Require context or a written currency on that row.
-                            if value.contains(where: { "€£$".contains($0) }),
-                               evidence.split(whereSeparator: \.isNewline).contains(where: {
-                                   $0.trimmingCharacters(in: CharacterSet(charactersIn: " .;:")) == value
-                               }) { return }
-                        }
-                    }
-                    guard seen.insert(field.rawValue + ":" + key).inserted else { return }
-                    result.append(ContractSuggestion(field: field, page: page + 1, evidence: evidence, value: value))
-                }
-
                 // In some PDF forms, labels, placeholders and the printed value occupy separate rows.
-                if line.hasPrefix("Kautionshöhe:") || line.hasPrefix("Huurperiode eindigt op") {
+                if line.hasPrefix("Kautionshöhe:") || (!hasDatedReturn && line.hasPrefix("Huurperiode eindigt op")) {
                     let isDeposit = line.hasPrefix("Kautionshöhe:")
                     let limit = isDeposit ? 4 : 7
                     let rows = lines[index...].prefix(limit).prefix(while: { $0.count <= 130 })
@@ -190,6 +195,7 @@ enum ContractParser {
                     ? String(line.dropLast()) + continuation : line + " " + continuation
                 let full = NSRange(joined.startIndex..., in: joined)
                 for (field, rule) in clauses where field != labeled {
+                    if field == .returnTime && hasDatedReturn { continue }
                     guard let match = rule.firstMatch(in: joined, range: full),
                           match.range.location < range.length,
                           let clause = Range(match.range, in: joined),
@@ -256,7 +262,8 @@ enum ContractReader {
                 let text = textPages[pageIndex]
                 // Dense digital pages need no OCR. A sparse header may sit above a scanned form.
                 if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    if text.utf8.count >= 800 || extraOCR == 0 || !ContractParser.parse([text]).isEmpty { return ContractPage(text) }
+                    let digital = ContractPage(text, visualRows: try ContractForm.rows(on: page, text: text))
+                    if text.utf8.count >= 800 || extraOCR == 0 || !ContractParser.parse([digital]).isEmpty { return digital }
                     extraOCR -= 1
                 }
                 let rect = page.bounds(for: .cropBox)

@@ -1,0 +1,23 @@
+paul	1	mileage	1680 km	2240 km
+paul	2	deposit	€ 1.350,00	€ 925,00
+paul	2	returnTime	10.07.2027 09:15	04.09.2027 10:05
+paul	2	returnPlace	Testhafen 17, Kiel	Musterkai 6, Bremen
+paul	2	height	3,04 m	2,86 m
+paul	2	width	2,32 m	2,09 m
+paul	2	length	6,98 m	5,99 m
+camper	1	returnTime	10/07/2027 11:35	04/09/2027 08:40
+pervenio	1	returnTime	10.07.2027 10:20	04.09.2027 09:55
+pervenio	1	breakdown	+49 0000 123456	+49 0000 987654
+nova	1	returnTime	10.07.2027 09:15	04.09.2027 10:05
+nova	1	returnPlace	Testhafen 17, Kiel	Musterkai 6, Bremen
+campercar	1	returnTime	10-07 2026	04-09 2026
+campercar	1	mileage	1750 km voor de gehele boeking	1480 km voor de gehele boeking
+dream	1	returnTime	10-07-2027 10:00* uur	04-09-2027 10:00* uur
+dream	1	breakdown	+49 0000 123456	+49 0000 987654
+meca	1	returnTime	10.07.2027 avant 11h00	04.09.2027 avant 11h00
+meca	1	mileage	1540 km	2030 km
+meca	1	deposit	CHF 1500	CHF 1500
+passion	3	returnTime	10/07/2027 09:15	04/09/2027 10:05
+passion	3	returnPlace	12 rue Exemple, Nantes	5 quai Fictif, Lille
+passion	3	mileage	210 km par jour, 1470 km au total	280 km par jour, 1960 km au total
+passion	9	deposit	1250 €	870 €

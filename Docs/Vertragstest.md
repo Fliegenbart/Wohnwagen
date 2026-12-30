@@ -12,6 +12,8 @@ Die Ausgangsversion erfasste bei Campercar eine Kaution. Bei novacamper und Camp
 
 Die Muster dienten der Entwicklung der Regeln. Aus den Zahlen lässt sich keine Trefferquote für unbekannte Buchungen ableiten. Es gab keine ausgefüllten Kundenverträge. Beispielsweise bleiben die leere Kaution bei PaulCamper, die alternative Kaution bei novacamper und die bedingte Kilometerregelung bei roadsurfer offen. Fahrzeugmaße, konkrete Rückgabestationen und Pannennummern sind durch diese Treffer nicht abgedeckt. Bei allgemeinen Bedingungen ist immer zu prüfen, welcher Abschnitt für die eigene Buchung gilt.
 
+Der [Folgetest mit fiktiven Buchungen](Buchungstest.md) bewertet die eingetragenen Werte getrennt von den vorgedruckten Bedingungen.
+
 ## PDF-Dateien und Ergebnisse
 
 | Quelle | Dokument · Sprache | Seiten | Vorschläge vorher | Vorschläge nachher |

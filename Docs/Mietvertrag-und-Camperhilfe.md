@@ -15,6 +15,8 @@ Für den vollständigen Probelauf das [fiktive Vertragsbild](Scanbeispiel.png) s
 - Das Beispiel verwendet fiktive Zeilen und erlaubt kein Speichern. Es zeigt die Feldzuordnung ohne Kamera und ohne Fotozugriff.
 - Die App übermittelt keine Dokumente an einen KI-Dienst. Der Scanner schreibt weder Kopien der Dateien noch die vollständige Texterkennung in die Fahrzeugdatenbank. Originale bleiben beim jeweiligen Dateianbieter bzw. in Fotos. iCloud kann Dateien laden. Separat im Logbuch abgelegte Unterlagen bleiben dort gespeichert. Die Mietnotizen und Reisehilfe sind nicht Teil des Fahrzeug-JSON-Exports.
 
+Bei erkennbaren Formularen ordnet der Scanner PDF-Wörter zusätzlich anhand ihrer Position zu Zeilen. Steht ein konkreter Rückgabetermin in der Tabelle, hat er auf dieser Seite Vorrang vor einer allgemeinen Rückgabefrist. Bei passenden Tabellen kann der Scanner außerdem Kilometer für die gesamte Buchung, mehrere Maße in einer Zeile und eine getrennte Rückgabeadresse erkennen. Der [Test mit fiktiven Buchungen](Buchungstest.md) zeigt die abgedeckten Fälle.
+
 Der [Vergleich mit öffentlichen Vermieterunterlagen](Vertragstest.md) dokumentiert Muster, Ergebnisse und Grenzen.
 
 ## Camperhilfe

@@ -1,0 +1,139 @@
+import Foundation
+import PDFKit
+
+/// PDFKit can put typed answers before the entire table. Use page geometry only
+/// for likely forms. Keep native reading order for paragraphs and column text.
+enum ContractForm {
+    private static let words = regex(#"\S+"#)
+    private static let hints = regex(#"Höhe:|Height:|Hauteur *:|Hoogte:|Kautionshöhe|Fahrzeugrückgabe|letzter tag|huurperiode|ramener le véhicule|nombre de km|kilom[ée]trage|d[ée]p[ôo]t de garantie|kilometer inklusiv|return date|drop.off|rückgabeort|inleverdatum"#)
+
+    static func rows(on page: PDFPage, text: String) throws -> [String]? {
+        let ns = text as NSString
+        guard ns.length <= 24_000, ns.length == page.numberOfCharacters,
+              hints.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)) != nil else { return nil }
+        typealias Word = (box: CGRect, text: String)
+        var spans: [Word] = []
+        for match in words.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            try Task.checkCancellation()
+            guard let selection = page.selection(for: match.range) else { continue }
+            let box = selection.bounds(for: page)
+            if !box.isEmpty && box.width.isFinite && box.height.isFinite {
+                spans.append((box, ns.substring(with: match.range)))
+            }
+        }
+        var rows: [[Word]] = []
+        for span in spans.sorted(by: { $0.box.midY > $1.box.midY }) {
+            if let last = rows.last?.first?.box,
+               abs(last.midY - span.box.midY) < max(last.height, span.box.height) * 0.49 {
+                rows[rows.count - 1].append(span)
+            } else { rows.append([span]) }
+        }
+        return rows.map { row in
+            row.sorted { $0.box.minX < $1.box.minX }.map(\.text).joined(separator: " ")
+        }
+    }
+
+    private static func regex(_ pattern: String) -> NSRegularExpression {
+        try! NSRegularExpression(pattern: pattern, options: .caseInsensitive)
+    }
+
+    private static let date = #"(?:0?[1-9]|[12]\d|3[01])[./-](?:0?[1-9]|1[012])[./-](?:19|20)\d{2}"#
+    private static let clock = #"(?:[01]?\d|2[0-3])[:h.][0-5]\d"#
+    private static let timeWithUnit = clock + #"(?: *(?:[ap]m|Uhr|uur))?"#
+    private static let window = timeWithUnit + #"(?: *(?:bis|to|à|tot|[-–—]) *"# + timeWithUnit + #")?"#
+    private static let dateTime = regex(
+        #"("# + date + #") (?:[àa]\.? )?("# + window + #")(?: \.?heure\.?| Summe Buchungstage:.*)?$"#
+    )
+    private static let returnLabel = regex(#"^(?:termine)?(?:fahrzeugrückgabe|rückgabe|letztertag|mietende|return(?:date|dateandtime)?|drop-?off|inleverdatum)(?:[*¹²³⁴]|\d)?[:.]?$"#)
+    private static let dutchEnd = regex(#"\bhuurperiode eindigt op ("# + date + #")[ .…-]*om *("# + clock + #"\*? uur)\b"#)
+    private static let dutchRange = regex(#"\bhuurperiode .*?t/m (?:\p{L}+ )?(\d{1,2}[-./]\d{1,2}[-./ ]20\d{2})$"#)
+    private static let frenchEnd = regex(#"\bramener le véhicule le *: *("# + date + #" avant "# + clock + #")\b"#)
+    private static let contact = regex(#"\b(?:"# + ContractField.breakdown.labelPattern + #") *: *(\+?[\d ()/.-]{6,30})$"#)
+    private static let trip = regex(#"\bvrije km voor de gehele boeking (?:is )?:? *(\d{1,6}) km$"#)
+    private static let km = regex(#"nombre de km défini par le contrat *: *(\d{1,6})(?: km)?$"#)
+    private static let daily = regex(#"\( *(\d{1,5}) *km\) par jour"#)
+    private static let total = regex(#"\( *(\d{1,6}) *km\) pendant toute la location"#)
+    private static let station = regex(#"\brestitution du (?:camping-car|véhicule) .*à l['’]adresse suivante *:$"#)
+    private static let guarantee = regex(#"euros *\( *(\d{1,6}(?:[.,]\d{2})? *€)"#)
+    private static let dimension = regex(#"\b("# + [ContractField.height, .width, .length].map(\.labelPattern).joined(separator: "|")
+        + #") *[:=] *(\d{1,4}(?:[.,]\d{1,3})? *(?:mm|cm|m|metres?|meters?|ft))\b"#)
+    private static let dimensions: [(ContractField, NSRegularExpression)] = [ContractField.height, .width, .length].map {
+        ($0, regex("^(?:" + $0.labelPattern + ")$"))
+    }
+
+    private static func groups(_ regex: NSRegularExpression, in row: String) -> [String]? {
+        let ns = row as NSString
+        guard let match = regex.firstMatch(in: row, range: NSRange(location: 0, length: ns.length)) else { return nil }
+        return (1..<match.numberOfRanges).map { ns.substring(with: match.range(at: $0)) }
+    }
+
+    // Only pair dates with a return label on the very same visual row.
+    private static func returnValue(_ row: String, context: String) -> String? {
+        if let values = groups(dutchEnd, in: row) { return values.joined(separator: " ") }
+        if let values = groups(dutchRange, in: row) { return values[0] }
+        if let values = groups(frenchEnd, in: row) { return values[0] }
+        guard let values = groups(dateTime, in: row), let start = row.range(of: values[0]) else { return nil }
+        let label = row[..<start.lowerBound].lowercased().filter { !$0.isWhitespace }
+        let frenchPeriod = ["−au.", "-au.", "−au", "-au", "au", "au."].contains(label)
+            && context.contains("location") && context.contains("du ")
+        guard frenchPeriod || groups(returnLabel, in: label) != nil else { return nil }
+        return values.joined(separator: " ")
+    }
+
+    static func read(_ rows: [String], add: (ContractField, String, String) -> Void) {
+        for (i, row) in rows.enumerated() where row.count <= 400 {
+            if Task.isCancelled { return }
+            if row.contains(where: \.isNumber) {
+                let context = rows[max(0, i - 3)..<i].map { $0.prefix(400) }.joined(separator: " ").lowercased()
+                if let time = returnValue(row, context: context) { add(.returnTime, time, row) }
+                if let phone = groups(contact, in: row), phone[0].filter(\.isNumber).count >= 6 {
+                    add(.breakdown, phone[0], row)
+                }
+                if let distance = groups(trip, in: row) { add(.mileage, distance[0] + " km voor de gehele boeking", row) }
+                if let distance = groups(km, in: row) { add(.mileage, distance[0] + " km", row) }
+                if let perDay = groups(daily, in: row) {
+                    let block = rows[i...].prefix(5).prefix(while: { $0.count <= 400 }).joined(separator: "\n")
+                    if let sum = groups(total, in: block) {
+                        add(.mileage, perDay[0] + " km par jour, " + sum[0] + " km au total", block)
+                    }
+                }
+                if let price = groups(guarantee, in: row), context.contains("chiffres") {
+                    let block = rows[i...].prefix(5).prefix(while: { $0.count <= 400 }).joined(separator: "\n")
+                    if block.localizedCaseInsensitiveContains("ce dépôt de garantie") {
+                        add(.deposit, price[0], block)
+                    }
+                }
+                if row.hasPrefix("Kautionshöhe:"), let price = groups(ContractParser.formDeposit, in: row), row.hasSuffix(price[0]) {
+                    add(.deposit, price[0], row)
+                }
+                readDimensions(row, add: add)
+            }
+            if groups(station, in: row) != nil, i + 1 < rows.count {
+                let address = rows[i + 1]
+                if address.first?.isNumber == true, address.contains(where: \.isLetter), !address.contains(":") {
+                    add(.returnPlace, address, row + "\n" + address)
+                }
+            }
+        }
+    }
+
+    private static func readDimensions(_ row: String, add: (ContractField, String, String) -> Void) {
+        guard row.contains(":") || row.contains("=") else { return }
+        let ns = row as NSString
+        let matches = dimension.matches(in: row, range: NSRange(location: 0, length: ns.length))
+        guard matches.count >= 2 else { return }
+        // Reject unrelated prefixes, unlabelled alternatives and trailing qualifiers.
+        let remainder = dimension.stringByReplacingMatches(in: row, range: NSRange(location: 0, length: ns.length), withTemplate: "")
+        guard remainder.allSatisfy({ $0.isWhitespace || "•·,;|/".contains($0) }) else { return }
+        var values: [ContractField: String] = [:]
+        for match in matches {
+            let label = ns.substring(with: match.range(at: 1))
+            guard let field = dimensions.first(where: { groups($0.1, in: label) != nil })?.0,
+                  values[field] == nil else { return }
+            values[field] = ns.substring(with: match.range(at: 2))
+        }
+        for (field, _) in dimensions {
+            if let value = values[field] { add(field, value, row) }
+        }
+    }
+}
