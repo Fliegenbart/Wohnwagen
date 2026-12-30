@@ -39,7 +39,7 @@ enum CamperCatalog {
 
     private static let index = all.map(Entry.init)
 
-    private static func normalize(_ input: String) -> String {
+    static func normalize(_ input: String) -> String {
         input.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX"))
             .replacingOccurrences(of: "poessl", with: "possl")
             .replacingOccurrences(of: "buerstner", with: "burstner")

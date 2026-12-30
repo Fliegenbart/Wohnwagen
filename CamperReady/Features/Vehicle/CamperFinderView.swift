@@ -118,6 +118,10 @@ struct CamperFinderView: View {
                                     .font(.subheadline).foregroundStyle(AppTheme.mutedInk)
                             }
                             Spacer()
+                            if !VehicleSpecs.options(camper.id).isEmpty {
+                                Image(systemName: "list.bullet.clipboard")
+                                    .accessibilityLabel(L("Herstellerdaten"))
+                            }
                             Image(systemName: "plus.circle").accessibilityHidden(true)
                         }
                         .padding(.vertical, 4)

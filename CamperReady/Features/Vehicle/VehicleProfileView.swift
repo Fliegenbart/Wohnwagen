@@ -6,6 +6,11 @@ struct VehicleDraft {
     var vehicleKind: VehicleKind = .motorhome
     var brand = ""
     var model = ""
+    var year: Int?
+    var modelYear: Int?
+    var specID: String?
+    var imported: Set<SpecField> = []
+    var runningOrderKg: Double?
     var licensePlate = ""
     var country = CountryPreset(rawValue: Locale.current.region?.identifier.lowercased() ?? "") ?? .other
     var gvwrKg: Double?
@@ -22,6 +27,13 @@ struct VehicleDraft {
 
     init(vehicle: VehicleProfile) {
         name = vehicle.name
+        year = vehicle.year
+        modelYear = vehicle.modelYear
+        specID = vehicle.specificationID
+        runningOrderKg = vehicle.runningOrderKg
+        imported = Set((vehicle.specificationFields ?? "").split(separator: ",").compactMap {
+            SpecField(rawValue: String($0))
+        })
         vehicleKind = vehicle.vehicleKind
         brand = vehicle.brand
         model = vehicle.model
@@ -43,8 +55,7 @@ struct VehicleDraft {
         if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || name == oldTitle {
             name = camper.id
         }
-        brand = camper.brand
-        model = camper.model
+        setIdentity(brand: camper.brand, model: camper.model)
         if let kind = camper.kind { vehicleKind = kind }
     }
 
@@ -65,6 +76,8 @@ struct VehicleProfileView: View {
     @State private var saveFailed = false
     @State private var draft: VehicleDraft
     @State private var showFinder = false
+    @State private var reviewSpecs = false
+    @State private var reviewAfterSelection = false
 
     init(vehicle: VehicleProfile?, onSave: ((VehicleProfile) -> Void)? = nil) {
         self.vehicle = vehicle
@@ -91,8 +104,27 @@ struct VehicleProfileView: View {
                             }
                             .foregroundStyle(AppTheme.petrol)
                         }
+                        if !draft.model.isEmpty {
+                            Button { reviewSpecs = true } label: {
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Label(L("Baujahr & Variante"), systemImage: "list.bullet.clipboard")
+                                        .font(.headline)
+                                    if let spec = draft.selectedSpec, let year = draft.modelYear {
+                                        Text(verbatim: "\(year) · \(spec.variant)")
+                                            .font(.subheadline)
+                                    } else if !draft.specifications.isEmpty {
+                                        Text(L("Gewichte und Tanks prüfen")).font(.subheadline)
+                                    } else {
+                                        Text(draft.year.map(String.init) ?? L("Keine Herstellerdaten"))
+                                            .font(.subheadline)
+                                    }
+                                }.foregroundStyle(AppTheme.petrol)
+                            }
+                        }
                     } footer: {
-                        Text(L("Suche nach deinem Modell oder wähle ein Foto des Schriftzugs. Prüfe die Angaben vor dem Speichern."))
+                        if draft.model.isEmpty {
+                            Text(L("Suche nach deinem Modell oder wähle ein Foto des Schriftzugs. Prüfe die Angaben vor dem Speichern."))
+                        }
                     }
                     Section {
                         profileField(L("Name"), text: nameBinding)
@@ -117,6 +149,11 @@ struct VehicleProfileView: View {
 
                     Section {
                         measure(L("Zul. Gesamtgewicht in kg"), value: gvwrBinding)
+                        if let mass = draft.runningOrderKg {
+                            LabeledContent(SpecField.running.title, value: SpecField.running.format(mass))
+                            Text(L("Nur als Referenz. Für die Zuladung zählt das gemessene Leergewicht."))
+                                .font(.footnote).foregroundStyle(AppTheme.mutedInk)
+                        }
                         measure(L("Leergewicht, gemessen (kg)"), value: measuredWeightBinding)
                         measure(L("Frischwasser in Liter"), value: freshWaterBinding)
                         measure(L("Grauwasser in Liter"), value: greyWaterBinding)
@@ -145,9 +182,18 @@ struct VehicleProfileView: View {
                     }
                 }
             }
-            .sheet(isPresented: $showFinder) {
+            .sheet(isPresented: $reviewSpecs) {
+                SpecificationReview(draft: $draft)
+            }
+            .sheet(isPresented: $showFinder, onDismiss: {
+                if reviewAfterSelection {
+                    reviewAfterSelection = false
+                    reviewSpecs = true
+                }
+            }) {
                 CamperFinderView(query: [draft.brand, draft.model].filter { !$0.isEmpty }.joined(separator: " ")) {
                     draft.apply($0)
+                    reviewAfterSelection = !draft.specifications.isEmpty
                 }
             }
             .navigationTitle(vehicle == nil ? L("Camper anlegen") : L("Camper-Profil"))
@@ -201,14 +247,14 @@ struct VehicleProfileView: View {
     private var brandBinding: Binding<String> {
         binding(
             get: { draft.brand },
-            set: { draft.brand = $0 }
+            set: { draft.setIdentity(brand: $0, model: draft.model) }
         )
     }
 
     private var modelBinding: Binding<String> {
         binding(
             get: { draft.model },
-            set: { draft.model = $0 }
+            set: { draft.setIdentity(brand: draft.brand, model: $0) }
         )
     }
 
@@ -229,7 +275,10 @@ struct VehicleProfileView: View {
     private var gvwrBinding: Binding<Double?> {
         binding(
             get: { draft.gvwrKg },
-            set: { draft.gvwrKg = $0 }
+            set: {
+                draft.imported.remove(.gross)
+                draft.gvwrKg = $0
+            }
         )
     }
 
@@ -243,14 +292,20 @@ struct VehicleProfileView: View {
     private var freshWaterBinding: Binding<Double?> {
         binding(
             get: { draft.freshWaterCapacityL },
-            set: { draft.freshWaterCapacityL = $0 }
+            set: {
+                draft.imported.remove(.fresh)
+                draft.freshWaterCapacityL = $0
+            }
         )
     }
 
     private var greyWaterBinding: Binding<Double?> {
         binding(
             get: { draft.greyWaterCapacityL },
-            set: { draft.greyWaterCapacityL = $0 }
+            set: {
+                draft.imported.remove(.grey)
+                draft.greyWaterCapacityL = $0
+            }
         )
     }
 
@@ -338,6 +393,7 @@ struct VehicleProfileView: View {
             savedVehicle = newVehicle
         }
 
+        draft.saveSpecification(to: savedVehicle)
         do { try modelContext.save() } catch {
             modelContext.rollback()
             saveFailed = true

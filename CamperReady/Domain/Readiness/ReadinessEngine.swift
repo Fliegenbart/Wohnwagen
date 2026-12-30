@@ -142,13 +142,21 @@ enum ReadinessEngine {
 
     static func assessWeight(_ input: WeightAssessmentInput) -> WeightAssessmentOutput {
         guard let gvwrKg = input.gvwrKg, gvwrKg > 0, let baseWeightKg = input.baseWeightKg, baseWeightKg > 0 else {
+            let missing: String
+            if (input.gvwrKg ?? 0) > 0 {
+                missing = L("Ergänze das gemessene Leergewicht im Camper-Profil.")
+            } else if (input.baseWeightKg ?? 0) > 0 {
+                missing = L("Ergänze das zulässige Gesamtgewicht im Camper-Profil.")
+            } else {
+                missing = L("Trag bei Gelegenheit zGG und Leergewicht nach — dann rechnet die App genauer.")
+            }
             return WeightAssessmentOutput(
                 status: .yellow,
                 estimatedGrossWeightKg: nil,
                 remainingMarginKg: nil,
                 summary: L("Gewicht noch nicht komplett"),
                 warnings: [L("zGG oder Leergewicht fehlt. Darum ist die Einschätzung noch ungenau.")],
-                nextAction: L("Trag bei Gelegenheit zGG und Leergewicht nach — dann rechnet die App genauer."),
+                nextAction: missing,
                 contributors: (input.packingItems + input.passengers).sorted(by: { $0.weightKg > $1.weightKg }),
                 axleRisk: .elevated,
                 waterComparisonDeltaKg: max((input.freshWaterCapacityL ?? 0) - input.freshWaterLiters, 0)

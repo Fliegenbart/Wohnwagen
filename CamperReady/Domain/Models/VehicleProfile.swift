@@ -12,6 +12,11 @@ final class VehicleProfile {
     var brand: String
     var model: String
     var year: Int?
+    var modelYear: Int?
+    var specificationID: String?
+    var specificationFields: String?
+    // Reference only. Running order includes load components counted separately in the trip.
+    var runningOrderKg: Double?
     var licensePlate: String
     var countryCode: String
     var gvwrKg: Double?

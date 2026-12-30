@@ -116,6 +116,7 @@ catalog = source_group['Resources'].new_file('CamperReady/Resources/Localizable.
 catalog.last_known_file_type = 'text.json.xcstrings'
 app_target.resources_build_phase.add_file_reference(catalog)
 app_target.resources_build_phase.add_file_reference(source_group['Resources'].new_file('CamperReady/Resources/CamperModels.json'))
+app_target.resources_build_phase.add_file_reference(source_group['Resources'].new_file('CamperReady/Resources/VehicleSpecs.json'))
 app_target.resources_build_phase.add_file_reference(source_group['Support']['PrivacyInfo.xcprivacy'])
 project.save
 

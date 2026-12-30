@@ -195,6 +195,12 @@ private struct VehicleSnapshot: Encodable {
     let brand: String
     let model: String
     let year: Int?
+    let modelYear: Int?
+    let specificationID: String?
+    let runningOrderKg: Double?
+    let measuredEmptyWeightKg: Double?
+    let freshWaterCapacityL: Double?
+    let greyWaterCapacityL: Double?
     let licensePlate: String
     let gvwrKg: Double?
     let preferredBaseWeightKg: Double?
@@ -207,6 +213,12 @@ private struct VehicleSnapshot: Encodable {
         self.brand = vehicle.brand
         self.model = vehicle.model
         self.year = vehicle.year
+        self.modelYear = vehicle.modelYear
+        self.specificationID = vehicle.specificationID
+        self.runningOrderKg = vehicle.runningOrderKg
+        self.measuredEmptyWeightKg = vehicle.measuredEmptyWeightKg
+        self.freshWaterCapacityL = vehicle.freshWaterCapacityL
+        self.greyWaterCapacityL = vehicle.greyWaterCapacityL
         self.licensePlate = vehicle.licensePlate
         self.gvwrKg = vehicle.gvwrKg
         self.preferredBaseWeightKg = vehicle.preferredBaseWeightKg

@@ -90,6 +90,18 @@ struct GarageView: View {
                                 ) {
                                     GarageInfoRow(label: L("Name"), value: activeVehicle.name)
                                     GarageInfoRow(label: L("Marke"), value: joinedValue(activeVehicle.brand, activeVehicle.model))
+                                    if let year = activeVehicle.year {
+                                        GarageInfoRow(label: L("Baujahr"), value: String(year))
+                                    }
+                                    if let modelYear = activeVehicle.modelYear {
+                                        GarageInfoRow(label: L("Modelljahr"), value: String(modelYear))
+                                    }
+                                    if let spec = VehicleDraft(vehicle: activeVehicle).selectedSpec {
+                                        GarageInfoRow(label: L("Variante"), value: spec.variant)
+                                    }
+                                    if let mass = activeVehicle.runningOrderKg {
+                                        GarageInfoRow(label: SpecField.running.title, value: SpecField.running.format(mass))
+                                    }
                                     GarageInfoRow(label: L("Kennzeichen"), value: activeVehicle.licensePlate.fallback(L("Noch offen")))
                                     GarageInfoRow(label: L("Zulassungsland"), value: activeVehicle.country.title)
                                     GarageInfoRow(label: L("Fahrzeugtyp"), value: activeVehicle.vehicleKind.title)
