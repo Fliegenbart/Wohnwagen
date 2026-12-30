@@ -13,6 +13,7 @@ final class VehicleProfile {
     var model: String
     var year: Int?
     var modelYear: Int?
+    var rentalData: Data?
     var specificationID: String?
     var specificationFields: String?
     // Reference only. Running order includes load components counted separately in the trip.

@@ -45,6 +45,7 @@ struct FirstRunOnboardingView: View {
                         .padding(18).font(.headline).foregroundStyle(.white)
                         .background(AppTheme.petrol, in: RoundedRectangle(cornerRadius: 18))
                     }
+                    StartRentalButton(started: finish)
                     Button(L("Erstmal nur schauen"), action: finish)
                         .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
                 }.padding(.horizontal, 24).padding(.top, 12).background(AppTheme.canvas)

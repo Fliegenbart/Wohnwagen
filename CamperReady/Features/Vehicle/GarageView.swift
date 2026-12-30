@@ -52,6 +52,7 @@ struct GarageView: View {
                         )
                         .padding(.top, 8)
 
+                        StartRentalButton { dismiss() }
                         if vehicles.isEmpty {
                             GarageEmptyState {
                                 editorContext = VehicleEditorContext(vehicle: nil)

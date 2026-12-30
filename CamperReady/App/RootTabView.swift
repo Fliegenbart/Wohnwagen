@@ -74,7 +74,6 @@ struct RootTabView: View {
             if let message = persistenceStatus.warningMessage { persistenceBanner(message: message) }
         }
         .sheet(isPresented: $showInfo) { AppInfoView() }
-        .environmentObject(navigation)
         .task {
             guard !didBootstrap else { return }
             didBootstrap = true
@@ -119,6 +118,7 @@ struct RootTabView: View {
         ) {
             VehicleSelectionView()
         }
+        .environmentObject(navigation)
     }
 
     private func updatePresentationState() {

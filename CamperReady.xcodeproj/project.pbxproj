@@ -41,6 +41,7 @@
 		52CAA69665416B4F9AEC3E7C /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 96E09889B917378ACD7854D0 /* Foundation.framework */; };
 		61C223F4936C503C457C121E /* ChecklistRun.swift in Sources */ = {isa = PBXBuildFile; fileRef = D0BC442AD1717472CCF4A269 /* ChecklistRun.swift */; };
 		646CBC5CE9BAB11A840BF391 /* HomeDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FCE549276AB4C5F3B750C11 /* HomeDashboardView.swift */; };
+		D74A2BF0CC75C1B7C8CE5996 /* RentalGuide.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B88F23FAF9DE58661594652 /* RentalGuide.swift */; };
 		64BCFB32648A3935E7F29D8A /* ExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2D8BFE37C24798D60D096A8 /* ExportService.swift */; };
 		64BCFB33648A3935E7F29D8A /* FeatureHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64BCFB34648A3935E7F29D8A /* FeatureHeader.swift */; };
 		64BCFB35648A3935E7F29D8A /* RoadSheetHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 64BCFB36648A3935E7F29D8A /* RoadSheetHeader.swift */; };
@@ -64,6 +65,7 @@
 		8F31C7A24B6D9E1001AA22BB /* GaragePresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F31C7A14B6D9E1001AA22BB /* GaragePresentationTests.swift */; };
 		E1676089964A18D9ADA06AEB /* CamperCatalogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 731888D0AEB558C0B23286A5 /* CamperCatalogTests.swift */; };
 		BCFE184F0DDE733CFE399230 /* VehicleSpecsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F01C44ED792110BB11E0685F /* VehicleSpecsTests.swift */; };
+		8410B0E4A9B82A889531B2EA /* RentalGuideTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E874C3BF8A8C747FB2494794 /* RentalGuideTests.swift */; };
 		8F31C7A34B6D9E1001AA22BB /* GaragePresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F31C7A04B6D9E1001AA22BB /* GaragePresentation.swift */; };
 		6A426F6DD108F05B2F92F16A /* CamperCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5FE933520E308C27C48952C /* CamperCatalog.swift */; };
 		BCD7628C3F74B5A2E2DD3ABB /* SpecificationReview.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFF0BFC67323338CA89C0587 /* SpecificationReview.swift */; };
@@ -146,6 +148,7 @@
 		531F500305A46D8BA1E45988 /* RootTabView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RootTabView.swift; path = CamperReady/App/RootTabView.swift; sourceTree = "<group>"; };
 		55BA73EAA2C254475D27C23C /* SupportEnums.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = SupportEnums.swift; path = CamperReady/Domain/Models/SupportEnums.swift; sourceTree = "<group>"; };
 		5FCE549276AB4C5F3B750C11 /* HomeDashboardView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = HomeDashboardView.swift; path = CamperReady/Features/Home/HomeDashboardView.swift; sourceTree = "<group>"; };
+		1B88F23FAF9DE58661594652 /* RentalGuide.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RentalGuide.swift; path = CamperReady/Features/Home/RentalGuide.swift; sourceTree = "<group>"; };
 		619D4F00AE83955BBF44CC0B /* App-Debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "App-Debug.xcconfig"; path = "CamperReady/Config/App-Debug.xcconfig"; sourceTree = "<group>"; };
 		64BCFB34648A3935E7F29D8A /* FeatureHeader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FeatureHeader.swift; path = CamperReady/Shared/UI/FeatureHeader.swift; sourceTree = "<group>"; };
 		64BCFB36648A3935E7F29D8A /* RoadSheetHeader.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RoadSheetHeader.swift; path = CamperReady/Shared/UI/RoadSheetHeader.swift; sourceTree = "<group>"; };
@@ -174,6 +177,7 @@
 		8F31C7A14B6D9E1001AA22BB /* GaragePresentationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = GaragePresentationTests.swift; path = CamperReadyTests/GaragePresentationTests.swift; sourceTree = "<group>"; };
 		731888D0AEB558C0B23286A5 /* CamperCatalogTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = CamperCatalogTests.swift; path = CamperReadyTests/CamperCatalogTests.swift; sourceTree = "<group>"; };
 		F01C44ED792110BB11E0685F /* VehicleSpecsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = VehicleSpecsTests.swift; path = CamperReadyTests/VehicleSpecsTests.swift; sourceTree = "<group>"; };
+		E874C3BF8A8C747FB2494794 /* RentalGuideTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = RentalGuideTests.swift; path = CamperReadyTests/RentalGuideTests.swift; sourceTree = "<group>"; };
 		921D3C033B7A48C8AD441F44 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; name = Info.plist; path = CamperReady/Support/Info.plist; sourceTree = "<group>"; };
 		93452A8066C72B47A2D8B805 /* FirstRunOnboardingView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = FirstRunOnboardingView.swift; path = CamperReady/Features/Home/FirstRunOnboardingView.swift; sourceTree = "<group>"; };
 		93B1C8D47C09134E6733011C /* UtilityRow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; name = UtilityRow.swift; path = CamperReady/Shared/UI/UtilityRow.swift; sourceTree = "<group>"; };
@@ -325,6 +329,7 @@
 				93452A8066C72B47A2D8B805 /* FirstRunOnboardingView.swift */,
 				87B3B2EC7C6316C30067B17E /* HomeDashboardPresentation.swift */,
 				5FCE549276AB4C5F3B750C11 /* HomeDashboardView.swift */,
+				1B88F23FAF9DE58661594652 /* RentalGuide.swift */,
 			);
 			name = Home;
 			sourceTree = "<group>";
@@ -460,6 +465,7 @@
 				8F31C7A14B6D9E1001AA22BB /* GaragePresentationTests.swift */,
 				731888D0AEB558C0B23286A5 /* CamperCatalogTests.swift */,
 				F01C44ED792110BB11E0685F /* VehicleSpecsTests.swift */,
+				E874C3BF8A8C747FB2494794 /* RentalGuideTests.swift */,
 				C883E5217C6316D400D34026 /* HomeDashboardPresentationTests.swift */,
 				A467FCC3063957057B9F91DE /* ReadinessEngineTests.swift */,
 				8573F4A01C4E4B5D8A9F0011 /* SheetHeaderCopyTests.swift */,
@@ -655,6 +661,7 @@
 				9EEEA3311C8B5591FF9AEA35 /* FirstRunOnboardingView.swift in Sources */,
 				87B3B2ED7C6316C30067B17E /* HomeDashboardPresentation.swift in Sources */,
 				646CBC5CE9BAB11A840BF391 /* HomeDashboardView.swift in Sources */,
+				D74A2BF0CC75C1B7C8CE5996 /* RentalGuide.swift in Sources */,
 				29EDC37ED25DB9355A5437E9 /* LogbookView.swift in Sources */,
 				E04F13DC65C9B8E8EC338DA2 /* GarageView.swift in Sources */,
 				8F31C7A34B6D9E1001AA22BB /* GaragePresentation.swift in Sources */,
@@ -705,6 +712,7 @@
 				8F31C7A24B6D9E1001AA22BB /* GaragePresentationTests.swift in Sources */,
 				E1676089964A18D9ADA06AEB /* CamperCatalogTests.swift in Sources */,
 				BCFE184F0DDE733CFE399230 /* VehicleSpecsTests.swift in Sources */,
+				8410B0E4A9B82A889531B2EA /* RentalGuideTests.swift in Sources */,
 				C883E5227C6316D400D34026 /* HomeDashboardPresentationTests.swift in Sources */,
 				D891735BAE7CFC8012FF7927 /* ReadinessEngineTests.swift in Sources */,
 				8573F4A11C4E4B5D8A9F0011 /* SheetHeaderCopyTests.swift in Sources */,

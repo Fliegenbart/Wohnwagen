@@ -64,7 +64,7 @@ struct SpecificationReview: View {
                                 fields = active ? [] : draft.defaultFields(for: item)
                             } label: {
                                 HStack {
-                                    Text(verbatim: item.variant).foregroundStyle(AppTheme.ink)
+                                    Text(verbatim: item.displayVariant).foregroundStyle(AppTheme.ink)
                                     Spacer()
                                     Image(systemName: item.id == selectedID ? "checkmark.circle.fill" : "circle")
                                 }.contentShape(Rectangle())
@@ -128,12 +128,17 @@ struct SpecificationReview: View {
                 if record.gross != nil {
                     Text(L("Gesamtmasse mit der Zulassung abgleichen. Die fahrbereite Masse ist ein Richtwert und ersetzt keine Wiegung."))
                 }
-                if record.fresh == nil {
-                    Text(L("Tankgrößen fehlen im Datenblatt. Bitte im Profil ergänzen."))
+                if let minimum = record.minimumKg {
+                    Text(L("Mindestleergewicht laut VW %@ (inkl. Fahrer). Nur zum Vergleich.", SpecField.running.format(minimum)))
+                }
+                if let total = record.withBoilerL {
+                    Text(L("Wasser inklusive Boiler %@. Die reine Tankgröße bitte separat prüfen.", SpecField.fresh.format(total)))
+                } else if record.fresh == nil || record.grey == nil {
+                    Text(L("Fehlende Tankgrößen bitte im Profil ergänzen."))
                 }
                 if let doc = record.document, let link = record.link {
                     Link(destination: link) {
-                        Label(L("%@ · %@ · Seite %@", doc.brand + " " + doc.market, doc.year, record.page),
+                        Label(L("%@ · %@ · Seite %@", doc.brand + " " + doc.market, doc.year, record.pages),
                               systemImage: "doc.text")
                     }
                     .font(.subheadline.bold()).padding(.vertical, 4)

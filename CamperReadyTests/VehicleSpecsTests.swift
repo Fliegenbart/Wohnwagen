@@ -5,8 +5,8 @@ import SwiftData
 final class VehicleSpecsTests: XCTestCase {
     func testEveryVariantResolvesToOneModelAndSource() throws {
         let catalog = VehicleSpecs.shared.records
-        XCTAssertGreaterThanOrEqual(Set(catalog.map(\.model)).count, 100)
-        XCTAssertGreaterThanOrEqual(catalog.filter { $0.fresh != nil && $0.grey != nil && $0.gross != nil }.count, 100)
+        XCTAssertGreaterThanOrEqual(Set(catalog.map(\.model)).count, 201)
+        XCTAssertGreaterThanOrEqual(Set(catalog.filter { $0.values.count == 4 }.map(\.model)).count, 153)
         XCTAssertEqual(Set(catalog.map(\.id)).count, catalog.count)
         let names = Set(CamperCatalog.all.map(\.id))
         for item in catalog {
@@ -21,6 +21,37 @@ final class VehicleSpecsTests: XCTestCase {
             }
             XCTAssertTrue(item.values.allSatisfy { (item[$0] ?? 0) > 0 })
         }
+    }
+
+    func testReferenceFiguresCannotBecomeMeasuredMassOrTankCapacity() throws {
+        var draft = VehicleDraft()
+        draft.setIdentity(brand: "Volkswagen", model: "California Ocean")
+        let ocean = try XCTUnwrap(draft.specifications.first { $0.minimumKg == 2413 })
+        XCTAssertFalse(draft.confirm(year: nil, modelYear: 2020, record: ocean, fields: [.running]))
+        XCTAssertTrue(draft.confirm(year: nil, modelYear: 2020, record: ocean, fields: Set(ocean.values)))
+        XCTAssertNil(draft.measuredEmptyWeightKg)
+        XCTAssertNil(draft.runningOrderKg)
+        XCTAssertEqual(draft.freshWaterCapacityL, 30)
+        draft.setIdentity(brand: "Sunlight", model: "T 66")
+        let combined = try XCTUnwrap(draft.specifications.first { $0.withBoilerL == 122 })
+        XCTAssertFalse(draft.confirm(year: nil, modelYear: 2016, record: combined, fields: [.fresh]))
+        XCTAssertTrue(draft.confirm(year: nil, modelYear: 2016, record: combined, fields: Set(combined.values)))
+        XCTAssertNil(draft.freshWaterCapacityL)
+        XCTAssertEqual(draft.greyWaterCapacityL, 92)
+    }
+
+    func testDifferentLayoutsAndVariantsAreNotInterchangeable() throws {
+        var draft = VehicleDraft()
+        draft.setIdentity(brand: "Adria", model: "Coral S 670 SL")
+        let options = draft.specifications.filter { $0.document?.year == 2015 }
+        XCTAssertEqual(Set(options.compactMap(\.gross)), [3500, 4250])
+        let plus = try XCTUnwrap(options.first { $0.variant == "Coral Plus · 4250 kg" })
+        XCTAssertTrue(draft.confirm(year: nil, modelYear: 2015, record: plus, fields: Set(plus.values)))
+        XCTAssertEqual(draft.runningOrderKg, 3050)
+        XCTAssertEqual(draft.freshWaterCapacityL, 100)
+        draft.setIdentity(brand: "Adria", model: "Coral 670 SL")
+        XCTAssertFalse(draft.confirm(year: nil, modelYear: 2015, record: plus, fields: [.gross]))
+        XCTAssertNil(draft.gvwrKg)
     }
 
     func testOnlyExactModelAndModelYearCanBeConfirmed() throws {

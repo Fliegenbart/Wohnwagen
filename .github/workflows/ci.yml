@@ -18,6 +18,9 @@ jobs:
       - name: Check language catalog
         run: python3 Scripts/check_localizations.py
 
+      - name: Check vehicle records and coverage report
+        run: python3 Scripts/check_vehicle_specs.py
+
       - name: Show Xcode
         run: xcodebuild -version
 

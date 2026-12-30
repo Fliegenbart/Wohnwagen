@@ -12,6 +12,7 @@ A normal installation starts empty. For a seeded in-memory simulator session add
 
 ## Workflows
 
+- Choose **I’m renting a camper** at first launch or in the garage. Each rental creates a separate local profile. Keep dimensions, contact and return notes together. Pick-up and return checks persist. Driving and campsite checks restart when you change sections or background the app. **Photos & rental documents** opens the logbook to attach files. Turn on the trip overview for the regular dashboard. Rental notes stay on the device and are excluded from the vehicle JSON export.
 - Open the vehicle menu for the garage. A name is enough to start. Use **Find a camper** to search the [offline model catalogue](Docs/Camper-Katalog.md) or read a model badge from a photo on the device. For supported models, select the model year and variant, review the manufacturer values and apply individual fields. Running mass is for reference only. Enter measured empty weight separately.
 - Create or edit a trip on Home. Use the calendar to reopen a previous trip. Only one trip per vehicle is active at a time.
 - Weight combines entered loads, fresh and grey water, gas contents, gear and travellers. For caravans, people in the tow vehicle are excluded. The water slider only previews changes.
@@ -25,6 +26,6 @@ SwiftUI and SwiftData, local files and local notifications. No app account, trac
 
 ## Verification
 
-Run the test scheme in Xcode and `python3 Scripts/check_localizations.py`. The string catalog uses German lookup keys and an English development region. App-level strings are looked up with L before combining them with user input. When changing a status label, keep the metadata routing tests in sync.
+Run the test scheme in Xcode, `python3 Scripts/check_localizations.py` and `python3 Scripts/check_vehicle_specs.py`. The [coverage report](Docs/Datenabdeckung.md) lists the available model years for each entry. The string catalog uses German lookup keys and an English development region. App-level strings are looked up with L before combining them with user input. When changing a status label, keep the metadata routing tests in sync.
 
 For the current release read [Release status](Docs/CamperReady-Release-Status.md) and [Store listing drafts](Docs/App-Store-Metadata.md). Older design documents and screenshots describe earlier iterations.

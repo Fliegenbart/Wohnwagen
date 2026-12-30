@@ -19604,6 +19604,1108 @@
           }
         }
       }
+    },
+    "Abholung": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abholung"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pick-up"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Départ en location"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ophalen"
+          }
+        }
+      }
+    },
+    "Vor der Fahrt": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor der Fahrt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Before driving"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avant de rouler"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voor vertrek"
+          }
+        }
+      }
+    },
+    "Am Stellplatz": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Am Stellplatz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On site"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur place"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Op de plek"
+          }
+        }
+      }
+    },
+    "Rückgabe": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückgabe"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restitution"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inleveren"
+          }
+        }
+      }
+    },
+    "Rundum Fotos machen. Vorschäden auch innen gemeinsam ins Protokoll eintragen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rundum Fotos machen. Vorschäden auch innen gemeinsam ins Protokoll eintragen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take photos all round. Record existing damage inside and out together."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photographiez le véhicule sous tous les angles. Notez ensemble les dégâts intérieurs et extérieurs."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maak rondom foto’s. Noteer samen bestaande schade binnen en buiten."
+          }
+        }
+      }
+    },
+    "Wie hoch ist der Camper mit Dachaufbauten? Wie breit mit Spiegeln? Maße oben eintragen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie hoch ist der Camper mit Dachaufbauten? Wie breit mit Spiegeln? Maße oben eintragen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for the height including roof equipment and width including mirrors. Add them above."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demandez la hauteur avec les équipements de toit et la largeur avec les rétroviseurs. Notez-les plus haut."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vraag de hoogte inclusief dakuitrusting en breedte inclusief spiegels. Vul ze hierboven in."
+          }
+        }
+      }
+    },
+    "Wie viel dürfen wir noch zuladen? Nach Personen, Gepäck und Wasser fragen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wie viel dürfen wir noch zuladen? Nach Personen, Gepäck und Wasser fragen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How much more can we carry? Ask about people, luggage and water."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelle charge reste disponible pour les passagers, les bagages et l’eau ?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoeveel mag er nog mee? Vraag naar personen, bagage en water."
+          }
+        }
+      }
+    },
+    "Wasser, Strom, Gas, Heizung und Toilette zeigen lassen und selbst ausprobieren.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wasser, Strom, Gas, Heizung und Toilette zeigen lassen und selbst ausprobieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for a demonstration of water, power, gas, heating and the toilet. Try them yourself."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demandez une démonstration de l’eau, de l’électricité, du gaz, du chauffage et des WC. Essayez vous-même."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laat water, stroom, gas, verwarming en toilet uitleggen en probeer ze zelf."
+          }
+        }
+      }
+    },
+    "Kraftstoff, Kilometerstand, Pannennummer und Rückgaberegeln festhalten.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kraftstoff, Kilometerstand, Pannennummer und Rückgaberegeln festhalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note fuel type and level, mileage, breakdown number and return terms."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notez le carburant, le niveau, le kilométrage, le numéro d’assistance et les conditions de retour."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noteer brandstofsoort, tankstand, kilometerstand, pechhulp en inleverafspraken."
+          }
+        }
+      }
+    },
+    "Stromkabel und Schläuche abziehen und verstauen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stromkabel und Schläuche abziehen und verstauen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect and stow cables and hoses."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Débranchez et rangez les câbles et les tuyaux."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Koppel kabels en slangen los en berg ze op."
+          }
+        }
+      }
+    },
+    "Markise, Trittstufe und Stützen einfahren. Dachluken und Fenster schließen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markise, Trittstufe und Stützen einfahren. Dachluken und Fenster schließen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retract the awning, step and supports. Close roof vents and windows."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rentrez le store, le marchepied et les stabilisateurs. Fermez lanterneaux et fenêtres."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klap luifel, opstap en steunen in. Sluit dakluiken en ramen."
+          }
+        }
+      }
+    },
+    "Schränke und Außenklappen verriegeln. Gepäck und Fahrräder sichern.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schränke und Außenklappen verriegeln. Gepäck und Fahrräder sichern."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latch cupboards and external lockers. Secure luggage and bikes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouillez placards et coffres extérieurs. Arrimez bagages et vélos."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergrendel kasten en buitenluiken. Zet bagage en fietsen vast."
+          }
+        }
+      }
+    },
+    "Gas und Kühlschrank nach Einweisung für die Fahrt einstellen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gas und Kühlschrank nach Einweisung für die Fahrt einstellen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set gas and fridge for travel as demonstrated."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglez le gaz et le réfrigérateur pour la route selon les consignes."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet gas en koelkast volgens de uitleg in de rijstand."
+          }
+        }
+      }
+    },
+    "Rundgang machen, auf Hindernisse achten und alle anschnallen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rundgang machen, auf Hindernisse achten und alle anschnallen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Walk around, check for obstacles and make sure everyone buckles up."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites le tour, vérifiez les obstacles et attachez toutes les ceintures."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loop rondom, kijk of de weg vrij is en laat iedereen de gordel vastmaken."
+          }
+        }
+      }
+    },
+    "Ebenen Platz wählen, Fahrzeug sichern und Platzregeln prüfen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ebenen Platz wählen, Fahrzeug sichern und Platzregeln prüfen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a level spot, secure the vehicle and check site rules."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez un emplacement plat, immobilisez le véhicule et vérifiez le règlement."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies een vlakke plek, beveilig het voertuig en bekijk de terreinregels."
+          }
+        }
+      }
+    },
+    "Wo gibt es Trinkwasser und Strom? Anschlüsse mit der Einweisung abgleichen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo gibt es Trinkwasser und Strom? Anschlüsse mit der Einweisung abgleichen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find drinking water and power. Check the connections against the handover instructions."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repérez l’eau potable et l’électricité. Vérifiez les branchements selon les consignes reçues."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoek drinkwater en stroom. Controleer de aansluitingen volgens de uitleg."
+          }
+        }
+      }
+    },
+    "Wo darf ich Dusch- und Spülwasser ablassen und die Toilettenkassette leeren?": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo darf ich Dusch- und Spülwasser ablassen und die Toilettenkassette leeren?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Find the disposal points for sink and shower water and the toilet cassette."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repérez les points de vidange des eaux grises et de la cassette des WC."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoek de loospunten voor douche- en afwaswater en de toiletcassette."
+          }
+        }
+      }
+    },
+    "Toilette, Abwasser und Innenraum nach Mietvertrag erledigen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toilette, Abwasser und Innenraum nach Mietvertrag erledigen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empty the toilet and waste tank and clean as agreed."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivez le contrat pour les WC, les eaux usées et le nettoyage."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regel toilet, afvalwater en schoonmaak volgens het contract."
+          }
+        }
+      }
+    },
+    "Tankstand wie vereinbart herstellen. Beleg behalten.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tankstand wie vereinbart herstellen. Beleg behalten."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore the agreed fuel level. Keep the receipt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablissez le niveau de carburant convenu. Gardez le reçu."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Breng de tank op het afgesproken peil. Bewaar de bon."
+          }
+        }
+      }
+    },
+    "Persönliche Sachen mitnehmen. Zustand, Tank und Kilometerstand fotografieren.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Persönliche Sachen mitnehmen. Zustand, Tank und Kilometerstand fotografieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take your belongings. Photograph the condition, fuel gauge and mileage."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prenez vos affaires. Photographiez l’état, la jauge et le compteur."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neem je spullen mee. Fotografeer de staat, tankstand en kilometerstand."
+          }
+        }
+      }
+    },
+    "Schlüssel und Zubehör abgeben. Kopie des Rückgabeprotokolls mitnehmen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel und Zubehör abgeben. Kopie des Rückgabeprotokolls mitnehmen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return keys and accessories. Keep a copy of the signed return report."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rendez les clés et accessoires. Gardez une copie du constat de retour."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lever sleutels en accessoires in. Neem een kopie van het inleverrapport mee."
+          }
+        }
+      }
+    },
+    "Mietcamper": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mietcamper"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rental camper"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Camping-car loué"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huurcamper"
+          }
+        }
+      }
+    },
+    "Ich miete einen Camper": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich miete einen Camper"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I’m renting a camper"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je loue un camping-car"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ik huur een camper"
+          }
+        }
+      }
+    },
+    "Dein Mietcamper": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Mietcamper"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your rental camper"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre camping-car de location"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je huurcamper"
+          }
+        }
+      }
+    },
+    "Maße & Mietvertrag": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maße & Mietvertrag"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensions & rental details"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dimensions et contrat"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afmetingen en huurcontract"
+          }
+        }
+      }
+    },
+    "Frag nach der Höhe inklusive Dachaufbauten. Hier kannst du auch Kontakt und Rückgabe notieren.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frag nach der Höhe inklusive Dachaufbauten. Hier kannst du auch Kontakt und Rückgabe notieren."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask for the height including roof equipment. Add contact and return details here too."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demandez la hauteur avec les équipements de toit. Notez aussi le contact et le retour ici."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vraag de hoogte inclusief dakuitrusting. Noteer hier ook contact en inleverafspraken."
+          }
+        }
+      }
+    },
+    "Neu beginnen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu beginnen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start again"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recommencer"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opnieuw beginnen"
+          }
+        }
+      }
+    },
+    "Nur für diesen Durchgang. Beim Wechsel des Abschnitts oder Verlassen der App beginnt die Liste neu.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur für diesen Durchgang. Beim Wechsel des Abschnitts oder Verlassen der App beginnt die Liste neu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "For this round only. Switching sections or leaving the app resets this list."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette liste se réinitialise en changeant de section ou en quittant l’app."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze lijst begint opnieuw als je van stap wisselt of de app verlaat."
+          }
+        }
+      }
+    },
+    "Höhe mit Dachaufbauten, Breite mit Spiegeln, Länge (m)": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höhe mit Dachaufbauten, Breite mit Spiegeln, Länge (m)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Height with roof equipment, width with mirrors, length (m)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hauteur avec accessoires, largeur avec rétroviseurs, longueur (m)"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoogte met dakuitrusting, breedte met spiegels, lengte (m)"
+          }
+        }
+      }
+    },
+    "Vermieter und Pannennummer": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vermieter und Pannennummer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rental company and breakdown number"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Loueur et numéro d’assistance"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verhuurder en pechhulpnummer"
+          }
+        }
+      }
+    },
+    "Rückgabe – wann, wo, welche Regeln?": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückgabe – wann, wo, welche Regeln?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return – when, where and on what terms?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retour – quand, où et à quelles conditions ?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inleveren – wanneer, waar en welke afspraken?"
+          }
+        }
+      }
+    },
+    "Kilometer, Kraftstoff, Tankstand und Vorschäden": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilometer, Kraftstoff, Tankstand und Vorschäden"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mileage, fuel type, fuel level and existing damage"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilométrage, carburant, niveau et dégâts existants"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilometerstand, brandstofsoort, tankstand en bestaande schade"
+          }
+        }
+      }
+    },
+    "Was hat der Vermieter gezeigt?": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was hat der Vermieter gezeigt?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What did the rental company show you?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qu’a montré le loueur ?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wat heeft de verhuurder laten zien?"
+          }
+        }
+      }
+    },
+    "Mietnotizen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mietnotizen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rental notes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes de location"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huurnotities"
+          }
+        }
+      }
+    },
+    "Mindestleergewicht laut VW %@ (inkl. Fahrer). Nur zum Vergleich.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mindestleergewicht laut VW %@ (inkl. Fahrer). Nur zum Vergleich."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimum unladen weight per VW %@ (including driver). For reference only."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Poids à vide minimal selon VW %@ (conducteur compris). À titre indicatif."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimaal leeggewicht volgens VW %@ (incl. bestuurder). Alleen ter vergelijking."
+          }
+        }
+      }
+    },
+    "Wasser inklusive Boiler %@. Die reine Tankgröße bitte separat prüfen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wasser inklusive Boiler %@. Die reine Tankgröße bitte separat prüfen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water including boiler %@. Check the tank capacity separately."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eau avec chauffe-eau %@. Vérifiez la capacité du réservoir seul."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Water inclusief boiler %@. Controleer de tankinhoud afzonderlijk."
+          }
+        }
+      }
+    },
+    "Fehlende Tankgrößen bitte im Profil ergänzen.": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fehlende Tankgrößen bitte im Profil ergänzen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add missing tank capacities in the profile."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Complétez les capacités manquantes dans le profil."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vul ontbrekende tankinhouden in het profiel in."
+          }
+        }
+      }
+    },
+    "Fotos & Mietunterlagen": {
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotos & Mietunterlagen"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos & rental documents"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos et documents de location"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foto’s en huurdocumenten"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

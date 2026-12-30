@@ -12,6 +12,16 @@ struct VehicleSpecs: Decodable {
         let model: String
         let source: String
         let page: Int
+        let lastPage: Int?
+        // Informational only. These figures are not eligible for import or load calculations.
+        let withBoilerL: Double?
+        let minimumKg: Double?
+        var displayVariant: String {
+            guard let market = document?.market, !variant.hasSuffix(" · " + market),
+                  !variant.hasPrefix(market + " · ") else { return variant }
+            return variant + " · " + market
+        }
+        var pages: String { lastPage.map { "\(page)–\($0)" } ?? String(page) }
         let variant: String
         let gross: Double?
         let running: Double?

@@ -17,6 +17,7 @@ struct HomeDashboardView: View {
     @Query(sort: \CostEntry.date, order: .reverse) private var costs: [CostEntry]
 
     @Query private var places: [PlaceNote]
+    @State private var showTravelTools = false
     @State private var editTrip: TripFormContext?
     @State private var share: ExportFile?
     @State private var exportFailed = false
@@ -44,7 +45,11 @@ struct HomeDashboardView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                if let vehicle {
+                if let vehicle, let guide = vehicle.rental {
+                    RentalDashboard(vehicle: vehicle, guide: guide).id(vehicle.id)
+                    Toggle(L("Reiseübersicht"), isOn: $showTravelTools)
+                }
+                if let vehicle, vehicle.rental == nil || showTravelTools {
                     let journeys = trips.filter { $0.vehicleID == vehicle.id }.sorted { $0.startDate > $1.startDate }
                     HStack {
                         Text(L("Reiseübersicht")).font(.system(.title, design: .rounded, weight: .bold))
@@ -140,15 +145,17 @@ struct HomeDashboardView: View {
                     .sheet(item: $editTrip) { context in
                         TripFormView(vehicle: vehicle, existingTrip: context.trip, allTrips: journeys)
                     }
-                } else {
+                } else if vehicle == nil {
                     landscape.clipShape(RoundedRectangle(cornerRadius: 24))
                     Text(L("Dein erster Camper")).font(.largeTitle.bold())
                     Text(L("Lege ein Fahrzeug an, um eine Reise zu planen und deine Abfahrt zu prüfen."))
+                    StartRentalButton()
                     Button(L("Camper anlegen")) { createVehicle = true }.buttonStyle(.borderedProminent).controlSize(.large)
                 }
             }.foregroundStyle(AppTheme.ink)
                 .padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 24)
         }
+        .onChange(of: vehicle?.id) { _, _ in showTravelTools = false }
         .sheet(isPresented: $createVehicle) {
             VehicleProfileView(vehicle: nil) { activeVehicleStore.select($0) }
         }

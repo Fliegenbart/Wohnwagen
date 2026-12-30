@@ -110,7 +110,7 @@ struct VehicleProfileView: View {
                                     Label(L("Baujahr & Variante"), systemImage: "list.bullet.clipboard")
                                         .font(.headline)
                                     if let spec = draft.selectedSpec, let year = draft.modelYear {
-                                        Text(verbatim: "\(year) · \(spec.variant)")
+                                        Text(verbatim: "\(year) · \(spec.displayVariant)")
                                             .font(.subheadline)
                                     } else if !draft.specifications.isEmpty {
                                         Text(L("Gewichte und Tanks prüfen")).font(.subheadline)
