@@ -21229,31 +21229,31 @@
         }
       }
     },
-    "Bis zu 12 Seiten. Dateien bis 25 MB. Für iCloud-Dateien kann ein Download nötig sein.": {
+    "PDFs bis 60 Seiten, davon höchstens 12 gescannt. Kamera bis 12 Seiten. Dateien bis 25 MB. iCloud-Dateien müssen eventuell geladen werden.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bis zu 12 Seiten. Dateien bis 25 MB. Für iCloud-Dateien kann ein Download nötig sein."
+            "value": "PDFs bis 60 Seiten, davon höchstens 12 gescannt. Kamera bis 12 Seiten. Dateien bis 25 MB. iCloud-Dateien müssen eventuell geladen werden."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up to 12 pages. Files up to 25 MB. iCloud files may need to download."
+            "value": "PDFs up to 60 pages, including up to 12 scanned pages. Camera up to 12 pages. Files up to 25 MB. iCloud files may need to download."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "12 pages et 25 Mo maximum. Les fichiers iCloud peuvent nécessiter un téléchargement."
+            "value": "PDF de 60 pages maximum, dont 12 numérisées au plus. Appareil photo limité à 12 pages. Fichiers de 25 Mo maximum. Un téléchargement iCloud peut être nécessaire."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tot 12 pagina’s en bestanden tot 25 MB. Voor iCloud-bestanden kan een download nodig zijn."
+            "value": "Pdf’s tot 60 pagina’s, waarvan maximaal 12 gescand. Camera tot 12 pagina’s. Bestanden tot 25 MB. Mogelijk moeten iCloud-bestanden worden gedownload."
           }
         }
       }
@@ -21345,31 +21345,31 @@
         }
       }
     },
-    "Vergleiche jede Fundstelle mit dem Original. Korrigiere den Wert und wähle ihn einzeln aus. Prüfe Dachaufbauten und Spiegel vor der Fahrt.": {
+    "Prüfe Betrag, Währung und Fristen im Original. Allgemeine Bedingungen können von deiner Buchung abweichen. Wähle nur passende Werte aus. Prüfe Dachaufbauten und Spiegel vor der Fahrt.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vergleiche jede Fundstelle mit dem Original. Korrigiere den Wert und wähle ihn einzeln aus. Prüfe Dachaufbauten und Spiegel vor der Fahrt."
+            "value": "Prüfe Betrag, Währung und Fristen im Original. Allgemeine Bedingungen können von deiner Buchung abweichen. Wähle nur passende Werte aus. Prüfe Dachaufbauten und Spiegel vor der Fahrt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Compare each match with the original. Edit and select each value separately. Check roof equipment and mirrors before driving."
+            "value": "Check amounts, currencies and deadlines against the original. General terms may differ from your booking. Select only values that apply. Check roof equipment and mirrors before driving."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Comparez chaque extrait à l’original. Corrigez et sélectionnez chaque valeur. Vérifiez les accessoires de toit et les rétroviseurs avant de partir."
+            "value": "Vérifiez les montants, devises et délais dans l’original. Les conditions générales peuvent différer de votre réservation. Sélectionnez uniquement les valeurs applicables. Vérifiez les accessoires de toit et les rétroviseurs avant de partir."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vergelijk elke vondst met het origineel. Bewerk en selecteer elke waarde. Controleer dakuitrusting en spiegels voor vertrek."
+            "value": "Controleer bedragen, valuta en tijden in het origineel. Algemene voorwaarden kunnen afwijken van je boeking. Selecteer alleen wat van toepassing is. Controleer dakuitrusting en spiegels voor vertrek."
           }
         }
       }
@@ -21461,31 +21461,31 @@
         }
       }
     },
-    "Bitte höchstens 12 Seiten und 25 MB auswählen.": {
+    "Bitte wähle höchstens 60 PDF-Seiten, 12 gescannte Seiten und 25 MB pro Datei.": {
       "extractionState": "manual",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bitte höchstens 12 Seiten und 25 MB auswählen."
+            "value": "Bitte wähle höchstens 60 PDF-Seiten, 12 gescannte Seiten und 25 MB pro Datei."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Select at most 12 pages and 25 MB."
+            "value": "Select up to 60 PDF pages, 12 scanned pages and 25 MB per file."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Limitez la sélection à 12 pages et 25 Mo."
+            "value": "Sélectionnez au maximum 60 pages PDF, 12 pages numérisées et 25 Mo par fichier."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kies maximaal 12 pagina’s en 25 MB."
+            "value": "Kies maximaal 60 pdf-pagina’s, 12 gescande pagina’s en 25 MB per bestand."
           }
         }
       }

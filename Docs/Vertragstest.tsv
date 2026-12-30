@@ -1,0 +1,14 @@
+paul	839e78563a3b8ce3713fb573c46bd7d0c4d7adcb77c42b7302412f4ff56fe644	https://assets.ctfassets.net/kjp7nfy3dqus/4VnaZtzWNaeOGQ2gSKcqAm/6498a4ee4e59cac2047ce1b051f61e1d/Mustermietvertrag_PaulCamper_V2.18_Wohnmobil.pdf	9	2:fuel
+camper	a7a1fd7c258af6d96c9649e6d5fbc39f573b8cea61234538450e013fc1914ff4	https://camper-vermietung.info/files/mietvertrag-camper-2024-2.pdf	5	2:mileage,2:deposit,3:fuel
+nova	b25bddab30b813beb1b7891cbf9c735d3eed6faa19f9d5f5e3026abef4a73ff9	https://novacamper.de/wp-content/uploads/2022/01/novacamper-Mietvertrag.pdf	1	1:mileage,1:returnTime
+pervenio	088cd072c9e705b4f1dc749c93c3a5bd6aa1bb3c38c308bdd18d630a5b87a556	https://pervenio.camp/wp-content/uploads/2023/04/Mietvertrag-2023.pdf	4	2:fuel,2:deposit
+campercar	ff2bf8c0c505c02ad191e6df09f8dded879d396864844c14f08631b7d51d6c97	https://campercarverhuur.nl/wp-content/uploads/2026/01/Huurovereenkomst-Campercar-Verhuur-2026.pdf	7	1:deposit,2:mileage,5:fuel
+dream	6c125832c5bfe19dbe673f6c4e318cbbbb67f7744b15a8a7ea396373526b7def	https://www.camperdream.nl/cms/wp-content/uploads/2017/01/huurcontract-kampeerauto2018.pdf	2	1:returnTime,1:mileage,1:deposit
+meca	bf58313b07bdead26b34c9b5e9fb87ed336a974b06c7add802a016cd90f6ebc4	https://www.mecasport.ch/Htdocs/Files/v/5862.pdf/Location-campingcar/Contrat-de-location-camping-car-2020.pdf	3	1:returnTime,3:deposit,3:fuel
+passion	c49a88f42d7878c5a69fb940525603eccb0f0232ea8dd7db5dbbb88d8db316c4	https://passionvoiture.fr/wp-content/uploads/2022/12/exemple-de-contrats-de-location-de-camping-car-entre-particulier-a-telecharger-en-pdf.pdf	10	4:fuel
+roadsurfer	95aad23900f8d135edd17442f2342ce507565cf16a3ebd04a96cea1493f850cb	https://roadsurfer.com/wp-content/uploads/roadsurfer-RENT-TermsConditions-2026-11-13-DE.pdf	55	11:fuel
+mcrent	ab9aa923962ea8aeddb6734d9e2b555a2c8d6a28cd89eeb3e242160db87be8fb	https://www.mcrent.de/media/mcrent_gtc_oesterreich_de_1.pdf	3	1:fuel,1:deposit
+mcNL	7347bf85681933fd41bea791388db99c4333360d9c6ed71460913c4c8aa7999c	https://www.mcrent.de/media/mcrent_gtc_niederlande_de_1.pdf	3	1:fuel,1:deposit
+rentuk	8b0010decd6ac518a1a1dc0167bb25bbefa1005e7bd126d367396d0ed3f1e9b5	https://www.rent-easy.de/media/17-11-24_renteasy_agb_uk_de.pdf	2	1:deposit,1:fuel
+coast	fcf2c7e449ba5b6070eb535c6416792956d0ea86d73c592879b05e06fdeb16e1	https://www.coast2coastcampers.co.uk/images/pdf/Hire_Terms.pdf	9	1:deposit,3:returnTime,6:mileage,6:fuel
+york	29cf20a1f42d0c109f875328418af7798f923f753f7572fb837414684cdd6a08	https://yorkshirecampervanhire.uk/wp-content/uploads/2024/04/campervan-hire-agreement-new-1.pdf	14	1:deposit,2:mileage,4:fuel

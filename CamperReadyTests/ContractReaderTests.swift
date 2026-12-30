@@ -29,8 +29,11 @@ final class ContractReaderTests: XCTestCase {
     }
 
     func testRejectsUnrelatedAndAmbiguousValues() {
-        let input = "Deposit: £200\nHöhe der Kaution 500 €\nBreite 2.5\nKaution: 300 EUR Rückgabe: 12:00\nLength: 3 days\nName: Test\nFreikilometer: extra"
+        let input = "Deposit: £200\nBreite 2.5\nKaution: 300 EUR Rückgabe: 12:00\nLength: 3 days\nName: Test\nFreikilometer: extra"
         XCTAssertTrue(ContractParser.parse([input]).isEmpty)
+        let amount = ContractParser.parse(["Höhe der Kaution 500 €"])
+        XCTAssertEqual(amount.map(\.field), [.deposit])
+        XCTAssertEqual(amount.first?.value, "500 €")
         XCTAssertTrue(ContractParser.parse(["Kaution:", "500 EUR"]).isEmpty)
         XCTAssertEqual(ContractParser.parse(["Rückgabezeit:\n12:30"]).first?.value, "12:30")
     }
@@ -78,4 +81,145 @@ final class ContractReaderTests: XCTestCase {
         }
         XCTAssertThrowsError(try ContractReader.pdf(long))
     }
+
+    func testDepositsInsideClauses() {
+        let pages = ["3.2 Eine Kaution in Höhe von £ 1.350 ist zu hinterlegen.",
+                     "Die Sicherheit (Kaution) in Höhe von 900,00 Euro ist fällig.",
+                     "We require a security deposit of\n£850.00 to cover damage.",
+                     "La caution de Frs. 2’400.- doit être versée.",
+                     "Voor de camper geldt een waarborgsom van € 1.200,00.\n• Waarborgsom: € 1.200,--"]
+        let items = ContractParser.parse(pages)
+        XCTAssertEqual(items.map(\.value), ["£ 1.350", "900,00 Euro", "£850.00", "Frs. 2’400.-", "€ 1.200,00"])
+        XCTAssertEqual(items.map(\.page), [1, 2, 3, 4, 5])
+        XCTAssertTrue(items[2].evidence.contains("\n"))
+    }
+
+    func testIgnoresAmbiguousPricesAndUnrelatedCharges() {
+        let examples = ["Kaution: 1.250 Euro (bzw. reduziert auf 350 €)", "Kaution: 600 € oder 800 €",
+                        "Security deposit of £500 to £900", "Kaution: ____ EUR\nSelbstbeteiligung 999 €",
+                        "Kaution wird nach 10 Tagen erstattet. Bearbeitungsgebühr 20 €",
+                        "Ohne Kaution von 900 Euro", "A booking deposit of £100", "No security deposit of £500",
+                        "Selbstbeteiligung in Höhe von 750 Euro", "Kaution je Tag: 250 €", "Kaution: € XXX",
+                        "Die Reinigung kostet 75 €, falls nicht vollgetankt zurückgegeben wird.",
+                        "Zusätzlich 300 km für 60 €", "Kilometer inklusive\nServicekosten 125 €"]
+        for example in examples {
+            XCTAssertTrue(ContractParser.parse([example]).isEmpty, example)
+        }
+    }
+
+    func testKeepsMileageLimitsAndUnits() {
+        let items = ContractParser.parse(["Tagespreis inklusive 180 km/Tag",
+            "Inbegrepen 1500 km per week, 250 km per dag.",
+            "Bij onze campers zijn 1400 kilometer per week vrij, daarna € 0,40 per kilometer.",
+            "Our prices include:\n• 180 miles in the UK per hired day (example: 360 miles)",
+            "Mileage limited to 600 miles for up to 5 nights, 1300 for stays longer than 5 nights.",
+            "200 km/Tag frei (oder nach Vereinbarung)"])
+        XCTAssertEqual(items.map(\.value), ["180 km/Tag", "1500 km per week, 250 km per dag",
+            "1400 kilometer per week vrij", "180 miles in the UK per hired day",
+            "600 miles for up to 5 nights, 1300 for stays longer than 5 nights", "200 km/Tag frei (oder nach Vereinbarung)"])
+    }
+
+    func testFuelReturnsAndSplitColumns() {
+        let items = ContractParser.parse(["Der Wagen muss vollgetankt zu-\n4. Andere Spalte\nrückgebracht werden.",
+            "Der Kunde bringt es vollgetankt\nmit AdBlue und Diesel zurück.",
+            "The van must be returned with the same level of fuel.",
+            "Il doit être rendu avec le plein de carburant.",
+            "De bus moet met een volle brandstoftank worden ingeleverd."])
+        XCTAssertEqual(items.map(\.field), Array(repeating: .fuel, count: 5))
+        XCTAssertEqual(items.first?.value, "muss vollgetankt zurückgebracht werden")
+        XCTAssertTrue(items[1].value.contains("AdBlue"))
+        XCTAssertTrue(ContractParser.parse(["Der Wagen muss vollgetankt zu-", "rückgebracht werden."]).isEmpty)
+    }
+
+    func testReturnWindowsKeepBoundaries() {
+        let items = ContractParser.parse(["Abholung um 16.00 Uhr. Rückgabe am letzten Tag bis spätestens 09.30 Uhr.",
+            "At our depot. Return time is between 9:00 am and 10:30 am.",
+            "Merci de ramener le véhicule le : avant 09h30"])
+        XCTAssertEqual(items.map(\.value), ["am letzten Tag bis spätestens 09.30 Uhr",
+                                            "between 9:00 am and 10:30 am", "avant 09h30"])
+    }
+
+    func testPrintedDefaultsAcrossRows() {
+        let forms = ["Kautionshöhe:\nfolgenden Betrags zu leisten ist.\n€ 1.800,\n-",
+                     "Huurperiode eindigt op ……\n-\n……\n- 202…\n- om 09:00*\nuur\n*tenzij anders overeengekomen"]
+        let items = ContractParser.parse(forms)
+        XCTAssertEqual(items.map(\.value), ["€ 1.800,-", "09:00* uur"])
+        XCTAssertTrue(items.last?.evidence.contains("tenzij") == true)
+    }
+
+    @MainActor
+    func testLongTextPDFAndHardLimit() throws {
+        func document(_ count: Int) -> Data {
+            UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 400, height: 100)).pdfData { context in
+                for index in 1...count {
+                    context.beginPage()
+                    ("Kaution: \(index + 200) EUR" as NSString).draw(at: .zero, withAttributes: [.font: UIFont.systemFont(ofSize: 20)])
+                }
+            }
+        }
+        let pages = try ContractReader.pdf(document(ContractReader.maxPDFPages))
+        XCTAssertEqual(pages.count, 60)
+        XCTAssertEqual(ContractParser.parse(pages).last?.page, 60)
+        XCTAssertThrowsError(try ContractReader.pdf(document(61)))
+    }
+
+    func testIsolatedCurrencySymbolIsUnsafeOnlyForOCR() {
+        let text = "A security deposit of\n€825.00."
+        let isolated = ContractPage(text, verifiedDeposits: ["€825"])
+        XCTAssertTrue(ContractParser.parse([isolated]).isEmpty)
+        XCTAssertEqual(ContractParser.parse([text]).first?.value, "€825.00")
+        let spelled = ContractPage("A security deposit of\nGBP 825", verifiedDeposits: ["gbp825"])
+        XCTAssertEqual(ContractParser.parse([spelled]).first?.value, "GBP 825")
+    }
+
+    func testOCRRequiresAgreementOnAmountAndCurrency() {
+        let text = "Security deposit of £950\nHeight 3.14 m"
+        for other in ["€950", "$950", "£960"] {
+            let page = ContractPage(text, verifiedDeposits: [ContractParser.depositKey(other)])
+            XCTAssertEqual(ContractParser.parse([page]).map(\.field), [.height])
+        }
+        let page = ContractPage(text, verifiedDeposits: [ContractParser.depositKey("£ 950.00")])
+        XCTAssertEqual(ContractParser.parse([page]).map(\.field), [.deposit, .height])
+    }
 }
+
+#if targetEnvironment(simulator) && PUBLIC_CONTRACT_TESTS
+import PDFKit
+
+// Optional offline pass. The public files are never bundled or fetched by the test target.
+extension ContractReaderTests {
+    func testPublicPDFs() async throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let manifest = try String(contentsOf: root.appendingPathComponent("Docs/Vertragstest.tsv"), encoding: .utf8)
+        let rows = manifest.split(whereSeparator: \.isNewline)
+        XCTAssertEqual(rows.count, 14)
+        let photos = ["paul": 2, "mcrent": 1, "camper": 2, "meca": 3, "campercar": 1, "york": 1,
+                      "coast": 1, "roadsurfer": 11, "nova": 1, "pervenio": 2, "dream": 1]
+        for row in rows {
+            let columns = row.components(separatedBy: "\t")
+            guard columns.count == 5 else { return XCTFail("Invalid contract manifest") }
+            let name = columns[0]
+            let url = root.appendingPathComponent(".build/contracts/\(name).pdf")
+            let pages = try await ContractReader.file(url)
+            let items = await ContractReader.suggestions(in: pages)
+            XCTAssertEqual(String(pages.count), columns[3], name)
+            XCTAssertEqual(items.map { "\($0.page):\($0.field.rawValue)" }.joined(separator: ","), columns[4], name)
+            guard let pageNumber = photos[name] else { continue }
+            let document = try XCTUnwrap(PDFDocument(url: url))
+            let page = try XCTUnwrap(document.page(at: pageNumber - 1))
+            let rect = page.bounds(for: .cropBox)
+            let size = CGSize(width: rect.width * 2500 / rect.height, height: 2500)
+            let image = withExtendedLifetime(document) { page.thumbnail(of: size, for: .cropBox) }
+            let scan = try await ContractReader.photo(XCTUnwrap(image.jpegData(compressionQuality: 0.94)))
+            let readings = ContractParser.parse(scan)
+            print("PHOTO", name, pageNumber, readings.map { "\($0.field.rawValue)=\($0.value)" })
+            for reading in readings where reading.field == .deposit {
+                let key = ContractParser.depositKey(reading.value)
+                XCTAssertTrue(items.contains {
+                    $0.field == .deposit && $0.page == pageNumber && ContractParser.depositKey($0.value) == key
+                }, name)
+            }
+        }
+    }
+}
+#endif

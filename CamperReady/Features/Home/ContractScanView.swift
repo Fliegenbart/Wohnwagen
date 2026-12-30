@@ -152,7 +152,7 @@ struct ContractScanView: View {
                     Label(L("PDF oder Bild öffnen"), systemImage: "folder")
                 }
             } footer: {
-                Text(L("Bis zu 12 Seiten. Dateien bis 25 MB. Für iCloud-Dateien kann ein Download nötig sein."))
+                Text(L("PDFs bis 60 Seiten, davon höchstens 12 gescannt. Kamera bis 12 Seiten. Dateien bis 25 MB. iCloud-Dateien müssen eventuell geladen werden."))
             }
             if let message { Text(message).foregroundStyle(AppTheme.red) }
             Section {
@@ -170,7 +170,7 @@ struct ContractScanView: View {
                 if example {
                     Text(L("Beispiel · wird nicht gespeichert")).bold()
                 }
-                Text(L("Vergleiche jede Fundstelle mit dem Original. Korrigiere den Wert und wähle ihn einzeln aus. Prüfe Dachaufbauten und Spiegel vor der Fahrt.")).font(.subheadline)
+                Text(L("Prüfe Betrag, Währung und Fristen im Original. Allgemeine Bedingungen können von deiner Buchung abweichen. Wähle nur passende Werte aus. Prüfe Dachaufbauten und Spiegel vor der Fahrt.")).font(.subheadline)
                 if !guide.dimensions.isEmpty { Text(guide.dimensions).font(.footnote.bold()) }
                 if !guide.returnInfo.isEmpty { Text(guide.returnInfo).font(.footnote.bold()) }
             }
@@ -197,7 +197,7 @@ struct ContractScanView: View {
 
     private func reset() { review = ContractReview(); example = false; message = nil }
 
-    private func read(_ operation: @escaping () async throws -> [String]) {
+    private func read(_ operation: @escaping () async throws -> [ContractPage]) {
         task?.cancel()
         reset()
         reading = true
@@ -206,11 +206,12 @@ struct ContractScanView: View {
             do {
                 let pages = try await operation()
                 try Task.checkCancellation()
-                let result = ContractParser.parse(pages)
+                let result = await ContractReader.suggestions(in: pages)
+                try Task.checkCancellation()
                 if result.isEmpty { message = retry }
                 review = ContractReview(options: result)
             } catch ContractReader.Failure.tooLarge {
-                message = L("Bitte höchstens 12 Seiten und 25 MB auswählen.")
+                message = L("Bitte wähle höchstens 60 PDF-Seiten, 12 gescannte Seiten und 25 MB pro Datei.")
             } catch ContractReader.Failure.locked {
                 message = L("PDF gesperrt. Wähle eine entsperrte Kopie.")
             } catch { if !Task.isCancelled { message = retry } }
