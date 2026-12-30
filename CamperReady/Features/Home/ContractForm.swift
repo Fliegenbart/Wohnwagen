@@ -48,6 +48,20 @@ enum ContractForm {
     private static let km = regex(#"nombre de km défini par le contrat *: *(\d{1,6})(?: km)?$"#)
     private static let daily = regex(#"\( *(\d{1,5}) *km\) par jour"#)
     private static let total = regex(#"\( *(\d{1,6}) *km\) pendant toute la location"#)
+    // Keep labelled pairs together, but stop before a neighbouring column.
+    private static let splitDay = regex(#"^(?:rückgabedatum|return date|date de retour|inleverdatum)\s*[:;_ ]+("# + date + #")(?=\s|$)"#)
+    private static let splitHour = regex(#"^(?:rückgabezeit|return time|heure de retour|inlevertijd)\s*[:;_ ]+("# + timeWithUnit + #")(?:$|\s+[\p{L} ]+:)"#)
+    private static let hireDates = regex(#"^date of hire\s*:?\s*from\s*:?\s*"# + date + #"\s+to\s*:?\s*("# + date + #")$"#)
+    private static let hireClocks = regex(#"^collect\s*/\s*return\s*:?\s*time\s*:?\s*"# + timeWithUnit + #"\s+time\s*:?\s*("# + timeWithUnit + #")$"#)
+    private static let period = regex(#"^période de location\s*[:._ ]+"# + date + #"\s+"# + clock + #"\s*[-–]\s*("# + date + #")\s+("# + clock + #")[_ .]*$"#)
+    private static let weekly = regex(#"^kilométrage\s*/\s*semaine\s*[:._ ]+(\d{1,5}\s*km)[_ .]*$"#)
+    private static let nightly = regex(#"\b(?:anzahl )?km\s*/\s*nacht\s*:\s*(\d{1,5}\s*km)$"#)
+    private static let namedCurrency = regex(#"^(?:kaution|security deposit|caution|waarborg)\s*\((?:in |en )?(CHF|EUR|GBP)\)\s*:\s*(\d{2,5})(?:\s+.{0,2}erhalten)?$"#)
+    private static let metres = #"(\d[.,]\d{1,2}\s*m)"#
+    private static let orderedDimensions = regex(
+        #"^ma(?:ss|ß)e\s*\(\s*l\s*[x×]\s*b\s*[x×]\s*(?:h\s*\)[: ]*)?"# +
+        metres + #"\s*[x×]\s*"# + metres + #"\s*[x×]\s*"# + metres + #"$"#)
+    private static let heightEnd = regex(#"^h\s*\)\s*:?"#)
     private static let returnDetails = regex(
         #"^heure de retour(?: convenue)?\s*[:._… ]+("# + clock + #")\s+lieu de retour(?: convenu)?\s*[:._… ]+(\d{1,5}\s+\p{L}[\p{L}\d., ’'-]{3,88})$"#)
     private static let depositInForm = regex(
@@ -88,6 +102,26 @@ enum ContractForm {
             if Task.isCancelled { return }
             if row.contains(where: \.isNumber) {
                 let context = rows[max(0, i - 3)..<i].map { $0.prefix(400) }.joined(separator: " ").lowercased()
+                let next = i + 1 < rows.count ? String(rows[i+1].prefix(300)) : ""
+                if let day = groups(splitDay, in: row), let hour = groups(splitHour, in: next) {
+                    add(.returnTime, day[0] + " " + hour[0], row + "\n" + next)
+                }
+                if let day = groups(hireDates, in: row), let hour = groups(hireClocks, in: next) {
+                    add(.returnTime, day[0] + " " + hour[0], row + "\n" + next)
+                }
+                if let end = groups(period, in: row) { add(.returnTime, end.joined(separator: " "), row) }
+                if let km = groups(weekly, in: row) { add(.mileage, km[0] + "/semaine", row) }
+                if let km = groups(nightly, in: row) { add(.mileage, km[0] + "/Nacht", row) }
+                if let price = groups(namedCurrency, in: row) {
+                    add(.deposit, price.joined(separator: " "), row)
+                }
+                if let measures = groups(orderedDimensions, in: row),
+                   row.lowercased().contains("h)") || groups(heightEnd, in: next) != nil {
+                    let source = row.lowercased().contains("h)") ? row : row + "\n" + next
+                    add(.length, measures[0], source)
+                    add(.width, measures[1], source)
+                    add(.height, measures[2], source)
+                }
                 if let details = groups(returnDetails, in: row) {
                     add(.returnTime, details[0], row)
                     add(.returnPlace, details[1], row)

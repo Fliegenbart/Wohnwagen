@@ -18,8 +18,9 @@ def normal(field, text):
     if field == 'breakdown':
         return re.sub(r'[ ()-]', '', s)
     if field == 'deposit':
-        if re.fullmatch(r"chf *1['’ ]?000(?:[.][–—-]+)?",s):
-            return '1000 chf'
+        swiss = re.fullmatch(r"chf *(\d{1,3}['’ ]?\d{3}|\d{2,5})(?:[.][–—-]+)?",s)
+        if swiss:
+            return re.sub(r"\D","",swiss[1]) + ' chf'
         m = re.fullmatch(r'(€|eur|euro)?\s*(\d(?:[., ]?\d{3})|\d{3,4})(?:[.,](?:00|--?))?\s*(€|eur|euro)?', s)
         if m and bool(m[1]) != bool(m[3]):
             return re.sub(r'\D', '', m[2]) + ' eur'

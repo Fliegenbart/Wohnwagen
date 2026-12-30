@@ -145,7 +145,7 @@ enum ContractParser {
                     if cleaned.isEmpty || cleaned.range(of: #"(?i)^(?:convenu[e]?|prévu[e]?|agreed|vereinbart|afgesproken|comme au départ)$"#, options: .regularExpression) != nil { return }
                 }
                 if field == .returnTime {
-                    if value.isEmpty { return }
+                    if value.isEmpty || value.range(of: #"\p{L}[\p{L} ]+:"#, options: .regularExpression) != nil { return }
                     if evidence.range(of: #"(?i)(?:rückgabe (?:der )?kaution|return of (?:the )?deposit|rückzahlung|kilometerstand|mileage on return)"#, options: .regularExpression) != nil { return }
                     if value.range(of: #"\d{1,2}[./-]\d{1,2}[./-]20\d\d"#, options: .regularExpression) != nil,
                        !ContractIntelligence.validDate(in: value) { return }

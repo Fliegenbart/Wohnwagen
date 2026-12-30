@@ -453,3 +453,26 @@ extension ContractReaderTests {
         XCTAssertEqual(ContractParser.parse(["Duur van de huur\nVanaf 06/06/2030 tot 13/06/2030."]).map(\.value), ["13/06/2030"])
     }
 }
+
+extension ContractReaderTests {
+    func testSplitDateAndClockStopAtOtherColumns() {
+        let form = "Rückgabedatum: 22.09.2031 Total Anzahl Personen: 5\nRückgabezeit: 11:15 Namen Zusatzfahrer:"
+        XCTAssertEqual(ContractParser.parse([form]).map(\.value), ["22.09.2031 11:15"])
+        XCTAssertTrue(ContractParser.parse(["Rückgabezeit: 11:15 Namen Zusatzfahrer: Test"]).isEmpty)
+        let hire = "DATE OF HIRE: FROM: 01/06/2031 TO: 08/06/2031\nCOLLECT/RETURN: TIME: 15:10 TIME: 09:00"
+        XCTAssertEqual(ContractParser.parse([hire]).map(\.value), ["08/06/2031 09:00"])
+        let period = "Période de location : 03.08.2031 14h30 - 17.08.2031 11h30"
+        XCTAssertEqual(ContractParser.parse([period]).map(\.value), ["17.08.2031 11h30"])
+    }
+
+    func testDeclaredUnitsAndDimensionOrder() {
+        let layout = "Masse (L x B x 6,32 m x 2,19 m x 2,91 m\nH):"
+        let found = ContractParser.parse([layout])
+        XCTAssertEqual(found.map(\.field), [.length, .width, .height])
+        XCTAssertEqual(found.map(\.value), ["6,32 m", "2,19 m", "2,91 m"])
+        XCTAssertTrue(ContractParser.parse(["6,32 m x 2,19 m x 2,91 m"]).isEmpty)
+        XCTAssertEqual(ContractParser.parse(["Kaution (in CHF): 1450"]).map(\.value), ["CHF 1450"])
+        XCTAssertTrue(ContractParser.parse(["Kaution (in CHF): 1450 oder 550"]).isEmpty)
+        XCTAssertEqual(ContractParser.parse(["Kilométrage /semaine : 1400 km"]).first?.value, "1400 km/semaine")
+    }
+}
