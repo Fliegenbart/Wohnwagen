@@ -1,5 +1,5 @@
 """Generate local, unsigned scanner fixtures. Coordinates in preview units (0.88 px/pt)."""
-import json, random, math, hashlib
+import json, random, hashlib
 import cv2, fitz, numpy as np
 from pathlib import Path
 for manifest in ['sources.sha256','gold.sha256']:
@@ -11,6 +11,9 @@ dest=Path("cases")
 dest.mkdir(exist_ok=True)
 fonts='/System/Library/Fonts/Supplemental/'
 fields={
+'campa':[(155,478,'CAMPER 590'),(159,517,'4'),(229,593,'11/07/2030'),(347,593,'18/07/2030'),(229,631,'15:00'),(347,631,'11:30')],
+'swiss':[(190,142,'Exemple'),(190,156,'Lou'),(192,348,'12.08.2030 16h00 - 19.08.2030 09h30'),(191,364,'Lausanne'),(192,377,'1320 km'),(192,392,'1750 km'),(191,406,'43290 km'),(205,421,'980',8)],
+'tcs':[(115,174,'13.06.2030',8.4),(115,186,'14:30',8.4),(115,198,'Testplatz',8.4),(115,233,'20.06.2030',8.4),(115,245,'09:15',8.4),(113,280,'6,12 m x 2,18 m x 2,84 m',7.9),(325,185,'220 km',8.4),(325,209,'+41 00 000 00 00',8.4),(325,221,'1250',8.4),(325,234,'3',8.4),(122,387,'51234',8)],
 'mk':[(60,199,'Nora',8),(276,199,'Beispiel',8),(60,340,'Camper 604',8),(298,340,'10.08.2029',8),(393,340,'17.08.2029',8),(98,368,'10.08.2029',8),(193,368,'14:15',8),(319,368,'17.08.2029',8),(415,368,'09:20',8),(260,482,'7',8),(324,482,'115',8)],
 'ober':[(260,239,'22.06.2029'),(260,267,'29.06.2029')],
 'yes':[(112,370,'10h45',9),(345,370,'18 rue Exemple, Lyon',8.4),(356,438,'1650 EUR',9)],
@@ -30,6 +33,7 @@ def degrade(im,seed):
     light=0.91-0.44*np.exp(-((x-0.7*y+250)/380)**2)-0.07*y/1530
     a=cv2.GaussianBlur(a,(7,7),1.16)
     return np.clip(a*light[:,:,None]+rng.normal(0,6,a.shape[:2])[:,:,None],0,255).astype('uint8')
+seed=593 if 'tcs' in gold else 482
 for i,(k,(num,*_)) in enumerate(gold.items()):
     for hand in (False,True):
         doc=fitz.open(('info' if k=='mobi' else k)+'.pdf')
@@ -71,5 +75,5 @@ for i,(k,(num,*_)) in enumerate(gold.items()):
         im=cv2.cvtColor(np.frombuffer(pix.samples,dtype=np.uint8).reshape(pix.height,pix.width,3),cv2.COLOR_RGB2BGR)
         for bad in (False,True):
             mode=('ink' if hand else 'print')+('Bad' if bad else '')
-            assert cv2.imwrite(str(dest/(k+'-'+mode+'.jpg')),degrade(im,482+i) if bad else im,[cv2.IMWRITE_JPEG_QUALITY,34 if bad else 94])
+            assert cv2.imwrite(str(dest/(k+'-'+mode+'.jpg')),degrade(im,seed+i) if bad else im,[cv2.IMWRITE_JPEG_QUALITY,34 if bad else 94])
         doc.close()

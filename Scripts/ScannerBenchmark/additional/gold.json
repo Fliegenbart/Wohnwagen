@@ -1,0 +1,5 @@
+{
+ "campa":[1,"Rent My Campa","EN",{"returnTime":"18/07/2030 11:30"}],
+ "swiss":[1,"Garage de l’Entremont","FR",{"returnTime":"19.08.2030 09h30","mileage":"1750 km/semaine","deposit":"1000 CHF"}],
+ "tcs":[1,"MyCamper über TCS","DE",{"returnTime":"20.06.2030 09:15","height":"2,84 m","width":"2,18 m","length":"6,12 m","deposit":"1250 CHF","mileage":"220 km/Nacht","breakdown":"+41 00 000 00 00"}]
+}

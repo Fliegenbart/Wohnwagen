@@ -26,3 +26,9 @@ Die sechs Originale werden aus den in providers.json dokumentierten Quellen abge
 * Der Test prüft die technische Verarbeitung und die Erzeugung von Vorschau-Bildern. Die Trefferquote wird separat mit score.py berechnet. Abweichungen und zusätzliche Treffer sind im Original zu prüfen. Eine wiederholte oder unvollständige Angabe zählt nicht als vollständig erkannter Wert. Ein Zeitausdruck wie „bis“ muss erhalten bleiben.
 * Der 1-Nächste-Nachbar-Klassifikator vergleicht Zeichen-Dreiergruppen aus vier Sprachen. Er prüft die Ähnlichkeit zum passendsten Beispiel und den Abstand zur nächstbesten Klasse. Das sind keine kalibrierten Wahrscheinlichkeiten. Bei unklarer Zuordnung enthält er sich. Der Rückgabewert stammt aus einem geprüften Format im Dokument. Wörter, Zeichen und Maßeinheiten werden nicht frei erzeugt. Die App speichert ausschließlich bestätigte Felder.
 * Die öffentlich zugänglichen Vorlagen und alle simulierten Bilder sind für diesen Lauf lokal erzeugte Prüfmittel. Ein erfolgreicher Simulatortest sagt nichts über die Bedienung einer echten iPhone-Kamera aus.
+
+## Zusätzliche unabhängige Prüfung nach der Korrektur
+
+Vor dem Simulatorlauf zusätzlich `bash Scripts/ScannerBenchmark/prepare.sh --additional` ausführen. Die drei weiteren Verträge umfassen 11 Sollwerte. Anschließend `python3 Scripts/ScannerBenchmark/score.py --additional --csv .build/scanner/additional.csv` aufrufen. Die Ergebnisse dieser neuen Verträge getrennt von den sechs inzwischen bekannten Vorlagen bewerten.
+
+Beim niederländischen Vertrag von Mobiverhuur ist die Kurzform in gold.json zu beachten. Die zweite Kilometergrenze gilt für das Wochenende oder die Wochenmitte. Der Vergleich prüft beide Bedingungen. Die unveränderte Sollwertdatei bleibt über ihren Hash nachvollziehbar.

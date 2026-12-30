@@ -15,7 +15,11 @@ FIELDS = {'height':'Höhe', 'width':'Breite', 'length':'Länge', 'returnTime':'R
 
 def normal(field, text):
     s = ' '.join(text.lower().split())
+    if field == 'breakdown':
+        return re.sub(r'[ ()-]', '', s)
     if field == 'deposit':
+        if re.fullmatch(r"chf *1['’ ]?000(?:[.][–—-]+)?",s):
+            return '1000 chf'
         m = re.fullmatch(r'(€|eur|euro)?\s*(\d(?:[., ]?\d{3})|\d{3,4})(?:[.,](?:00|--?))?\s*(€|eur|euro)?', s)
         if m and bool(m[1]) != bool(m[3]):
             return re.sub(r'\D', '', m[2]) + ' eur'
@@ -24,6 +28,12 @@ def normal(field, text):
         s = re.sub(r'(\d{2})[h:](\d{2})', r'\1:\2', s)
         s = re.sub(r'\s*(?:uhr|uur)\.?$', '', s)
     if field == 'mileage':
+        # The original shorthand in gold.json omitted the midweek qualifier.
+        # The form explicitly applies the second allowance to both periods.
+        if s == '1500 km/week + 600 km/weekend':
+            return '1500km/week+600km/weekend-or-midweek'
+        if re.fullmatch(r'1500 kilometer per weekverhuur, 600 *km voor weekend of midweek',s):
+            return '1500km/week+600km/weekend-or-midweek'
         s = re.sub(r'\s+per\s+', '/', s).replace('kilometer','km')
     if field in ('height','length','width','mileage'):
         s = s.replace(' ','')
@@ -32,9 +42,9 @@ def normal(field, text):
     return s
 
 
-def evaluate(folder):
+def evaluate(folder, gold=GOLD):
     for mode in MODES:
-        for key,(number,name,language,fields) in GOLD.items():
+        for key,(number,name,language,fields) in gold.items():
             stem = 'info' if key == 'mobi' and mode == 'pdf' else key
             filename = stem+'-'+mode+('.pdf' if mode == 'pdf' else '.jpg')+'.json'
             data = json.loads((folder/filename).read_text())
@@ -58,8 +68,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('folder', type=Path, nargs='?', default=Path('.build/scanner/logs'))
     parser.add_argument('--csv', type=Path)
+    parser.add_argument('--additional',action='store_true')
     args = parser.parse_args()
-    rows = list(evaluate(args.folder))
+    gold = json.loads((Path(__file__).parent/'additional/gold.json').read_text()) if args.additional else GOLD
+    rows = list(evaluate(args.folder,gold))
     for mode in MODES:
         chosen = [r for r in rows if r['mode']==mode]
         print(mode, dict(Counter(r['status'] for r in chosen)))

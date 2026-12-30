@@ -432,3 +432,24 @@ extension ContractReaderTests {
         XCTAssertFalse(ContractReview(options: items).canSave)
     }
 }
+
+extension ContractReaderTests {
+    func testDeadlinesAndIncompleteLabels() {
+        let cases = ["Termin für die Fahrzeugrückgabe 05.04.2030 bis 11:15 Uhr",
+                     "Hire ends 04/11/2031 by 09:00"]
+        XCTAssertEqual(ContractParser.parse(cases).map(\.value), ["05.04.2030 bis 11:15", "04/11/2031 by 09:00"])
+        XCTAssertTrue(ContractParser.parse(["Lieu de retour convenu :\n(voir le contrat)"]).isEmpty)
+        let pair = "Heure de retour convenue : 09h30 Lieu de retour convenu : 22 rue Exemple, Nice"
+        let found = ContractParser.parse([pair])
+        XCTAssertEqual(found.map(\.value), ["09h30", "22 rue Exemple, Nice"])
+        XCTAssertTrue(ContractParser.parse(["Montant : 75 EUR"]).isEmpty)
+        let deposit = "Un dépôt de garantie a été remis au propriétaire (espèces) Montant : 1200 EUR"
+        XCTAssertEqual(ContractParser.parse([deposit]).map(\.value), ["1200 EUR"])
+    }
+
+    func testTwoPeriodsDoNotCollapseToOneRate() {
+        let terms = "In de huurprijs inbegrepen 1800 kilometer per weekverhuur, 850km voor weekend of\nmidweek. Extra kosten."
+        XCTAssertEqual(ContractParser.parse([terms]).map(\.value), ["1800 kilometer per weekverhuur, 850km voor weekend of midweek"])
+        XCTAssertEqual(ContractParser.parse(["Duur van de huur\nVanaf 06/06/2030 tot 13/06/2030."]).map(\.value), ["13/06/2030"])
+    }
+}

@@ -59,6 +59,9 @@ enum ContractIntelligence {
     private static let allowance = regex(#"\b\d{1,6}\s*(?:km(?:['’]s)?|miles|kilometers?)\b(?:\s*(?:/|per |pro |par |je )\s*(?:miettag|tag|day|jour|dag|week|woche))?|\b(?:unlimited|onbeperkt|unbegrenzt|illimité)\b"#)
     private static let reject = regex(#"\b(?:ohne|keine?|nicht|rückzahlung|entfällt|statt|wahlweise|oder|bzw|optional|alternativ|abzüglich|reduziert|self|no|or|not|non.refundable|waived|without|refund|refunded|geen|niet|zonder|ofwel|sans|pas|ou|remboursée)\b"#)
     private static let endLabel = regex(#"\b(?:mietende|miete bis|fahrzeugrückgabe|rückgabe|return date|drop.off|ramener le véhicule le|eindigt op|date de retour|inleverdatum)\b"#)
+    private static let deadline = regex(#"(?i)\b(?:bis(?: spätestens)?|spätestens|no later than|by|avant|au plus tard|uiterlijk)\s*$"#)
+    private static let pairedHeaders = regex(#"^(?:abholung\s+rückgabe|pick.?up\s+(?:return|drop.off)|départ\s+retour|afhalen\s+inleveren)$"#)
+    private static let pairedAnswers = regex(#"^(?:\d{1,2}[./-]\d{1,2}[./-]20\d\d\s+\d{1,2}[:h]\d{2}\s*){2}$"#)
     private static let fees = regex(#"\b(?:pro|je|per|tag|taglich|day|dépenses|raten|zahlung|erstattung|abzug|deductible|jeweils|zusätzlich|gebühr|erstattet)\b"#)
     private static let countSuffix = regex(#"(?i)^\s*(?:anzahl der tage|tage|days|additional driver)\b"#)
 
@@ -104,6 +107,15 @@ enum ContractIntelligence {
                         evidence = headers.text + "\n" + row
                     }
                 }
+                // Some forms print both labels above a pair of date/time columns.
+                // Require matching order, a tight vertical gap and exactly two pairs.
+                if role != .end, dates.count == 2, index > 0, index < layout.count,
+                   layout[index-1].box.minY - layout[index].box.maxY < 0.036,
+                   matches(pairedHeaders,rows[index-1]).count == 1,
+                   matches(pairedAnswers,row).count == 1 {
+                    role = .end
+                    evidence = rows[index-1] + "\n" + row
+                }
                 let suffix = String(row[last.upperBound...])
                 let tail = evidence == row ? suffix : String(suffix.prefix(while: { !$0.isLetter || "hHuU".contains($0) }))
                 let clocks = matches(time,tail)
@@ -113,6 +125,13 @@ enum ContractIntelligence {
                 if let clock = clocks.first {
                     let separator = tail[..<clock.lowerBound]
                     guard separator.count < 24, !separator.contains(where: \.isNumber) else { continue }
+                    // A deadline or a window must never turn into an exact appointment.
+                    let intro = String(separator)
+                    if let boundary = matches(deadline, intro).first {
+                        answer += " " + intro[boundary].trimmingCharacters(in: .whitespaces)
+                    } else if separator.range(of: #"(?i)\b(?:ab|from|vanaf|après|nach|between|zwischen|tuss[eé]n)\b"#, options: .regularExpression) != nil {
+                        continue
+                    }
                     answer += " " + tail[clock]
                 } else if tail.contains(where: \.isNumber) && matches(countSuffix,tail).isEmpty { continue }
                 add(.returnTime,answer,evidence)

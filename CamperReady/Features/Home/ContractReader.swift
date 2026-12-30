@@ -140,6 +140,10 @@ enum ContractParser {
                 guard result.count < 80, !value.isEmpty, value.count <= 120 else { return }
                 let value = field == .returnTime ? value.trimmingCharacters(in: CharacterSet(charactersIn: "_ ")) : value
                 var key = value.lowercased()
+                if field == .returnPlace {
+                    let cleaned = value.trimmingCharacters(in: CharacterSet(charactersIn: " .:_-…"))
+                    if cleaned.isEmpty || cleaned.range(of: #"(?i)^(?:convenu[e]?|prévu[e]?|agreed|vereinbart|afgesproken|comme au départ)$"#, options: .regularExpression) != nil { return }
+                }
                 if field == .returnTime {
                     if value.isEmpty { return }
                     if evidence.range(of: #"(?i)(?:rückgabe (?:der )?kaution|return of (?:the )?deposit|rückzahlung|kilometerstand|mileage on return)"#, options: .regularExpression) != nil { return }
@@ -148,6 +152,7 @@ enum ContractParser {
                     if let verified = input.verifiedReturns, !verified.contains(key) { return }
                     if input.verifiedDeposits != nil && !ContractIntelligence.validDate(in: value),
                        value.range(of: #"^\s*\d{1,2}[:h.]\d{2}\s*(?:uhr|uur|am|pm)?\s*$"#, options: [.regularExpression,.caseInsensitive]) != nil,
+                       !evidence.localizedCaseInsensitiveContains("heure de retour"),
                        input.text.range(of: #"(?i)übernahme|abholung|pick.up|hire from|collection|départ|afhalen"#, options: .regularExpression) != nil { return }
                 }
                 if field == .deposit {
@@ -193,6 +198,7 @@ enum ContractParser {
                           let prefix = Range(match.range, in: line) else { continue }
                     let rest = String(line[prefix.upperBound...])
                     let value = rest.isEmpty ? next : rest
+                    if field == .returnTime && hasDatedReturn { continue }
                     if field == .returnTime && value.lowercased().hasPrefix("letzten tag bis ") { continue }
                     let valueRange = NSRange(value.startIndex..., in: value)
                     guard value.count <= 120,

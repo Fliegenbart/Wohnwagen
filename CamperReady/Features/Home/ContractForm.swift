@@ -48,6 +48,14 @@ enum ContractForm {
     private static let km = regex(#"nombre de km défini par le contrat *: *(\d{1,6})(?: km)?$"#)
     private static let daily = regex(#"\( *(\d{1,5}) *km\) par jour"#)
     private static let total = regex(#"\( *(\d{1,6}) *km\) pendant toute la location"#)
+    private static let returnDetails = regex(
+        #"^heure de retour(?: convenue)?\s*[:._… ]+("# + clock + #")\s+lieu de retour(?: convenu)?\s*[:._… ]+(\d{1,5}\s+\p{L}[\p{L}\d., ’'-]{3,88})$"#)
+    private static let depositInForm = regex(
+        #"^(?:un )?dépôt de garantie a été remis au propriétaire[^0-9]{0,80}\bmontant\s*[:._… ]+(\d{2,5}\s*(?:EUR|€|CHF))\s*$"#)
+    private static let rentalRange = regex(
+        #"^vanaf[ .…_]*("# + date + #")[ .…_]*tot[ .…_]*("# + date + #")[ .…_]*$"#)
+    private static let twoRates = regex(
+        #"^in de huurprijs inbegrepen (\d{1,5} kilometer per weekverhuur, \d{1,5} *km voor weekend)(?: of)?$"#)
     private static let station = regex(#"\brestitution du (?:camping-car|véhicule) .*à l['’]adresse suivante *:$"#)
     private static let guarantee = regex(#"euros *\( *(\d{1,6}(?:[.,]\d{2})? *€)"#)
     private static let dimension = regex(#"\b("# + [ContractField.height, .width, .length].map(\.labelPattern).joined(separator: "|")
@@ -80,6 +88,19 @@ enum ContractForm {
             if Task.isCancelled { return }
             if row.contains(where: \.isNumber) {
                 let context = rows[max(0, i - 3)..<i].map { $0.prefix(400) }.joined(separator: " ").lowercased()
+                if let details = groups(returnDetails, in: row) {
+                    add(.returnTime, details[0], row)
+                    add(.returnPlace, details[1], row)
+                }
+                if let amount = groups(depositInForm, in: row) { add(.deposit, amount[0], row) }
+                if let range = groups(rentalRange, in: row),
+                   context.contains("huur") || context.contains("duur") {
+                    add(.returnTime, range[1], row)
+                }
+                if let rates = groups(twoRates, in: row), i + 1 < rows.count,
+                   rows[i+1].lowercased().hasPrefix("midweek") {
+                    add(.mileage, rates[0] + " of midweek", row + "\n" + rows[i+1])
+                }
                 if let time = returnValue(row, context: context) { add(.returnTime, time, row) }
                 if let phone = groups(contact, in: row), phone[0].filter(\.isNumber).count >= 6 {
                     add(.breakdown, phone[0], row)
