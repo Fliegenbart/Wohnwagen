@@ -2,7 +2,7 @@
 
 [Version 1.0 in App Store Connect](https://appstoreconnect.apple.com/apps/6853715353/distribution/ios/version/inflight) · iPhone ab iOS 17 · Englisch (UK) als Primärsprache · Reisen und Dienstprogramme
 
-Einmalkauf, Basisland Deutschland, 4,99 €. Der Vertrieb ist auf die 27 EU-Staaten, die Schweiz und das Vereinigte Königreich begrenzt. Apple setzt die jeweiligen lokalen Preise. Die Freigabe nach erfolgreicher Prüfung erfolgt manuell.
+Einmalkauf, Basisland Deutschland, 4,99 €. Der Vertrieb ist auf die 27 EU-Staaten, die Schweiz und das Vereinigte Königreich begrenzt. Apple setzt die jeweiligen lokalen Preise. Die automatische Freigabe nach erfolgreicher Prüfung ist ausgewählt.
 
 Copyright © 2026 David Wegener Marketing Consulting GmbH · mail@davidwegener.de
 
@@ -28,6 +28,7 @@ Wie viel Reserve bleibt mit vollem Wassertank? Welche Dokumente laufen bald ab? 
 
 CamperReady bündelt die Vorbereitung für Wohnmobil, Campervan und Wohnwagen. Lege dein Fahrzeug an und plane eine Reise. Die Übersicht zeigt, was vor der Abfahrt noch offen ist.
 
+• Du mietest einen Camper? Lass dir die Übergabe Schritt für Schritt erklären. Lies den Mietvertrag auf deinem iPhone ein und übernimm geprüfte Angaben wie Rückgabetermin und Kaution.
 • Schätze das Gesamtgewicht mit Gepäck, Wasser, Gas und weiteren Lasten. Probiere einen anderen Wasserstand aus, ohne gespeicherte Werte zu verändern.
 • Passe sechs Checklisten für Abfahrt, Ankunft, kurze Stopps und Saisonwechsel an.
 • Speichere Wartungen, Dokumente, Belege und private Orte im Logbuch. Aktiviere auf Wunsch lokale Erinnerungen.
@@ -57,6 +58,7 @@ How much weight can you still carry with a full water tank? Which documents expi
 
 Add a motorhome, campervan or caravan and plan your trip. CamperReady highlights open tasks before you leave.
 
+• Renting a camper? Follow the handover step by step. Scan the agreement on your iPhone, then check and save details such as the return time and security deposit.
 • Estimate total weight with gear, water, gas and other loads. Try a different water level without changing your records.
 • Customise six lists covering departure, arrival, short stops and seasonal storage.
 • Keep a private log of maintenance, documents, receipts and places. Turn on local reminders if you wish.
@@ -86,6 +88,7 @@ Quelle marge reste-t-il avec le plein d’eau ? Quels documents arrivent à éch
 
 Ajoutez votre camping-car, fourgon aménagé ou caravane et préparez votre voyage. CamperReady indique les points à vérifier avant le départ.
 
+• Vous louez un camping-car ? Suivez les étapes de la prise en main. Scannez le contrat sur votre iPhone, vérifiez les données comme l’heure de restitution et la caution, puis enregistrez-les.
 • Estimez le poids avec les bagages, l’eau, le gaz et les autres charges. Simulez un autre niveau d’eau sans modifier vos données.
 • Personnalisez six listes pour le départ, l’arrivée, les pauses et les changements de saison.
 • Conservez entretiens, documents, reçus et lieux privés dans le carnet. Activez les rappels locaux si besoin.
@@ -115,6 +118,7 @@ Hoeveel laadvermogen blijft over met een volle watertank? Welke documenten verlo
 
 Voeg je camper, buscamper of caravan toe en plan een reis. CamperReady laat zien wat je voor vertrek nog moet doen.
 
+• Huur je een camper? Doorloop de overdracht stap voor stap. Scan het contract op je iPhone, controleer gegevens zoals de inlevertijd en de borg en sla ze op.
 • Schat het totaalgewicht met bagage, water, gas en andere lading. Probeer een ander waterniveau zonder je gegevens te wijzigen.
 • Pas zes lijsten aan voor vertrek, aankomst, korte stops en seizoenswissels.
 • Bewaar onderhoud, documenten, bonnen en favoriete plekken in je logboek. Zet desgewenst lokale herinneringen aan.
@@ -124,4 +128,24 @@ De kernfuncties werken offline en zonder account. Voor kaarten is internet nodig
 
 ## App Review notes
 
-CamperReady works without registration. Start by adding a vehicle with any name. Open the garage from the vehicle button to add optional weights and tank capacities. Tap the trip card to create a trip. In Weight, enter the load and adjust the water preview. In Lists, choose a departure template and tick an item. Documents, maintenance and saved places are in Logbook. Costs are in EUR. Use the gear icon to manage optional local notifications and view privacy information. No paid features, remote account or demo sign-in are required.
+CamperReady 1.0 — Guideline 2.1
+
+2. Purpose and audience
+CamperReady is a personal trip organiser for private campervan, motorhome and caravan owners and occasional renters. It brings handover details, departure checks, estimated payload and trip costs together so people can prepare for a trip and return a rental on time. Entries are private to the device. There is no social feed, public posting, messaging or sharing between app accounts.
+
+3. How to test
+No registration, login, account deletion, demo credentials, external hardware or sample file is required. From the first screen choose “I’m renting a camper”, then “Scan rental agreement” and “Try an example”. The example does not save. To test saving, exit the example, add a field manually, enter a fictional height such as 3.04 m, confirm the field and tap “Apply selection”. Check the rental dashboard, handover tasks and illustrated camper guide. Camera access is optional.
+
+For the owner flow, add a vehicle with any name at launch or from the garage in the vehicle menu. Add optional weights and tank capacities in the vehicle profile and create a trip on Home. In Weight adjust the water preview. In Lists tick a departure task. Logbook holds service entries, documents and places. Costs tracks expenses. Settings includes optional local reminders and privacy information.
+
+4. Services and tools
+The core functions run offline with bundled vehicle reference data, SwiftData and local files. Apple Vision, VisionKit, PDFKit and an on-device field classifier help read selected documents. The user checks and selects each value. No document is sent to us or to a remote AI service. Optional maps use Apple MapKit. External travel and support links open websites. Files selected through iOS may be downloaded by the user's file provider. There is no backend, third-party analytics, advertising, authentication service or payment processor in the app.
+
+5. Regions
+The same features are available in all supported storefronts. The interface supports English, German, French and Dutch. Locale may set default country and formatting. Users can select country-specific reference links. Measurements are metric and expense tracking uses EUR throughout.
+
+6. Content and scope
+This is a consumer travel organiser. It does not rent vehicles, sell insurance or provide regulated services. Weight estimates do not certify roadworthiness or legal compliance. The publisher holds the necessary usage rights for the app's content. Model names identify vehicles. Users import their own private documents.
+
+7. Purchases
+The app is a single paid download. All features are included. There are no in-app purchases, subscriptions or additional paid features.

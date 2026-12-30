@@ -18,7 +18,7 @@ extension RentalGuide {
         }
         let drop = [detail(.returnTime), detail(.returnPlace)].filter { !$0.isEmpty }
         return [measures.joined(separator: " · "), drop.isEmpty ? "" : L("Rückgabe") + " " + drop.joined(separator: " · "),
-                detail(.breakdown), [ContractField.deposit, .mileage, .fuel].compactMap { field -> String? in
+                detail(.breakdown).isEmpty ? "" : ContractField.breakdown.title + " " + detail(.breakdown), [ContractField.deposit, .mileage, .fuel].compactMap { field -> String? in
                     let value = detail(field)
                     return value.isEmpty ? nil : field.title + " " + value
                 }.joined(separator: " · ")].filter { !$0.isEmpty }
@@ -27,13 +27,32 @@ extension RentalGuide {
 
 struct ContractReview {
     var options: [ContractSuggestion] = []
-    private(set) var chosen: [ContractField: String] = [:]
+    private var chosen: [ContractField: (id: String, value: String)] = [:]
 
-    mutating func choose(_ option: ContractSuggestion, enabled: Bool) {
-        chosen[option.field] = enabled ? option.id : nil
+    init(options: [ContractSuggestion] = []) {
+        self.options = options
     }
 
-    var selected: [ContractSuggestion] { options.filter { chosen[$0.field] == $0.id } }
+    var missing: [ContractField] {
+        ContractField.allCases.filter { field in !options.contains { $0.field == field } }
+    }
+
+    mutating func choose(_ option: ContractSuggestion, enabled: Bool) {
+        if enabled {
+            chosen[option.field] = (option.id, option.value)
+        } else if chosen[option.field]?.id == option.id {
+            chosen[option.field] = nil
+        }
+    }
+
+    func isSelected(_ option: ContractSuggestion) -> Bool {
+        guard let confirmation = chosen[option.field] else { return false }
+        return confirmation.id == option.id && confirmation.value == option.value
+    }
+
+    var selected: [ContractSuggestion] { options.filter(isSelected) }
+    var fieldCount: Int { ContractField.allCases.count - missing.count }
+
     var canSave: Bool {
         !selected.isEmpty && selected.allSatisfy { !$0.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
@@ -61,6 +80,9 @@ struct ContractScanView: View {
     @State private var message: String?
     @State private var task: Task<Void, Never>?
     @State private var failed = false
+    @State private var confirmDiscard = false
+    @State private var closeAfterDiscard = false
+    @State private var hasEdits = false
     @State private var enlarged: ContractSuggestion?
 
     var body: some View {
@@ -80,20 +102,25 @@ struct ContractScanView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button(L("Schließen")) { task?.cancel(); dismiss() }
+                    Button(L("Schließen")) { leaveReview(close: true) }
                 }
             }
             .safeAreaInset(edge: .bottom) {
                 if !review.options.isEmpty {
-                    Button {
-                        if example { reset(); return }
-                        do { try save(review.applying(to: guide)); dismiss() }
-                        catch { failed = true }
-                    } label: {
-                        Text(example ? L("Beispiel beenden") : L("Auswahl übernehmen"))
-                            .font(.headline).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 40)
-                    }.buttonStyle(.borderedProminent).disabled(!example && !review.canSave)
-                        .padding().background(.bar)
+                    VStack(spacing: 6) {
+                        if !example {
+                            Text(L("%@ von %@ Angaben ausgewählt", review.selected.count, review.fieldCount))
+                                .font(.subheadline.weight(.medium)).monospacedDigit()
+                        }
+                        Button {
+                            if example { reset(); return }
+                            do { try save(review.applying(to: guide)); dismiss() }
+                            catch { failed = true }
+                        } label: {
+                            Text(example ? L("Beispiel beenden") : L("Auswahl übernehmen"))
+                                .font(.headline).foregroundStyle(.white).frame(maxWidth: .infinity, minHeight: 40)
+                        }.buttonStyle(.borderedProminent).disabled(!example && !review.canSave)
+                    }.padding().background(.bar)
                 }
             }
             .onChange(of: photo) { _, item in
@@ -123,6 +150,14 @@ struct ContractScanView: View {
                 if let data = item.preview, let image = UIImage(data: data) {
                     ContractDetail(image: image, page: item.page)
                 }
+            }
+            .interactiveDismissDisabled(needsConfirmation)
+            .confirmationDialog(L("Änderungen verwerfen?"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+                Button(L("Verwerfen"), role: .destructive) {
+                    reset()
+                    if closeAfterDiscard { dismiss() }
+                }
+                Button(L("Abbrechen"), role: .cancel) {}
             }
             .alert(L("Speichern fehlgeschlagen"), isPresented: $failed) { Button("OK") {} }
         }
@@ -180,6 +215,13 @@ struct ContractScanView: View {
                     Text(L("Beispiel · wird nicht gespeichert")).bold()
                 }
                 Text(L("Prüfe Betrag, Währung und Fristen im Original. Allgemeine Bedingungen können von deiner Buchung abweichen. Wähle nur passende Werte aus. Prüfe Dachaufbauten und Spiegel vor der Fahrt.")).font(.subheadline)
+                if !example && review.options.contains(where: { $0.page > 0 }) {
+                    let gaps = review.missing.filter { guide.detail($0).isEmpty }
+                    if !gaps.isEmpty {
+                        Label(L("Noch offen: %@", gaps.map(\.title).joined(separator: ", ")), systemImage: "list.bullet")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(AppTheme.petrol)
+                    }
+                }
                 if !guide.dimensions.isEmpty { Text(guide.dimensions).font(.footnote.bold()) }
                 if !guide.returnInfo.isEmpty { Text(guide.returnInfo).font(.footnote.bold()) }
             }
@@ -206,7 +248,8 @@ struct ContractScanView: View {
                     TextField(option.field.title, text: $option.value, axis: .vertical)
                         .textFieldStyle(.roundedBorder)
                         .onChange(of: option.value) { _, _ in
-                            if review.chosen[option.field] == option.id { review.choose(option, enabled: false) }
+                            hasEdits = true
+                            review.choose(option, enabled: false)
                         }
                     if !guide.detail(option.field).isEmpty {
                         Text(L("Bisher: %@", guide.detail(option.field))).font(.footnote.bold())
@@ -215,18 +258,18 @@ struct ContractScanView: View {
                         Text(L("Seite %@", option.page) + " · " + option.evidence)
                             .font(.footnote).foregroundStyle(AppTheme.mutedInk)
                     }
-                    Toggle(L("Geprüft und übernehmen"), isOn: Binding(get: { review.chosen[option.field] == option.id },
+                    Toggle(L("Geprüft und übernehmen"), isOn: Binding(get: { review.isSelected(option) },
                         set: { review.choose(option, enabled: $0) }))
                         .disabled(option.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
             if !example { manual }
-            Button(L("Anderes Dokument wählen"), action: reset)
+            Button(L("Anderes Dokument wählen")) { leaveReview(close: false) }
         }
     }
 
     private var manual: some View {
-        let missing = ContractField.allCases.filter { field in !review.options.contains { $0.field == field } }
+        let missing = review.missing
         return Section {
             if !missing.isEmpty {
                 Menu {
@@ -246,7 +289,26 @@ struct ContractScanView: View {
         L("Keine eindeutigen Angaben gefunden. Versuche ein schärferes Bild oder ergänze die Mietnotizen von Hand.")
     }
 
-    private func reset() { review = ContractReview(); example = false; message = nil }
+    private var needsConfirmation: Bool { !example && (hasEdits || !review.selected.isEmpty) }
+
+    private func leaveReview(close: Bool) {
+        if needsConfirmation {
+            closeAfterDiscard = close
+            confirmDiscard = true
+        } else if close {
+            task?.cancel()
+            dismiss()
+        } else {
+            reset()
+        }
+    }
+
+    private func reset() {
+        review = ContractReview()
+        example = false
+        hasEdits = false
+        message = nil
+    }
 
     private func read(_ operation: @escaping () async throws -> [ContractPage]) {
         task?.cancel()

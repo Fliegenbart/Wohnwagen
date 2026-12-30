@@ -193,7 +193,7 @@ struct RentalDashboard: View {
             ContractScanView(guide: guide) { try vehicle.saveRental($0, in: context) }
         }
 
-        LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: 10) {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 10) {
             ForEach(RentalGuide.Stage.allCases, id: \.self) { stage in
                 let selected = guide.stage == stage
                 Button {

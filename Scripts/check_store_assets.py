@@ -38,6 +38,9 @@ for lang in ("de", "en", "fr", "nl"):
         for i, screen in enumerate(("home", "weight", "checklists", "costs", "logbook"), 1):
             image = store / folder / lang / f"{i}-{screen}.jpg"
             assert jpeg_size(image) == size, image
+            # A launch screen can still have exactly the requested pixel dimensions.
+            if folder == "Screenshots-63":
+                assert image.stat().st_size > 100_000, f"Inspect for blank capture: {image}"
 
 for page in [store / "Vorschau.html", *(store / "Website").glob("*.html")]:
     parser = Links()

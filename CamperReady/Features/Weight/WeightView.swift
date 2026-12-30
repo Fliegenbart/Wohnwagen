@@ -227,7 +227,6 @@ struct WeightView: View {
         assessment: WeightAssessmentOutput,
         presentation: WeightPresentation
     ) -> some View {
-        let compactSignals = dynamicTypeSize >= .xLarge
         let capacityLabel = assessment.remainingMarginKg.map { "\(Int($0.rounded(.down))) kg" } ?? "—"
 
         return VStack(alignment: .leading, spacing: 12) {
@@ -265,36 +264,19 @@ struct WeightView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.white.opacity(0.80))
 
-                    if compactSignals {
-                        VStack(spacing: 10) {
-                            weightHeroSignalCard(
-                                title: L("Reserve"),
-                                value: capacityLabel,
-                                systemImage: "scalemass.fill",
-                                accent: .white.opacity(0.92)
-                            )
-                            weightHeroSignalCard(
-                                title: L("Achslast"),
-                                value: presentation.axleRiskLabel,
-                                systemImage: "gauge.with.dots.needle.50percent",
-                                accent: axleRiskAccent(for: assessment.axleRisk)
-                            )
-                        }
-                    } else {
-                        HStack(spacing: 10) {
-                            weightHeroSignalCard(
-                                title: L("Reserve"),
-                                value: capacityLabel,
-                                systemImage: "scalemass.fill",
-                                accent: .white.opacity(0.92)
-                            )
-                            weightHeroSignalCard(
-                                title: L("Achslast"),
-                                value: presentation.axleRiskLabel,
-                                systemImage: "gauge.with.dots.needle.50percent",
-                                accent: axleRiskAccent(for: assessment.axleRisk)
-                            )
-                        }
+                    VStack(spacing: 10) {
+                        weightHeroSignalCard(
+                            title: L("Reserve"),
+                            value: capacityLabel,
+                            systemImage: "scalemass.fill",
+                            accent: .white.opacity(0.92)
+                        )
+                        weightHeroSignalCard(
+                            title: L("Achslast"),
+                            value: presentation.axleRiskLabel,
+                            systemImage: "gauge.with.dots.needle.50percent",
+                            accent: axleRiskAccent(for: assessment.axleRisk)
+                        )
                     }
 
                     Text(assessment.warnings.first ?? presentation.confidenceNote)
@@ -345,21 +327,21 @@ struct WeightView: View {
                 .frame(width: 32, height: 32)
                 .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
 
-            VStack(alignment: .leading, spacing: 4) {
+            let layout = dynamicTypeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                : AnyLayout(HStackLayout(spacing: 8))
+            layout {
                 Text(title)
-                    .font(.caption.weight(.bold))
-                    .textCase(.uppercase)
-                    .tracking(0.8)
-                    .foregroundStyle(.white.opacity(0.68))
-
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 Text(value)
-                    .font(.headline)
-                    .minimumScaleFactor(0.82)
+                    .font(.headline.monospacedDigit())
                     .foregroundStyle(.white)
+                    .layoutPriority(1)
             }
-
-            Spacer()
         }
+        .accessibilityElement(children: .combine)
         .padding(.vertical, 12)
         .padding(.horizontal, 14)
         .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 18, style: .continuous))

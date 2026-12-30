@@ -28,6 +28,32 @@ final class ContractReaderTests: XCTestCase {
         XCTAssertEqual(review.applying(to: guide).detail(.height), "")
     }
 
+    func testReviewCountsDistinctFieldsAndRequiresConfirmationAfterEdits() {
+        let options = ContractParser.parse(["Kaution 500 €", "Kaution 700 €", "Fahrzeughöhe 3,04 m"])
+        var review = ContractReview(options: options)
+        XCTAssertEqual(review.fieldCount, 2)
+        XCTAssertEqual(review.missing.count, 7)
+        XCTAssertTrue(review.missing.contains(.returnTime))
+        guard let first = options.first else { return XCTFail("Missing candidates") }
+        review.choose(first, enabled: true)
+        XCTAssertTrue(review.canSave)
+        review.options[0].value = "900 €"
+        XCTAssertFalse(review.canSave)
+        XCTAssertEqual(review.applying(to: RentalGuide()), RentalGuide())
+        review.choose(review.options[0], enabled: true)
+        XCTAssertEqual(review.applying(to: RentalGuide()).detail(first.field), "900 €")
+    }
+
+    func testManualEntryCannotReplaceStoredValueWithWhitespace() {
+        var guide = RentalGuide()
+        guide.setDetail("West", for: .returnPlace)
+        let option = ContractSuggestion(field: .returnPlace, page: 0, evidence: "", value: "  ")
+        var review = ContractReview(options: [option])
+        review.choose(option, enabled: true)
+        XCTAssertFalse(review.canSave)
+        XCTAssertEqual(review.applying(to: guide), guide)
+    }
+
     func testRejectsUnrelatedAndAmbiguousValues() {
         let input = "Deposit: £200\nBreite 2.5\nKaution: 300 EUR Rückgabe: 12:00\nLength: 3 days\nName: Test\nFreikilometer: extra"
         XCTAssertTrue(ContractParser.parse([input]).isEmpty)
