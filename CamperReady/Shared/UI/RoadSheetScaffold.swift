@@ -4,7 +4,7 @@ struct RoadSheetScaffold<Content: View>: View {
     let eyebrow: String
     let title: String
     let subtitle: String
-    let systemImage: String
+    let icon: Image
     let content: Content
 
     init(
@@ -14,17 +14,27 @@ struct RoadSheetScaffold<Content: View>: View {
         systemImage: String,
         @ViewBuilder content: () -> Content
     ) {
+        self.init(eyebrow: eyebrow, title: title, subtitle: subtitle, icon: Image(systemName: systemImage), content: content)
+    }
+
+    init(
+        eyebrow: String,
+        title: String,
+        subtitle: String,
+        icon: Image,
+        @ViewBuilder content: () -> Content
+    ) {
         self.eyebrow = eyebrow
         self.title = title
         self.subtitle = subtitle
-        self.systemImage = systemImage
+        self.icon = icon
         self.content = content()
     }
 
     var body: some View {
         AppCanvas {
             VStack(spacing: 0) {
-                Label(subtitle, systemImage: systemImage)
+                Label { Text(subtitle) } icon: { icon }
                     .font(.subheadline)
                     .foregroundStyle(AppTheme.petrol)
                     .frame(maxWidth: .infinity, alignment: .leading)

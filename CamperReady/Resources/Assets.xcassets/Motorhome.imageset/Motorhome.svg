@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="26" height="17" viewBox="0 0 36 24">
+  <path fill-rule="evenodd" d="M1 18V4Q1 1 4 1H26Q31 1 32 5Q32.5 7 30.5 7H29L32 13L34 14Q35 14.5 35 16V18Q35 19.5 33.5 19.5H32A5 5 0 0 0 22 19.5H13A5 5 0 0 0 3 19.5H2.5Q1 19.5 1 18Z
+    M5 5Q4 5 4 6V10Q4 11 5 11H11Q12 11 12 10V6Q12 5 11 5Z
+    M16 5Q15 5 15 6V15H20V6Q20 5 19 5Z
+    M23 8V13H29.2L26.7 8Z"/>
+  <circle cx="8" cy="19.5" r="3.3"/>
+  <circle cx="27" cy="19.5" r="3.3"/>
+</svg>

@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-private struct VehicleDraft {
+struct VehicleDraft {
     var name = ""
     var vehicleKind: VehicleKind = .motorhome
     var brand = ""
@@ -38,6 +38,16 @@ private struct VehicleDraft {
         notes = vehicle.notes
     }
 
+    mutating func apply(_ camper: CamperModel) {
+        let oldTitle = [brand, model].filter { !$0.isEmpty }.joined(separator: " ")
+        if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || name == oldTitle {
+            name = camper.id
+        }
+        brand = camper.brand
+        model = camper.model
+        if let kind = camper.kind { vehicleKind = kind }
+    }
+
     var canSave: Bool {
         !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         [gvwrKg, measuredEmptyWeightKg, freshWaterCapacityL, greyWaterCapacityL, gasBottleSizeKg]
@@ -54,6 +64,7 @@ struct VehicleProfileView: View {
 
     @State private var saveFailed = false
     @State private var draft: VehicleDraft
+    @State private var showFinder = false
 
     init(vehicle: VehicleProfile?, onSave: ((VehicleProfile) -> Void)? = nil) {
         self.vehicle = vehicle
@@ -67,19 +78,32 @@ struct VehicleProfileView: View {
                 eyebrow: L("Dein Camper"),
                 title: vehicle == nil ? L("Camper anlegen") : L("Camper-Profil"),
                 subtitle: SheetCopy.vehicleProfileSubtitle,
-                systemImage: "car.side.fill"
+                icon: Image("Motorhome")
             ) {
                 Form {
                     Section {
-                        TextField(L("Name"), text: nameBinding)
+                        Button { showFinder = true } label: {
+                            HStack {
+                                Label(L("Camper finden"), systemImage: "magnifyingglass")
+                                    .font(.headline)
+                                Spacer()
+                                Image(systemName: "text.viewfinder").accessibilityHidden(true)
+                            }
+                            .foregroundStyle(AppTheme.petrol)
+                        }
+                    } footer: {
+                        Text(L("Suche nach deinem Modell oder wähle ein Foto des Schriftzugs. Prüfe die Angaben vor dem Speichern."))
+                    }
+                    Section {
+                        profileField(L("Name"), text: nameBinding)
                         Picker(L("Fahrzeugtyp"), selection: vehicleKindBinding) {
                             ForEach(VehicleKind.allCases) { kind in
                                 Text(kind.title).tag(kind)
                             }
                         }
-                        TextField(L("Marke"), text: brandBinding)
-                        TextField(L("Modell"), text: modelBinding)
-                        TextField(L("Kennzeichen"), text: licensePlateBinding)
+                        profileField(L("Marke"), text: brandBinding)
+                        profileField(L("Modell"), text: modelBinding)
+                        profileField(L("Kennzeichen"), text: licensePlateBinding)
                         Picker(L("Zulassungsland"), selection: countryBinding) {
                             ForEach(CountryPreset.allCases) { country in
                                 Text(country.title).tag(country)
@@ -121,6 +145,11 @@ struct VehicleProfileView: View {
                     }
                 }
             }
+            .sheet(isPresented: $showFinder) {
+                CamperFinderView(query: [draft.brand, draft.model].filter { !$0.isEmpty }.joined(separator: " ")) {
+                    draft.apply($0)
+                }
+            }
             .navigationTitle(vehicle == nil ? L("Camper anlegen") : L("Camper-Profil"))
             .navigationBarTitleDisplayMode(.inline)
             .alert(L("Speichern fehlgeschlagen"), isPresented: $saveFailed) { Button("OK") {} }
@@ -136,6 +165,14 @@ struct VehicleProfileView: View {
                     .disabled(!draft.canSave)
                 }
             }
+        }
+    }
+
+    private func profileField(_ label: String, text: Binding<String>) -> some View {
+        LabeledContent(label) {
+            TextField("—", text: text)
+                .multilineTextAlignment(.trailing)
+                .accessibilityLabel(label)
         }
     }
 

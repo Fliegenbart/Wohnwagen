@@ -51,7 +51,7 @@ struct RootTabView: View {
                                 navigation.navigate(for: .vehicleProfile)
                             } label: {
                                 HStack(spacing: 6) {
-                                    Image(systemName: "car.side.fill")
+                                    Image("Motorhome").accessibilityHidden(true)
                                     Text(vehicle?.name ?? L("Garage")).lineLimit(1).font(.subheadline.bold())
                                     Image(systemName: "chevron.down").font(.caption2.bold())
                                 }.frame(maxWidth: 180)

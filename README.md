@@ -12,7 +12,7 @@ A normal installation starts empty. For a seeded in-memory simulator session add
 
 ## Workflows
 
-- Open the vehicle menu for the garage. A name is enough to start. Add measured empty weight, permitted maximum, tanks and gas data when known.
+- Open the vehicle menu for the garage. A name is enough to start. Use **Find a camper** to search the [offline model catalogue](Docs/Camper-Katalog.md) or read a model badge from a photo on the device. Add measured empty weight, permitted maximum, tanks and gas data when known.
 - Create or edit a trip on Home. Use the calendar to reopen a previous trip. Only one trip per vehicle is active at a time.
 - Weight combines entered loads, fresh and grey water, gas contents, gear and travellers. For caravans, people in the tow vehicle are excluded. The water slider only previews changes.
 - Lists cover departure, arrival, stops, storage, winter and spring. The departure assessment uses the current trip’s departure list. The header menu starts lists and resets progress.
