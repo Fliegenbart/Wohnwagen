@@ -4,6 +4,7 @@ import SwiftData
 @Model
 final class VehicleProfile {
     var id: UUID
+    var travelToolsData: Data?
     var createdAt: Date
     var updatedAt: Date
     var isPrimary: Bool

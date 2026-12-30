@@ -12,6 +12,7 @@ A normal installation starts empty. For a seeded in-memory simulator session add
 
 ## Workflows
 
+- Open **Scan rental agreement** in the rental dashboard to review individual values from a camera scan, photo or PDF. The **Camper guide** also works with owned vehicles. It has illustrated instructions, troubleshooting, a packing list, supply estimates and country links. See [scanner and guide notes](Docs/Mietvertrag-und-Camperhilfe.md).
 - Choose **I’m renting a camper** at first launch or in the garage. Each rental creates a separate local profile. Keep dimensions, contact and return notes together. Pick-up and return checks persist. Driving and campsite checks restart when you change sections or background the app. **Photos & rental documents** opens the logbook to attach files. Turn on the trip overview for the regular dashboard. Rental notes stay on the device and are excluded from the vehicle JSON export.
 - Open the vehicle menu for the garage. A name is enough to start. Use **Find a camper** to search the [offline model catalogue](Docs/Camper-Katalog.md) or read a model badge from a photo on the device. For supported models, select the model year and variant, review the manufacturer values and apply individual fields. Running mass is for reference only. Enter measured empty weight separately.
 - Create or edit a trip on Home. Use the calendar to reopen a previous trip. Only one trip per vehicle is active at a time.

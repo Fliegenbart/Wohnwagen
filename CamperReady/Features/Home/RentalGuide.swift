@@ -60,6 +60,7 @@ struct RentalGuide: Codable, Equatable {
         var repeating: Bool { self == .drive || self == .stay }
     }
 
+    var contract: [String: String]?
     var dimensions = ""
     var contact = ""
     var returnInfo = ""
@@ -143,6 +144,8 @@ struct RentalDashboard: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var phase
     @State private var draft: RentalEditor?
+    @State private var scan = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var failed = false
     @State private var sessionChecks = Set<String>()
 
@@ -158,11 +161,14 @@ struct RentalDashboard: View {
                     Spacer()
                     Image(systemName: "square.and.pencil")
                 }.font(.headline)
-                if guide.dimensions.isEmpty {
+                if guide.dimensions.isEmpty && guide.contractSummary.isEmpty {
                     Text(L("Frag nach der Höhe inklusive Dachaufbauten. Hier kannst du auch Kontakt und Rückgabe notieren."))
                         .font(.subheadline)
-                } else {
+                } else if !guide.dimensions.isEmpty {
                     Text(guide.dimensions).font(.title3.bold())
+                }
+                ForEach(Array(guide.contractSummary.enumerated()), id: \.offset) { _, text in
+                    Text(verbatim: text).font(.subheadline.bold())
                 }
                 if !guide.contact.isEmpty { Label(guide.contact, systemImage: "phone") }
                 if !guide.returnInfo.isEmpty { Label(guide.returnInfo, systemImage: "flag.checkered") }
@@ -171,6 +177,20 @@ struct RentalDashboard: View {
         }.buttonStyle(.plain)
         .sheet(item: $draft) { editor in
             RentalForm(guide: editor.guide) { try vehicle.saveRental($0, in: context) }
+        }
+
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout()) : AnyLayout(HStackLayout(spacing: 10))
+        layout {
+            Button { scan = true } label: {
+                Label(L("Mietvertrag scannen"), systemImage: "doc.viewfinder")
+                    .font(.subheadline.bold()).multilineTextAlignment(.leading).padding(.horizontal, 8)
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .foregroundStyle(AppTheme.petrol).background(AppTheme.sunSoft, in: RoundedRectangle(cornerRadius: 16))
+            }.buttonStyle(.plain)
+            CampHubButton(vehicle: vehicle)
+        }
+        .sheet(isPresented: $scan) {
+            ContractScanView(guide: guide) { try vehicle.saveRental($0, in: context) }
         }
 
         LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: 10) {
@@ -251,6 +271,7 @@ private struct RentalEditor: Identifiable {
 private struct RentalForm: View {
     @Environment(\.dismiss) private var dismiss
     @State var guide: RentalGuide
+    @State private var expanded = false
     let save: (RentalGuide) throws -> Void
     @State private var failed = false
 
@@ -263,10 +284,18 @@ private struct RentalForm: View {
                     field(L("Rückgabe – wann, wo, welche Regeln?"), $guide.returnInfo)
                 }
                 Section {
+                    DisclosureGroup(L("Vertragsangaben"), isExpanded: $expanded) {
+                        ForEach(ContractField.allCases) { item in
+                            field(item.title, Binding(get: { guide.detail(item) }, set: { guide.setDetail($0, for: item) }))
+                        }
+                    }
+                }
+                Section {
                     field(L("Kilometer, Kraftstoff, Tankstand und Vorschäden"), $guide.condition)
                     field(L("Was hat der Vermieter gezeigt?"), $guide.instructions)
                 }
             }
+            .onAppear { expanded = !(guide.contract ?? [:]).isEmpty }
             .navigationTitle(L("Mietnotizen"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

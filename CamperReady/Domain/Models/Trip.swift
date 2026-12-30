@@ -4,6 +4,7 @@ import SwiftData
 @Model
 final class Trip {
     var id: UUID
+    var travelToolsData: Data?
     var vehicleID: UUID
     var title: String
     var startDate: Date

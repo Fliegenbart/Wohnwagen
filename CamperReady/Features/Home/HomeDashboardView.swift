@@ -85,6 +85,7 @@ struct HomeDashboardView: View {
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 24))
                     }.buttonStyle(.plain)
+                    if vehicle.rental == nil { CampHubButton(vehicle: vehicle) }
                     HStack {
                         Text(L("Vor der Abfahrt")).font(.title2.bold())
                         Spacer()
