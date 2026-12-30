@@ -46,7 +46,7 @@ struct HomeDashboardView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 if let vehicle, let guide = vehicle.rental {
-                    RentalDashboard(vehicle: vehicle, guide: guide).id(vehicle.id)
+                    RentalDashboard(vehicle: vehicle, guide: guide)
                     Toggle(L("Reiseübersicht"), isOn: $showTravelTools)
                 }
                 if let vehicle, vehicle.rental == nil || showTravelTools {
@@ -155,6 +155,7 @@ struct HomeDashboardView: View {
             }.foregroundStyle(AppTheme.ink)
                 .padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 24)
         }
+        .id(vehicle?.id)
         .onChange(of: vehicle?.id) { _, _ in showTravelTools = false }
         .sheet(isPresented: $createVehicle) {
             VehicleProfileView(vehicle: nil) { activeVehicleStore.select($0) }
