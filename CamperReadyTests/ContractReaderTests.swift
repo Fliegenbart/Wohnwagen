@@ -44,6 +44,24 @@ final class ContractReaderTests: XCTestCase {
         XCTAssertEqual(review.applying(to: RentalGuide()).detail(first.field), "900 €")
     }
 
+    func testDiscardedScannerRowsCannotReadOrChangeANewDocument() {
+        let item = ContractSuggestion(field: .height, page: 0, evidence: "", value: "3.04 m")
+        var review = ContractReview(options: [item])
+        let first = review.sessionID
+        review.choose(item, enabled: true)
+        XCTAssertTrue(review.edit(item.id, in: first, value: "3.15 m"))
+        XCTAssertFalse(review.canSave)
+        XCTAssertEqual(review.current(item.id, in: first)?.value, "3.15 m")
+        review = ContractReview()
+        XCTAssertNil(review.current(item.id, in: first))
+        XCTAssertFalse(review.edit(item.id, in: first, value: "delayed input"))
+        review = ContractReview(options: [item])
+        review.choose(item, enabled: true)
+        XCTAssertNil(review.current(item.id, in: first))
+        XCTAssertFalse(review.edit(item.id, in: first, value: "delayed input"))
+        XCTAssertEqual(review.selected.first?.value, "3.04 m")
+    }
+
     func testManualEntryCannotReplaceStoredValueWithWhitespace() {
         var guide = RentalGuide()
         guide.setDetail("West", for: .returnPlace)

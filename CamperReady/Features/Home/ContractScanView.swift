@@ -26,6 +26,7 @@ extension RentalGuide {
 }
 
 struct ContractReview {
+    let sessionID = UUID()
     var options: [ContractSuggestion] = []
     private var chosen: [ContractField: (id: String, value: String)] = [:]
 
@@ -35,6 +36,21 @@ struct ContractReview {
 
     var missing: [ContractField] {
         ContractField.allCases.filter { field in !options.contains { $0.field == field } }
+    }
+
+    // A row can outlive its document during a SwiftUI dismissal animation.
+    // Always resolve it within the original session, never by a captured index.
+    func current(_ id: String, in session: UUID) -> ContractSuggestion? {
+        guard session == sessionID else { return nil }
+        return options.first { $0.id == id }
+    }
+
+    mutating func edit(_ id: String, in session: UUID, value: String) -> Bool {
+        guard session == sessionID, let index = options.firstIndex(where: { $0.id == id }),
+              options[index].value != value else { return false }
+        choose(options[index], enabled: false)
+        options[index].value = value
+        return true
     }
 
     mutating func choose(_ option: ContractSuggestion, enabled: Bool) {
@@ -225,7 +241,9 @@ struct ContractScanView: View {
                 if !guide.dimensions.isEmpty { Text(guide.dimensions).font(.footnote.bold()) }
                 if !guide.returnInfo.isEmpty { Text(guide.returnInfo).font(.footnote.bold()) }
             }
-            ForEach($review.options) { $option in
+            let session = review.sessionID
+            ForEach(review.options) { option in
+                let id = option.id
                 Section {
                     Text(option.field.title).font(.headline)
                     if option.page > 0 && !example {
@@ -245,12 +263,11 @@ struct ContractScanView: View {
                             }.buttonStyle(.borderless)
                         }
                     }
-                    TextField(option.field.title, text: $option.value, axis: .vertical)
-                        .textFieldStyle(.roundedBorder)
-                        .onChange(of: option.value) { _, _ in
-                            hasEdits = true
-                            review.choose(option, enabled: false)
-                        }
+                    TextField(option.field.title, text: Binding(
+                        get: { review.current(id, in: session)?.value ?? "" },
+                        set: { if review.edit(id, in: session, value: $0) { hasEdits = true } }
+                    ), axis: .vertical)
+                    .textFieldStyle(.roundedBorder)
                     if !guide.detail(option.field).isEmpty {
                         Text(L("Bisher: %@", guide.detail(option.field))).font(.footnote.bold())
                     }
@@ -258,9 +275,15 @@ struct ContractScanView: View {
                         Text(L("Seite %@", option.page) + " · " + option.evidence)
                             .font(.footnote).foregroundStyle(AppTheme.mutedInk)
                     }
-                    Toggle(L("Geprüft und übernehmen"), isOn: Binding(get: { review.isSelected(option) },
-                        set: { review.choose(option, enabled: $0) }))
-                        .disabled(option.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    Toggle(L("Geprüft und übernehmen"), isOn: Binding(
+                        get: { review.current(id, in: session).map(review.isSelected) ?? false },
+                        set: { enabled in
+                            if let current = review.current(id, in: session) {
+                                review.choose(current, enabled: enabled)
+                            }
+                        }
+                    ))
+                    .disabled(option.value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
             }
             if !example { manual }
