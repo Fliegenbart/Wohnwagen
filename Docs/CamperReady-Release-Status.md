@@ -1,6 +1,6 @@
 # CamperReady 1.0 für iPhone · 31. Dezember 2026
 
-**Version 1.0 (5) hat den Status „Bereit zur Prüfung“.** Xcode bestätigte den Upload am 31. Dezember 2026 um 16:26 Uhr MEZ. App Store Connect hat den Build verarbeitet. Die Versionsseite enthält Build 5, die sieben Prüfpunkte und den privaten Videoanhang. Automatische Veröffentlichung nach Genehmigung ist ausgewählt. Im Prüfthread liegt die Antwort mit demselben Video als Entwurf vor. Die erneute Einreichung ist offen.
+**Version 1.0 (5) wurde am 31. Dezember 2026 um 17:55 Uhr MEZ erneut eingereicht.** App Store Connect bestätigte für diesen Build „Warten auf Prüfung“. Die Antwort mit allen sieben Punkten und der Datei `CamperReady-1.0-5.mp4` ist im Prüfthread als zweite Nachricht sichtbar. In der Antwort und den Prüfanmerkungen ist die tatsächliche Geräteversion iOS 27.2.1 angegeben. Die automatische Veröffentlichung nach Genehmigung ist ausgewählt. Apples Entscheidung steht noch aus.
 
 Der UI-Test mit Build 4 hat einen Absturz nach dem Beenden des Scannerbeispiels und Schließen des Scanners ausgelöst. SwiftUI griff über eine alte Zeilenbindung auf einen bereits geleerten Index zu. Build 5 prüft die Identität des Dokuments und der Zeile bei jedem Zugriff. Derselbe Test erreicht jetzt nach dem Schließen die Camperhilfe und die Seite „Wasser“. Die 122 Tests je Sprache liefen ohne Fehler. Den separaten UI-Test mit einem gestarteten iPhone-Simulator und dem Ruby-Gem xcodeproj ausführen.
 
@@ -16,7 +16,7 @@ Apple hat Build 3 am 30. Dezember zurückgewiesen und sieben Informationen angef
 
 - Der Test auf einem physischen iPhone 17 Pro Max mit iOS 27.2.1 bestand am 31. Dezember um 17:28 Uhr MEZ. Der Ablauf dauerte 51 Sekunden und führte vom Testfahrzeug über Garage, Mietmodus, Abfahrt und Scannerbeispiel zur illustrierten Wasserhilfe. Der Scanner ließ sich ohne Absturz schließen.
 - Die für Apple vorbereitete MP4-Datei beginnt mit dem App-Start. Der private Home-Bildschirm vor dem Start wurde entfernt. Laufzeit 48,875 Sekunden, H.264, 792 × 1720, ohne Ton. Das Video und die Geräteprotokolle verbleiben außerhalb des Repositorys.
-- Apple verlangt die neueste iOS-Version. Das [Apple-Verzeichnis](https://support.apple.com/de-de/100100) nennt am 31. Dezember 27.3.1. Die Anmerkungen und der Nachrichtenentwurf nennen die tatsächlich aufgezeichnete Version 27.2.1. Falls eine neue Aufnahme erfolgt, beide Anhänge und beide Texte anpassen.
+- Apple verlangt die neueste iOS-Version. Das [Apple-Verzeichnis](https://support.apple.com/de-de/100100) nennt am 31. Dezember 27.3.1. Die Anmerkungen und die gesendete Antwort nennen die tatsächlich aufgezeichnete Version 27.2.1. Falls eine neue Aufnahme erfolgt, beide Anhänge und beide Texte anpassen.
 - Die fünf englischen Bilder aus App-Store/Screenshots-63/en wurden hochgeladen und nach erneutem Laden in der richtigen Reihenfolge bestätigt. Die drei anderen Sprachen enthalten jeweils fünf Bilder der bisherigen Serie.
 - Zwei Abstürze von Build 1 unter macOS 26.4.1 zeigen einen Zugriff auf den geschützten Stackbereich im SwiftUI-Rendering. Der Mac ist im Entwicklungsprofil nicht registriert, daher konnte der lokale Test von Build 4 auf dem Mac nicht starten. Die Mac-Vertriebseinstellung ist unverändert.
 
