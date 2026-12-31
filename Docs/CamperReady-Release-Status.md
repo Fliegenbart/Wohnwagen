@@ -1,6 +1,6 @@
 # CamperReady 1.0 für iPhone · 31. Dezember 2026
 
-**Build 5 ist lokal archiviert und signiert.** Der Store-Entwurf enthält noch Build 4. Auf dem iPhone wurde Version 1.0 (4) als Update installiert. Die Aufnahme auf dem echten Gerät, die Antwort und die erneute Einreichung sind offen.
+**Build 5 ist auf dem iPhone installiert und zu App Store Connect hochgeladen.** Die Geräteabfrage bestätigte Version 1.0 (5). Xcode meldete am 31. Dezember 2026 um 16:26 Uhr MEZ den erfolgreichen Upload und den Beginn der Verarbeitung. Im zuletzt bestätigten Versionsentwurf war noch Build 4 ausgewählt. Die Aufnahme auf dem echten Gerät, die Auswahl von Build 5, die Antwort und die erneute Einreichung sind offen.
 
 Der UI-Test mit Build 4 hat einen Absturz nach dem Beenden des Scannerbeispiels und Schließen des Scanners ausgelöst. SwiftUI griff über eine alte Zeilenbindung auf einen bereits geleerten Index zu. Build 5 prüft die Identität des Dokuments und der Zeile bei jedem Zugriff. Derselbe Test erreicht jetzt nach dem Schließen die Camperhilfe und die Seite „Wasser“. Die 122 Tests je Sprache liefen ohne Fehler. Den separaten UI-Test mit einem gestarteten iPhone-Simulator und dem Ruby-Gem xcodeproj ausführen.
 
