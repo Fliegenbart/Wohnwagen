@@ -1,6 +1,6 @@
 # CamperReady 1.0 für iPhone · 31. Dezember 2026
 
-**Build 5 ist auf dem iPhone installiert und zu App Store Connect hochgeladen.** Die Geräteabfrage bestätigte Version 1.0 (5). Xcode meldete am 31. Dezember 2026 um 16:26 Uhr MEZ den erfolgreichen Upload und den Beginn der Verarbeitung. Im zuletzt bestätigten Versionsentwurf war noch Build 4 ausgewählt. Die Aufnahme auf dem echten Gerät, die Auswahl von Build 5, die Antwort und die erneute Einreichung sind offen.
+**Version 1.0 (5) hat den Status „Bereit zur Prüfung“.** Xcode bestätigte den Upload am 31. Dezember 2026 um 16:26 Uhr MEZ. App Store Connect hat den Build verarbeitet. Die Versionsseite enthält Build 5, die sieben Prüfpunkte und den privaten Videoanhang. Automatische Veröffentlichung nach Genehmigung ist ausgewählt. Im Prüfthread liegt die Antwort mit demselben Video als Entwurf vor. Die erneute Einreichung ist offen.
 
 Der UI-Test mit Build 4 hat einen Absturz nach dem Beenden des Scannerbeispiels und Schließen des Scanners ausgelöst. SwiftUI griff über eine alte Zeilenbindung auf einen bereits geleerten Index zu. Build 5 prüft die Identität des Dokuments und der Zeile bei jedem Zugriff. Derselbe Test erreicht jetzt nach dem Schließen die Camperhilfe und die Seite „Wasser“. Die 122 Tests je Sprache liefen ohne Fehler. Den separaten UI-Test mit einem gestarteten iPhone-Simulator und dem Ruby-Gem xcodeproj ausführen.
 
@@ -8,19 +8,17 @@ Der UI-Test mit Build 4 hat einen Absturz nach dem Beenden des Scannerbeispiels 
 bash Scripts/ScannerUITest/run.sh "$SIMULATOR_UDID"
 ```
 
-**Bisheriger Stand von Build 4.** Xcode meldete am 31. Dezember um 00:34 Uhr MEZ einen erfolgreichen regulären Upload. TestFlight zeigte anschließend „Bereit zur Übermittlung“. Im neu geladenen Versionsentwurf steht Build 4, automatische Veröffentlichung nach Genehmigung. Der Status ist „In Vorbereitung zur Übermittlung“.
-
 [Versionsentwurf](https://appstoreconnect.apple.com/apps/6853715353/distribution/ios/version/inflight) · [Prüfbericht](https://appstoreconnect.apple.com/apps/6853715353/distribution/reviewsubmissions/details/22c8592e-d407-4139-9a51-676b580b29a9) · [TestFlight](https://appstoreconnect.apple.com/apps/6853715353/testflight/ios)
 
-## Vor einer erneuten Übermittlung
+## Rückfrage zu Richtlinie 2.1
 
-Apple hat Build 3 am 30. Dezember unter Richtlinie 2.1 zurückgewiesen und sieben Informationen angefordert. Die Antworten auf Punkte 2 bis 7 stehen im Feld „Anmerkungen“ und in den [Store-Texten](App-Store-Metadata.md#app-review-notes). Apple verlangt zusätzlich eine Aufnahme vom echten Gerät und die Antworten im Nachrichtenthread. Der frühere Review ist durch den Upload allein nicht erledigt.
+Apple hat Build 3 am 30. Dezember zurückgewiesen und sieben Informationen angefordert. Die Antworten zu Punkten 2 bis 7 stehen auch in den [Store-Texten](App-Store-Metadata.md#app-review-notes).
 
-1. Auf einem echten iPhone mit aktuellem iOS die korrigierte Fassung testen. Vor der Aufnahme Mitteilungen ausblenden und nur fiktive Daten verwenden. Bestehende Daten behalten.
-2. Aufnahme vor dem Öffnen starten, CamperReady vom Home-Bildschirm öffnen. „Ich miete einen Camper“ beim ersten Start oder in der Garage wählen. Eine Aufgabe abhaken, Camperhilfe zeigen, „Mietvertrag scannen“ und „Beispiel ausprobieren“ öffnen. Beispiel beenden und eine fiktive Angabe von Hand bestätigen. Falls möglich anschließend eine Reise, die Wasservorschau und die Packliste zeigen.
-3. Video auf private Inhalte kontrollieren. Die Aufnahme privat für App Review bereitstellen und in den Anmerkungen und der Antwort mit Gerätemodell, iOS-Version und Build nennen. Alle sechs schriftlichen Antworten auch an den bestehenden Prüfthread senden. Bei der Übermittlung sicherstellen, dass die korrigierte Buildnummer mit der Aufnahme übereinstimmt. Keine privaten Videos ins Repository aufnehmen.
-4. App-Store-Bilder mit der geprüften Serie unter App-Store/Screenshots-63 abgleichen. Beim Wechsel der englischen Galerie wurde der Mac im Dateidialog gesperrt. Vor der Übermittlung alle fünf englischen Bilder prüfen und nötigenfalls aus dem Ordner en hochladen. Die alte Serie ist in der Inhalts-Mediathek und im Git-Stand 510ce1c erhalten. Die drei anderen Galerien enthalten noch die bisherige Serie. Der ältere 6,9-Zoll-Satz dient nur als Vergleich.
-5. Zwei Abstürze von Build 1 unter macOS 26.4.1 zeigen einen Zugriff auf den geschützten Stackbereich im SwiftUI-Rendering. Der Mac ist im Entwicklungsprofil nicht registriert, daher konnte der lokale Test von Build 4 auf dem Mac nicht starten. Die Mac-Vertriebseinstellung ist unverändert.
+- Der Test auf einem physischen iPhone 17 Pro Max mit iOS 27.2.1 bestand am 31. Dezember um 17:28 Uhr MEZ. Der Ablauf dauerte 51 Sekunden und führte vom Testfahrzeug über Garage, Mietmodus, Abfahrt und Scannerbeispiel zur illustrierten Wasserhilfe. Der Scanner ließ sich ohne Absturz schließen.
+- Die für Apple vorbereitete MP4-Datei beginnt mit dem App-Start. Der private Home-Bildschirm vor dem Start wurde entfernt. Laufzeit 48,875 Sekunden, H.264, 792 × 1720, ohne Ton. Das Video und die Geräteprotokolle verbleiben außerhalb des Repositorys.
+- Apple verlangt die neueste iOS-Version. Das [Apple-Verzeichnis](https://support.apple.com/de-de/100100) nennt am 31. Dezember 27.3.1. Die Anmerkungen und der Nachrichtenentwurf nennen die tatsächlich aufgezeichnete Version 27.2.1. Falls eine neue Aufnahme erfolgt, beide Anhänge und beide Texte anpassen.
+- Die fünf englischen Bilder aus App-Store/Screenshots-63/en wurden hochgeladen und nach erneutem Laden in der richtigen Reihenfolge bestätigt. Die drei anderen Sprachen enthalten jeweils fünf Bilder der bisherigen Serie.
+- Zwei Abstürze von Build 1 unter macOS 26.4.1 zeigen einen Zugriff auf den geschützten Stackbereich im SwiftUI-Rendering. Der Mac ist im Entwicklungsprofil nicht registriert, daher konnte der lokale Test von Build 4 auf dem Mac nicht starten. Die Mac-Vertriebseinstellung ist unverändert.
 
 ## Übergabe
 
